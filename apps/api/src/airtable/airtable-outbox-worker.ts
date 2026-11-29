@@ -176,6 +176,24 @@ async function finalize(
   return result.rows[0]?.status ?? "UNKNOWN";
 }
 
+async function recordProviderLatency(
+  pool: N07SqlPool,
+  job: N07OutboxJob,
+  workerRef: string,
+  latencyMs: number,
+): Promise<void> {
+  const bounded = Math.min(60_000, Math.max(0, Math.round(latencyMs)));
+  await pool.query(
+    `update public.airtable_sync_attempts
+        set provider_latency_ms = $4::integer
+      where outbox_id = $1::uuid
+        and attempt_no = $2::integer
+        and worker_ref = $3::text
+        and status = 'PROCESSING'`,
+    [job.id, job.attempts, workerRef, bounded],
+  );
+}
+
 async function processJob(
   pool: N07SqlPool,
   client: AirtableClient,
@@ -212,6 +230,8 @@ async function processJob(
   if (leaseCheck.rows[0]?.valid !== true) return "skipped";
 
   let result: { id?: string; fields: Record<string, unknown> };
+  let providerStartedAt: number | null = null;
+  let providerLatencyMs: number | null = null;
   try {
     const target = await targetForJob(pool, job.sync_target_id);
     const payload = asObject(job.payload);
@@ -246,6 +266,7 @@ async function processJob(
       throw new AirtableApiError("INVALID_PAYLOAD", "Stable mirror identity must exactly match the source record ID.");
     }
 
+    providerStartedAt = performance.now();
     const matched = await client.findMirrorRecordByIdentity(
       target.baseKey,
       target.tableName,
@@ -264,7 +285,13 @@ async function processJob(
       id: externalRecordId,
       fields,
     });
+    providerLatencyMs = Math.min(60_000, Math.max(0, Math.round(performance.now() - providerStartedAt)));
+    await recordProviderLatency(pool, job, workerRef, providerLatencyMs).catch(() => undefined);
   } catch (error) {
+    if (providerStartedAt !== null && providerLatencyMs === null) {
+      providerLatencyMs = Math.min(60_000, Math.max(0, Math.round(performance.now() - providerStartedAt)));
+      await recordProviderLatency(pool, job, workerRef, providerLatencyMs).catch(() => undefined);
+    }
     const details = errorDetails(error);
     let status: string;
     try {
