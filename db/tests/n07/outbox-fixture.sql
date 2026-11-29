@@ -83,7 +83,13 @@ create table public.airtable_sync_outbox (
   source_external_ref text,
   operation text not null check (operation in ('CREATE_MIRROR', 'UPDATE_MIRROR', 'ARCHIVE_MIRROR', 'UPSERT_MIRROR')),
   payload jsonb not null default '{}'::jsonb,
-  status text not null default 'PENDING' check (status in ('PENDING', 'LOCKED', 'COMPLETED', 'FAILED', 'DEAD_LETTER')),
+  status text not null default 'PENDING',
+  constraint airtable_sync_outbox_status_chk check (
+    status in ('PENDING', 'LOCKED', 'COMPLETED', 'FAILED', 'DEAD_LETTER')
+  ),
+  constraint airtable_sync_outbox_operation_chk check (
+    operation in ('CREATE_MIRROR', 'UPDATE_MIRROR', 'ARCHIVE_MIRROR', 'UPSERT_MIRROR')
+  ),
   attempts integer not null default 0,
   next_attempt_at timestamptz not null default now(),
   locked_at timestamptz,
