@@ -29,21 +29,19 @@ BEGIN
   END LOOP;
 END $$;
 
-ALTER TABLE
-  route_categories,
-  route_providers,
-  route_programmes,
-  route_requirements,
-  route_deadlines,
-  route_fees,
-  portal_dna,
-  portal_health_checks,
-  application_workbench_items,
-  route_readiness_snapshots,
-  cao_choice_items,
-  nsfas_support_cases,
-  map_manual_packages
-ENABLE ROW LEVEL SECURITY;
+ALTER TABLE route_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE route_providers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE route_programmes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE route_requirements ENABLE ROW LEVEL SECURITY;
+ALTER TABLE route_deadlines ENABLE ROW LEVEL SECURITY;
+ALTER TABLE route_fees ENABLE ROW LEVEL SECURITY;
+ALTER TABLE portal_dna ENABLE ROW LEVEL SECURITY;
+ALTER TABLE portal_health_checks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE application_workbench_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE route_readiness_snapshots ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cao_choice_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE nsfas_support_cases ENABLE ROW LEVEL SECURITY;
+ALTER TABLE map_manual_packages ENABLE ROW LEVEL SECURITY;
 
 -- No browser-facing role receives direct table privileges. Candidate-specific
 -- reads are served only by a verified backend adapter with candidate linkage.
