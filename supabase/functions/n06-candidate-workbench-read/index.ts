@@ -35,7 +35,7 @@ function unavailable(code = "N06_WORKBENCH_DATA_UNAVAILABLE") {
   }, 503);
 }
 
-async function readBoundedBody(request: Request): Promise<unknown> {
+export async function readBoundedBody(request: Request): Promise<unknown> {
   const reader = request.body?.getReader();
   if (!reader) throw new Error("BODY_REQUIRED");
   const chunks: Uint8Array[] = [];
@@ -70,7 +70,7 @@ function cleanText(value: unknown, max = 300): string | null {
   return normalized;
 }
 
-function safeHttpsUrl(value: unknown): string | null {
+export function safeHttpsUrl(value: unknown): string | null {
   const text = cleanText(value, 2048);
   if (!text) return null;
   try {
@@ -87,7 +87,7 @@ function stringArray(value: unknown, cap = 20, itemMax = 300): string[] {
   return value.slice(0, cap).map((item) => cleanText(item, itemMax)).filter((item): item is string => Boolean(item));
 }
 
-function validFreshObservation(row: Row, now: Date, cutoff: Date): boolean {
+export function validFreshObservation(row: Row, now: Date, cutoff: Date): boolean {
   const observedAt = row.observed_at ? new Date(String(row.observed_at)) : null;
   const checkedAt = row.last_checked_at ? new Date(String(row.last_checked_at)) : null;
   const staleAfter = row.stale_after ? new Date(String(row.stale_after)) : null;
@@ -106,7 +106,7 @@ function validFreshObservation(row: Row, now: Date, cutoff: Date): boolean {
     && evidence.length > 0;
 }
 
-function currentRow(row: Row, cutoff: Date): boolean {
+export function currentRow(row: Row, cutoff: Date): boolean {
   if (!row.updated_at) return false;
   const updated = new Date(String(row.updated_at));
   return Number.isFinite(updated.getTime()) && updated <= new Date() && updated >= cutoff;
@@ -123,7 +123,7 @@ function safeArrayField(row: Row, key: string, cap = 20): string[] {
   return stringArray(row[key], cap);
 }
 
-Deno.serve(async (request: Request) => {
+export async function handleN06CandidateWorkbenchRead(request: Request): Promise<Response> {
   const origin = request.headers.get("origin") ?? undefined;
   if (origin && origin !== STAGING_ORIGIN) {
     return response({ ok: false, productionReady: false, code: "ORIGIN_NOT_ALLOWED" }, 403);
@@ -479,4 +479,8 @@ Deno.serve(async (request: Request) => {
   } catch {
     return unavailable();
   }
-});
+}
+
+if (import.meta.main) {
+  Deno.serve(handleN06CandidateWorkbenchRead);
+}
