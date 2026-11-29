@@ -80,6 +80,7 @@ create table if not exists public.airtable_sync_attempts (
   response_status integer check (response_status between 100 and 599),
   airtable_record_id text,
   retry_after_seconds integer check (retry_after_seconds between 0 and 3600),
+  provider_latency_ms integer check (provider_latency_ms between 0 and 60000),
   error_detail text,
   started_at timestamptz not null default now(),
   finished_at timestamptz
@@ -103,6 +104,9 @@ create index if not exists idx_airtable_sync_redrives_job_time
 create or replace view public.airtable_sync_outbox_health_view as
 select
   count(*) filter (where status in ('PENDING', 'FAILED')) as pending_or_retrying_count,
+  count(*) filter (where status = 'COMPLETED') as delivered_count,
+  count(*) filter (where status = 'PENDING') as pending_count,
+  count(*) filter (where status = 'FAILED') as retryable_failure_count,
   min(created_at) filter (where status in ('PENDING', 'FAILED')) as oldest_pending_at,
   count(*) filter (where status = 'DEAD_LETTER') as dead_letter_count,
   min(created_at) filter (where status = 'DEAD_LETTER') as oldest_dead_letter_at,
@@ -118,6 +122,11 @@ select
   error_code,
   count(*) as attempt_count,
   max(started_at) as most_recent_attempt_at,
+  round(avg(provider_latency_ms)::numeric, 2) as avg_provider_latency_ms,
+  max(provider_latency_ms) as max_provider_latency_ms,
+  count(*) filter (where response_status = 429 or error_code = 'RATE_LIMIT') as rate_limit_count,
+  count(*) filter (where status = 'RETRYABLE_FAILURE') as retryable_failure_count,
+  count(*) filter (where status = 'PERMANENT_FAILURE') as permanent_failure_count,
   false as production_ready
 from public.airtable_sync_attempts
 group by status, error_code;
