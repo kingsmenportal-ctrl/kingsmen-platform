@@ -202,6 +202,8 @@ declare
   v_target public.airtable_sync_targets;
   v_version_order bigint;
   v_identity_field text;
+  v_payload_key_count integer;
+  v_field_count integer;
 begin
   if current_user <> 'service_role' then
     raise exception 'N07 enqueue requires service role' using errcode = '42501';
@@ -239,10 +241,12 @@ begin
   if public.n07_airtable_payload_has_sensitive_keys(p_payload) then
     raise exception 'Mirror payload contains a disallowed personal or secret field' using errcode = '22023';
   end if;
-  if jsonb_object_length(p_payload) <> 1 or jsonb_typeof(p_payload->'fields') is distinct from 'object' then
+  select count(*) into v_payload_key_count from jsonb_object_keys(p_payload);
+  if v_payload_key_count <> 1 or jsonb_typeof(p_payload->'fields') is distinct from 'object' then
     raise exception 'Payload must contain only an approved fields object' using errcode = '22023';
   end if;
-  if jsonb_object_length(p_payload->'fields') < 1 or jsonb_object_length(p_payload->'fields') > 50 then
+  select count(*) into v_field_count from jsonb_object_keys(p_payload->'fields');
+  if v_field_count < 1 or v_field_count > 50 then
     raise exception 'Mirror fields must contain between 1 and 50 entries' using errcode = '22023';
   end if;
   if exists (
