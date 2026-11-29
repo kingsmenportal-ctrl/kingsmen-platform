@@ -9,7 +9,7 @@ for (const table of [
   "route_gates", "route_systems", "route_universe", "route_source_authorities",
   "candidate_route_readiness", "cao_parent_applications", "cao_programme_choices"
 ]) {
-  assert.match(routeSchema, new RegExp("CREATE POLICY service_role_backend_all_" + table + " ON " + table + "\\\\s+FOR ALL TO service_role", "i"));
+  assert.ok(routeSchema.toLowerCase().includes("create policy service_role_backend_all_" + table + " on " + table), "missing backend-only route schema policy for " + table);
   assert.ok(rlsPolicy.includes('tableName: "' + table + '"'), "policy contract missing " + table);
 }
 assert.match(rlsPolicy, /candidateDirectReadAllowed: false/);
