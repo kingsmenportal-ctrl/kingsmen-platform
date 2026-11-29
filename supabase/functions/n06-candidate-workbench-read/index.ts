@@ -91,8 +91,10 @@ export function validFreshObservation(row: Row, now: Date, cutoff: Date): boolea
   const observedAt = row.observed_at ? new Date(String(row.observed_at)) : null;
   const checkedAt = row.last_checked_at ? new Date(String(row.last_checked_at)) : null;
   const staleAfter = row.stale_after ? new Date(String(row.stale_after)) : null;
-  const validUntil = row.valid_until ? new Date(String(row.valid_until)) : null;
-  const evidence = Array.isArray(row.evidence_refs) ? row.evidence_refs : [];
+  const validUntil = row.valid_until === null || row.valid_until === undefined ? null : new Date(String(row.valid_until));
+  const evidence = Array.isArray(row.evidence_refs)
+    ? row.evidence_refs.filter((reference) => typeof reference === "string" && reference.trim().length > 0)
+    : [];
   return row.observation_status === "VERIFIED"
     && row.source_confidence === "OFFICIAL_VERIFIED"
     && observedAt !== null && Number.isFinite(observedAt.getTime())
