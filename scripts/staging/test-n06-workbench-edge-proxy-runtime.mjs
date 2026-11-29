@@ -28,9 +28,13 @@ const safePayload = {
     candidateIdentityVerified: true,
     candidateScopeResolvedFromVerifiedServerLink: true,
     candidateIdentifierAcceptedFromRequest: false,
+    candidateCanVerifySource: false,
+    candidateCanMarkPaid: false,
+    candidateCanMarkSubmitted: false,
     providerSubmissionSent: false,
     paymentProcessed: false,
-    externalWritePerformed: false
+    externalWritePerformed: false,
+    caoChoiceOrderChanged: false
   }
 };
 
@@ -99,6 +103,12 @@ async function main() {
 
   globalThis.fetch = async () => new Response(JSON.stringify({
     ...safePayload, productionReady: true
+  }), { status: 200, headers: { "content-type": "application/json" } });
+  await assertSafeError(await requestN06CandidateReadinessAdapter(request()), 503, "WORKBENCH_ADAPTER_RESPONSE_INVALID");
+
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    ...safePayload,
+    safety: { ...safePayload.safety, candidateCanMarkPaid: true }
   }), { status: 200, headers: { "content-type": "application/json" } });
   await assertSafeError(await requestN06CandidateReadinessAdapter(request()), 503, "WORKBENCH_ADAPTER_RESPONSE_INVALID");
 
