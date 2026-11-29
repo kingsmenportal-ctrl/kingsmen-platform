@@ -392,6 +392,19 @@ begin
     from public.airtable_sync_outbox o
     where o.created_at >= now() - interval '7 days'
       and o.attempts < o.max_attempts
+      and exists (
+        select 1
+        from public.airtable_sync_targets t
+        join public.airtable_base_registry b on b.base_key = t.base_key
+        where t.id = o.sync_target_id
+          and t.is_active = true
+          and t.direction = 'POSTGRES_TO_AIRTABLE'
+          and t.backend_state_authoritative = true
+          and b.is_active = true
+          and b.mirror_allowed = true
+          and b.outbound_allowed = true
+          and b.stores_secrets = false
+      )
       and (
         (o.status in ('PENDING', 'FAILED') and o.next_attempt_at <= now())
         or (o.status = 'LOCKED' and o.lease_expires_at < now())
