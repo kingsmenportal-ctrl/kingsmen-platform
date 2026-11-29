@@ -78,6 +78,8 @@ create table if not exists public.airtable_sync_attempts (
 );
 create index if not exists idx_airtable_sync_attempts_job_started
   on public.airtable_sync_attempts (outbox_id, started_at desc);
+create unique index if not exists idx_airtable_sync_attempts_job_attempt
+  on public.airtable_sync_attempts (outbox_id, attempt_no);
 
 create table if not exists public.airtable_sync_redrives (
   id uuid primary key default gen_random_uuid(),
@@ -477,6 +479,8 @@ begin
   if p_redacted_error is not null and (
     length(p_redacted_error) > 300
     or p_redacted_error ~* '(bearer[[:space:]]+|pat[a-z0-9]{10,}|token[=:][^[:space:]]+|password[=:])'
+    or p_redacted_error ~* '[A-Z0-9._%+-]+@[A-Z0-9.-]+[.][A-Z]{2,}'
+    or p_redacted_error ~ '(^|[^0-9])[0-9]{10,}([^0-9]|$)'
   ) then
     raise exception 'Error detail is not safely redacted' using errcode = '22023';
   end if;
@@ -495,8 +499,11 @@ begin
              then next_attempt_at
            else now() + make_interval(secs => coalesce(
              v_retry_after,
-             least(900, (30 * power(2::numeric, greatest(0, attempts - 1)))::integer)
-               + mod(abs(hashtext(id::text || ':' || attempts::text)::bigint), 31)::integer
+             least(
+               900::numeric,
+               30 * power(2::numeric, greatest(0, attempts - 1))
+                 + mod(abs(hashtext(id::text || ':' || attempts::text)::bigint), 31)::numeric
+             )::integer
            ))
          end,
          locked_at = null,
