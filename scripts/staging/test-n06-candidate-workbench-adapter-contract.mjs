@@ -48,6 +48,11 @@ assert.ok(webHelper.includes("cache: \"no-store\""));
 assert.ok(!webHelper.includes("SUPABASE_SERVICE_ROLE_KEY"));
 assert.ok(!/\bservice_role\b/i.test(webHelper));
 assert.ok(readinessRoute.includes("requestN06CandidateReadinessAdapter(request)"));
+const panel = fs.readFileSync("apps/web/src/components/candidate/N06RouteUniversePanel.tsx", "utf8");
+assert.ok(panel.includes("programme.sourceVerified !== true"));
+assert.ok(panel.includes('programme.availability !== "OPEN"'));
+assert.ok(panel.includes("function isSafeHttpsUrl"));
+assert.ok(panel.includes("function formatFee"));
 assert.ok(readinessRoute.includes("verifyN06CandidateSession(request)"));
 assert.ok(!/candidateId:\s*body\.candidateId|routeId:\s*body\.routeId/.test(readinessRoute));
 
