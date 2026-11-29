@@ -20,6 +20,7 @@ declare
   v_next timestamptz;
   v_event_type text;
   v_schema_version integer;
+  v_error_code text;
 begin
   if has_table_privilege('anon', 'public.airtable_sync_outbox', 'SELECT')
      or has_table_privilege('authenticated', 'public.airtable_sync_outbox', 'INSERT')
@@ -256,9 +257,9 @@ begin
     from public.n07_claim_airtable_mirror_batch('legacy-worker', 10, 300)
    where id = v_legacy_id;
   if v_count <> 0 then raise exception 'legacy unversioned event was externally claimable'; end if;
-  select status, error_code into v_event_type, v_schema_version
+  select status, error_code into v_event_type, v_error_code
     from public.airtable_sync_outbox where id = v_legacy_id;
-  if v_event_type <> 'DEAD_LETTER' or v_schema_version::text <> 'SOURCE_VERSION_MISSING' then
+  if v_event_type <> 'DEAD_LETTER' or v_error_code <> 'SOURCE_VERSION_MISSING' then
     raise exception 'legacy unversioned event was not quarantined with a safe reason';
   end if;
 
