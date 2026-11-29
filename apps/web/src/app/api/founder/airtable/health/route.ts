@@ -1,6 +1,6 @@
 export async function GET() {
   return Response.json({
-    ok: true,
+    ok: false,
     productionReady: false,
     boundary: "N07 Airtable provider health route shell",
     provider: "airtable",
@@ -13,5 +13,5 @@ export async function GET() {
     airtableMirrorOnly: true,
     airtableTruthAuthorityBlocked: true,
     serviceRoleVisibleToBrowser: false
-  });
+  }, { status: 503, headers: { "Cache-Control": "no-store" } });
 }
