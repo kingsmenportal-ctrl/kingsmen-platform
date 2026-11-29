@@ -75,3 +75,6 @@ jobs:
 
       - name: Execute N07 transaction, lease, replay, authorization and recovery assertions
         run: psql -v ON_ERROR_STOP=1 -f db/tests/n07/outbox-integration.sql
+
+      - name: Reapply N07 migration on mutated disposable database to verify idempotency
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/0087_n07_durable_outbox_operational_hardening.sql
