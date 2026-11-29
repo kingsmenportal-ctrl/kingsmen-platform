@@ -309,7 +309,7 @@ export function N06RouteUniversePanel() {
               <h3 className="font-semibold text-slate-900">Your saved workbench records</h3>
               <div className="mt-3 space-y-3">
                 {data.workbenchItems.map((item, index) => (
-                  <article key={item.workbenchRef || item.applicationId || "workbench-" + index} className="rounded-xl border border-slate-200 p-4">
+                  <article key={item.workbenchRef || "workbench-" + index} className="rounded-xl border border-slate-200 p-4">
                     <div className="flex flex-wrap justify-between gap-2"><strong>{textOr(item.programmeKey, "Route awaiting source review")}</strong><span className="text-xs font-semibold">{textOr(item.readinessStatus)}</span></div>
                     <p className="mt-2 text-sm text-slate-600">Status: {textOr(item.status)} · Documents: {textOr(item.documentReadinessStatus)} · Portal: {textOr(item.portalHealthStatus)} · Next action: {textOr(item.nextAction)}</p>
                     {item.manualFallbackRequired ? <p className="mt-2 text-sm text-amber-800">Manual workflow is required for this route.</p> : null}
