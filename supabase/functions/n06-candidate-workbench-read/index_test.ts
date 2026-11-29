@@ -77,6 +77,8 @@ Deno.test("freshness policy requires verified official observations and nonempty
   assert(!validFreshObservation({ ...valid, observation_status: "PENDING" }, now, cutoff), "pending observation should fail");
   assert(!validFreshObservation({ ...valid, source_confidence: "THIRD_PARTY" }, now, cutoff), "non-official observation should fail");
   assert(!validFreshObservation({ ...valid, evidence_refs: [] }, now, cutoff), "observation without evidence should fail");
+  assert(!validFreshObservation({ ...valid, evidence_refs: ["", "  "] }, now, cutoff), "blank evidence references should fail");
+  assert(!validFreshObservation({ ...valid, valid_until: "" }, now, cutoff), "malformed source expiry should fail");
   assert(!validFreshObservation({ ...valid, observed_at: new Date(now.getTime() + 60_000).toISOString() }, now, cutoff), "observation after last check must fail");
   assert(!validFreshObservation({ ...valid, last_checked_at: new Date(now.getTime() + 60_000).toISOString() }, now, cutoff), "future check must fail");
   assert(!validFreshObservation({ ...valid, last_checked_at: new Date(now.getTime() - 25 * 60 * 60 * 1000).toISOString() }, now, cutoff), "stale check must fail");
