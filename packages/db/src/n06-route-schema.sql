@@ -129,6 +129,56 @@ alter table candidate_route_readiness enable row level security;
 alter table cao_parent_applications enable row level security;
 alter table cao_programme_choices enable row level security;
 
+-- Candidate reads must use the verified, candidate-scoped backend adapter.
+-- No browser role receives direct table privileges through this schema.
+revoke all on table
+  route_gates,
+  route_systems,
+  route_universe,
+  route_source_authorities,
+  candidate_route_readiness,
+  cao_parent_applications,
+  cao_programme_choices
+from public, anon, authenticated;
+
+grant select, insert, update, delete on table
+  route_gates,
+  route_systems,
+  route_universe,
+  route_source_authorities,
+  candidate_route_readiness,
+  cao_parent_applications,
+  cao_programme_choices
+to service_role;
+
+drop policy if exists service_role_backend_all_route_gates on route_gates;
+create policy service_role_backend_all_route_gates on route_gates
+  for all to service_role using (true) with check (true);
+
+drop policy if exists service_role_backend_all_route_systems on route_systems;
+create policy service_role_backend_all_route_systems on route_systems
+  for all to service_role using (true) with check (true);
+
+drop policy if exists service_role_backend_all_route_universe on route_universe;
+create policy service_role_backend_all_route_universe on route_universe
+  for all to service_role using (true) with check (true);
+
+drop policy if exists service_role_backend_all_route_source_authorities on route_source_authorities;
+create policy service_role_backend_all_route_source_authorities on route_source_authorities
+  for all to service_role using (true) with check (true);
+
+drop policy if exists service_role_backend_all_candidate_route_readiness on candidate_route_readiness;
+create policy service_role_backend_all_candidate_route_readiness on candidate_route_readiness
+  for all to service_role using (true) with check (true);
+
+drop policy if exists service_role_backend_all_cao_parent_applications on cao_parent_applications;
+create policy service_role_backend_all_cao_parent_applications on cao_parent_applications
+  for all to service_role using (true) with check (true);
+
+drop policy if exists service_role_backend_all_cao_programme_choices on cao_programme_choices;
+create policy service_role_backend_all_cao_programme_choices on cao_programme_choices
+  for all to service_role using (true) with check (true);
+
 insert into route_gates (code, display_name)
 values
   ('higher_education', 'Higher Education'),
