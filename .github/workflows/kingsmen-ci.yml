@@ -33,11 +33,11 @@ jobs:
       - name: Install root dependencies
         run: npm ci
 
-      - name: Run focused repository tests
-        run: npm test
-
       - name: Install API dependencies
         run: npm install --prefix apps/api --no-audit --no-fund
+
+      - name: Run focused repository tests
+        run: npm test
 
       - name: Build API
         run: npm run api:build
