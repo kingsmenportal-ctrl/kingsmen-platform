@@ -7,6 +7,10 @@ on:
       - "packages/backend/src/n06/**"
       - "packages/contracts/src/n06-*.ts"
       - "packages/db/src/n06*"
+      - "db/migrations/0004_n06_route_universe.sql"
+      - "db/migrations/0019_n06_route_rls_hardening.sql"
+      - "scripts/staging/fixtures/n06-route-rls-bootstrap.sql"
+      - "scripts/staging/test-n06-route-rls-contract.sql"
       - "apps/web/src/app/candidate/workbench/**"
       - "apps/web/src/app/api/candidate/workbench/**"
       - "apps/web/src/lib/n06-candidate-session-auth.ts"
@@ -29,6 +33,10 @@ on:
       - "packages/backend/src/n06/**"
       - "packages/contracts/src/n06-*.ts"
       - "packages/db/src/n06*"
+      - "db/migrations/0004_n06_route_universe.sql"
+      - "db/migrations/0019_n06_route_rls_hardening.sql"
+      - "scripts/staging/fixtures/n06-route-rls-bootstrap.sql"
+      - "scripts/staging/test-n06-route-rls-contract.sql"
       - "apps/web/src/app/candidate/workbench/**"
       - "apps/web/src/app/api/candidate/workbench/**"
       - "apps/web/src/lib/n06-candidate-session-auth.ts"
@@ -71,6 +79,32 @@ jobs:
           if (!Array.isArray(matrix.rows) || matrix.rows.length !== 5 || matrix.rows.some(row => row.passed !== true || row.productionReady !== false)) process.exit(1);
           console.log("N06 closeout matrix passed; production remains gated.");
           '
+  n06-route-postgres-rls-boundary:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: kingsmen-n06-ci-only
+          POSTGRES_DB: kingsmen_n06
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d kingsmen_n06"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply and verify N06 RLS hardening on a disposable PostgreSQL fixture
+        env:
+          PGPASSWORD: kingsmen-n06-ci-only
+        run: |
+          psql -h 127.0.0.1 -U postgres -d kingsmen_n06 -v ON_ERROR_STOP=1 -f scripts/staging/fixtures/n06-route-rls-bootstrap.sql
+          psql -h 127.0.0.1 -U postgres -d kingsmen_n06 -v ON_ERROR_STOP=1 -f db/migrations/0019_n06_route_rls_hardening.sql
+          psql -h 127.0.0.1 -U postgres -d kingsmen_n06 -v ON_ERROR_STOP=1 -f scripts/staging/test-n06-route-rls-contract.sql
+
   workbench-web-build:
     runs-on: ubuntu-latest
     steps:
