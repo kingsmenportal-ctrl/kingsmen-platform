@@ -10,7 +10,7 @@
     "start": "node dist/server.js",
     "dev": "tsc -p tsconfig.json --watch",
     "validate": "npm run build",
-    "test:airtable": "npm run build && node --test dist/airtable/airtable-client.test.js",
+    "test:airtable": "npm run build && node --test dist/airtable/*.test.js",
     "n07:worker:once": "npm run build && node dist/airtable/airtable-worker-cli.js"
   },
   "engines": {
