@@ -11,6 +11,9 @@ export interface N07SqlPool {
 
 export interface N07OutboxJob {
   id: string;
+  event_type: "airtable.mirror.created" | "airtable.mirror.updated" | "airtable.mirror.archived" | "airtable.mirror.upserted";
+  schema_version: number;
+  correlation_id: string | null;
   sync_target_id: string;
   source_table: string;
   source_record_id: string;
