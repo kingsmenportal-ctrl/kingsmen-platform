@@ -5,6 +5,7 @@ export * from "./airtable-sync-policy";
 export * from "./airtable-field-map";
 export * from "./airtable-client";
 export * from "./airtable-outbox";
+export * from "./airtable-outbox-worker";
 export * from "./airtable-webhook";
 export * from "./airtable-repository";
 export * from "./airtable-health";
