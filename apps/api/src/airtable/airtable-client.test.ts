@@ -1,0 +1,188 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { AirtableApiError, AirtableClient } from "./airtable-client";
+
+const BASE_ID = `app${"A".repeat(14)}`;
+const RECORD_ID = `rec${"B".repeat(14)}`;
+const API_KEY = "server-test-credential";
+const FIELDS = { "Backend State": "READY_FOR_REVIEW" };
+
+function makeClient(fetchImpl: typeof fetch, options: { maxResponseBytes?: number; timeoutMs?: number } = {}) {
+  return new AirtableClient({
+    apiKey: API_KEY,
+    baseIdByKey: { applications_hub: BASE_ID },
+    fetchImpl,
+    timeoutMs: options.timeoutMs ?? 2_000,
+    maxResponseBytes: options.maxResponseBytes ?? 1024,
+  });
+}
+
+function okCreate(id = RECORD_ID) {
+  return new Response(JSON.stringify({ records: [{ id, fields: FIELDS }] }), {
+    status: 200,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+test("uses the fixed Airtable origin and an allowlisted destination and field map", async () => {
+  let calledUrl = "";
+  let init: RequestInit | undefined;
+  const client = makeClient(async (input, options) => {
+    calledUrl = String(input);
+    init = options;
+    return okCreate();
+  });
+
+  const result = await client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS });
+
+  assert.equal(result.id, RECORD_ID);
+  assert.deepEqual(result.fields, FIELDS);
+  assert.equal(new URL(calledUrl).origin, "https://api.airtable.com");
+  assert.match(calledUrl, /\/v0\/app[A-Za-z0-9]+\/Applications$/);
+  assert.equal(init?.method, "POST");
+  assert.equal(new Headers(init?.headers).get("authorization"), `Bearer ${API_KEY}`);
+});
+
+test("rejects arbitrary tables before network access", async () => {
+  let called = false;
+  const client = makeClient(async () => {
+    called = true;
+    return okCreate();
+  });
+
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Unapproved Table", { fields: FIELDS }),
+    (error: unknown) => error instanceof AirtableApiError && error.code === "INVALID_DESTINATION",
+  );
+  assert.equal(called, false);
+});
+
+test("rejects fields outside the approved target mapping before network access", async () => {
+  let called = false;
+  const client = makeClient(async () => {
+    called = true;
+    return okCreate();
+  });
+
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", {
+      fields: { "Backend State": "READY", "Service Role Key": "should-not-leave-server" },
+    }),
+    (error: unknown) => error instanceof AirtableApiError && error.code === "INVALID_PAYLOAD",
+  );
+  assert.equal(called, false);
+});
+
+test("rejects malformed and arbitrary record identifiers before network access", async () => {
+  let called = false;
+  const client = makeClient(async () => {
+    called = true;
+    return new Response(JSON.stringify({ id: RECORD_ID, fields: FIELDS }), { status: 200 });
+  });
+
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", {
+      id: "../other-table",
+      fields: FIELDS,
+    }),
+    (error: unknown) => error instanceof AirtableApiError && error.code === "INVALID_PAYLOAD",
+  );
+  assert.equal(called, false);
+});
+
+test("classifies rate limits and honors Retry-After without retrying in the client", async () => {
+  let calls = 0;
+  const client = makeClient(async () => {
+    calls++;
+    return new Response("ignored provider error body", {
+      status: 429,
+      headers: { "retry-after": "120" },
+    });
+  });
+
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+    (error: unknown) => {
+      assert.ok(error instanceof AirtableApiError);
+      assert.equal(error.code, "RATE_LIMIT");
+      assert.equal(error.httpStatus, 429);
+      assert.equal(error.retryAfterMs, 120_000);
+      assert.equal(error.retryable, true);
+      assert.doesNotMatch(error.message, /ignored provider error body|credential/i);
+      return true;
+    },
+  );
+  assert.equal(calls, 1);
+});
+
+test("treats an ambiguous create failure as non-retryable until reconciliation", async () => {
+  const client = makeClient(async () => {
+    throw new Error("transport details containing a fake secret");
+  });
+
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+    (error: unknown) => {
+      assert.ok(error instanceof AirtableApiError);
+      assert.equal(error.code, "AMBIGUOUS_OUTCOME");
+      assert.equal(error.retryable, false);
+      assert.doesNotMatch(error.message, /fake secret|transport details/i);
+      return true;
+    },
+  );
+});
+
+test("applies a request timeout and treats a timed-out create as ambiguous", async () => {
+  const client = makeClient((_input, init) => new Promise((_resolve, reject) => {
+    init?.signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+  }), { timeoutMs: 250 });
+
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+    (error: unknown) => error instanceof AirtableApiError && error.code === "AMBIGUOUS_OUTCOME",
+  );
+});
+
+test("bounds successful response bodies", async () => {
+  const client = makeClient(async () => new Response(JSON.stringify({ records: [{ id: RECORD_ID, pad: "x".repeat(100) }] }), {
+    status: 200,
+  }), { maxResponseBytes: 32 });
+
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+    (error: unknown) => error instanceof AirtableApiError && error.code === "RESPONSE_TOO_LARGE",
+  );
+});
+
+test("rejects malformed success JSON and missing record identifiers", async (t) => {
+  await t.test("malformed JSON", async () => {
+    const client = makeClient(async () => new Response("{not-json", { status: 200 }));
+    await assert.rejects(
+      client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+      (error: unknown) => error instanceof AirtableApiError && error.code === "RESPONSE_INVALID",
+    );
+  });
+
+  await t.test("missing record ID", async () => {
+    const client = makeClient(async () => new Response(JSON.stringify({ records: [{ fields: FIELDS }] }), { status: 200 }));
+    await assert.rejects(
+      client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+      (error: unknown) => error instanceof AirtableApiError && error.code === "RESPONSE_INVALID",
+    );
+  });
+});
+
+test("uses PATCH only for a valid mapped record and preserves its identity", async () => {
+  let init: RequestInit | undefined;
+  const client = makeClient(async (_input, options) => {
+    init = options;
+    return new Response(JSON.stringify({ id: RECORD_ID, fields: FIELDS }), { status: 200 });
+  });
+
+  const result = await client.upsertMirrorRecord("applications_hub", "Applications", {
+    id: RECORD_ID,
+    fields: FIELDS,
+  });
+  assert.equal(init?.method, "PATCH");
+  assert.equal(result.id, RECORD_ID);
+});
