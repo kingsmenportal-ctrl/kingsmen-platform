@@ -134,7 +134,7 @@ export function n06WorkbenchAdapterRequired(): Response {
  */
 export async function requestN06CandidateReadinessAdapter(request: Request): Promise<Response> {
   const authorization = request.headers.get("authorization") ?? "";
-  const match = /^Bearer\\s+(\\S+)$/i.exec(authorization);
+  const match = /^Bearer\s+(\S+)$/i.exec(authorization);
   if (!match || match[1].length > MAX_BEARER_TOKEN_CHARS) return json(401, "AUTHENTICATION_REQUIRED");
 
   const baseValue = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -171,7 +171,7 @@ export async function requestN06CandidateReadinessAdapter(request: Request): Pro
     if (!upstream.ok) return json(503, "WORKBENCH_ADAPTER_UNAVAILABLE");
 
     const contentType = upstream.headers.get("content-type") ?? "";
-    if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) {
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType)) {
       return json(503, "WORKBENCH_ADAPTER_UNAVAILABLE");
     }
 
