@@ -97,5 +97,5 @@ values
   ('22222222-2222-4222-8222-222222222222', 'current_state', 'Backend State', 'computed_status', 'status_label', false, true, false, true);
 
 grant usage on schema public to anon, authenticated, service_role;
-grant select on public.airtable_base_registry, public.airtable_sync_targets to service_role;
-grant insert, update, select on public.airtable_base_registry, public.airtable_sync_targets to service_role;
+grant select on public.airtable_base_registry, public.airtable_sync_targets, public.airtable_field_mappings to service_role;
+grant insert, update, select on public.airtable_base_registry, public.airtable_sync_targets, public.airtable_field_mappings to service_role;
