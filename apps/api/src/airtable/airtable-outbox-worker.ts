@@ -188,6 +188,26 @@ async function processJob(
   );
   if (supersede.rows[0]?.id) return "superseded";
 
+  // The supersede RPC returns NULL when there is no newer event and also when
+  // this worker's lease is no longer valid. Never treat NULL alone as proof
+  // that it is safe to make an external request.
+  let leaseCheck: { rows: Array<{ valid: boolean }> };
+  try {
+    leaseCheck = await pool.query<{ valid: boolean }>(
+      `select exists (
+         select 1 from public.airtable_sync_outbox
+         where id = $1::uuid
+           and status = 'LOCKED'
+           and locked_by = $2::text
+           and lease_expires_at > now()
+       ) as valid`,
+      [job.id, workerRef],
+    );
+  } catch {
+    return "skipped";
+  }
+  if (leaseCheck.rows[0]?.valid !== true) return "skipped";
+
   let result: { id?: string; fields: Record<string, unknown> };
   try {
     const target = await targetForJob(pool, job.sync_target_id);
@@ -243,14 +263,21 @@ async function processJob(
     });
   } catch (error) {
     const details = errorDetails(error);
-    const status = await finalize(pool, job, workerRef, {
-      succeeded: false,
-      errorCode: details.code,
-      safeMessage: details.safeMessage,
-      httpStatus: details.httpStatus,
-      retryable: details.retryable,
-      retryAfterSeconds: details.retryAfterSeconds,
-    });
+    let status: string;
+    try {
+      status = await finalize(pool, job, workerRef, {
+        succeeded: false,
+        errorCode: details.code,
+        safeMessage: details.safeMessage,
+        httpStatus: details.httpStatus,
+        retryable: details.retryable,
+        retryAfterSeconds: details.retryAfterSeconds,
+      });
+    } catch {
+      // A lost/expired lease or database finalization outage must not let a
+      // stale worker write externally or prevent later batch items from running.
+      return "skipped";
+    }
     return status === "DEAD_LETTER" ? "dead_lettered" : status === "PENDING" ? "retrying" : "skipped";
   }
 
