@@ -62,6 +62,18 @@ create table public.airtable_sync_outbox (
   completed_at timestamptz
 );
 
+insert into public.airtable_base_registry
+  (id, base_key, base_name, purpose, mirror_allowed, inbound_allowed, outbound_allowed, stores_secrets, is_active)
+values
+  ('11111111-1111-4111-8111-111111111111', 'applications_hub', 'Disposable Applications Hub', 'synthetic migration fixture', true, false, true, false, true)
+on conflict (base_key) do nothing;
+
+insert into public.airtable_sync_targets
+  (id, base_key, table_key, table_name, postgres_table, direction, backend_state_authoritative, is_active)
+values
+  ('22222222-2222-4222-8222-222222222222', 'applications_hub', 'applications', 'Applications', 'applications', 'POSTGRES_TO_AIRTABLE', true, true)
+on conflict (base_key, table_key) do nothing;
+
 grant usage on schema public to anon, authenticated, service_role;
 grant select on public.airtable_base_registry, public.airtable_sync_targets to service_role;
 grant insert, update, select on public.airtable_base_registry, public.airtable_sync_targets to service_role;
