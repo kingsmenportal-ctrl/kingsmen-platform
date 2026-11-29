@@ -6,7 +6,7 @@ const MAX_AUTH_RESPONSE_BYTES = 16 * 1024;
 
 function json(status: number, code: string): Response {
   return Response.json(
-    { ok: false, productionReady: false, code },
+    { ok: false, productionReady: false, serviceRoleVisibleToBrowser: false, code },
     { status, headers: { "Cache-Control": "no-store, max-age=0", Pragma: "no-cache", Vary: "Authorization" } }
   );
 }
@@ -114,6 +114,7 @@ export function n06WorkbenchAdapterRequired(): Response {
     {
       ok: false,
       productionReady: false,
+      serviceRoleVisibleToBrowser: false,
       code: "N06_WORKBENCH_ADAPTER_REQUIRED",
       message: "The verified candidate-to-route read model is not configured. No payment, provider submission, application status, or outcome has been changed."
     },
