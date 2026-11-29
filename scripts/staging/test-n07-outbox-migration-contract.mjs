@@ -5,9 +5,10 @@ const migrationPath = "db/migrations/0087_n07_durable_outbox_operational_hardeni
 const workerPath = "apps/api/src/airtable/airtable-outbox-worker.ts";
 const clientPath = "apps/api/src/airtable/airtable-client.ts";
 const routePath = "apps/web/src/app/api/founder/airtable/sync/enqueue/route.ts";
+const healthRoutePath = "apps/web/src/app/api/founder/airtable/health/route.ts";
 const adapterTestPath = "apps/api/src/airtable/airtable-client.test.ts";
 
-for (const path of [migrationPath, workerPath, clientPath, routePath, adapterTestPath]) {
+for (const path of [migrationPath, workerPath, clientPath, routePath, healthRoutePath, adapterTestPath]) {
   assert.ok(fs.existsSync(path), `Missing required N07 file: ${path}`);
 }
 
@@ -74,9 +75,19 @@ for (const [label, pattern] of [
 
 const route = fs.readFileSync(routePath, "utf8");
 assert.match(route, /TRANSACTIONAL_QUEUE_ADAPTER_NOT_VERIFIED/);
+assert.match(route, /readBoundedBody/);
+assert.match(route, /reader\.read\(\)/);
+assert.match(route, /reader\.cancel\(\)/);
+assert.match(route, /new TextDecoder\("utf-8", \{ fatal: true \}\)/);
 assert.match(route, /queued: false/);
 assert.match(route, /status: 503/);
 assert.doesNotMatch(route, /queued: true/);
+
+const healthRoute = fs.readFileSync(healthRoutePath, "utf8");
+assert.match(healthRoute, /verifiedHealthCheck: false/);
+assert.match(healthRoute, /liveProviderClaimAllowed: false/);
+assert.match(healthRoute, /ok: false/);
+assert.match(healthRoute, /status: 503/);
 
 const adapterTests = fs.readFileSync(adapterTestPath, "utf8");
 for (const phrase of [
