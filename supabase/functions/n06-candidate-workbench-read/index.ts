@@ -376,7 +376,7 @@ Deno.serve(async (request: Request) => {
 
     const readinessSnapshots = ((readinessResult.data ?? []) as Row[]).map((item) => {
       const programmeId = cleanText(item.programme_id, 80);
-      const sourceReady = programmeId === null || validProgrammeIds.has(programmeId);
+      const sourceReady = programmeId !== null && validProgrammeIds.has(programmeId);
       return {
         snapshotRef: cleanText(item.snapshot_ref, 120),
         programmeKey: programmeId ? programmeKeyById.get(programmeId) ?? null : null,
