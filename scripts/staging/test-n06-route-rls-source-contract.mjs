@@ -1,6 +1,21 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
+const routeSchema = fs.readFileSync("packages/db/src/n06-route-schema.sql", "utf8");
+const rlsPolicy = fs.readFileSync("packages/db/src/n06-route-rls-policy.ts", "utf8");
+assert.match(routeSchema, /REVOKE ALL ON TABLE[\\s\\S]*?FROM PUBLIC, anon, authenticated/i);
+assert.match(routeSchema, /GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE[\\s\\S]*?TO service_role/i);
+for (const table of [
+  "route_gates", "route_systems", "route_universe", "route_source_authorities",
+  "candidate_route_readiness", "cao_parent_applications", "cao_programme_choices"
+]) {
+  assert.match(routeSchema, new RegExp("CREATE POLICY service_role_backend_all_" + table + " ON " + table + "\\\\s+FOR ALL TO service_role", "i"));
+  assert.ok(rlsPolicy.includes('tableName: "' + table + '"'), "policy contract missing " + table);
+}
+assert.match(rlsPolicy, /candidateDirectReadAllowed: false/);
+assert.match(rlsPolicy, /candidateReadsViaVerifiedBackend: true/);
+assert.match(rlsPolicy, /candidateWriteAllowed: false/);
+
 const tables = [
   "route_categories",
   "route_providers",
