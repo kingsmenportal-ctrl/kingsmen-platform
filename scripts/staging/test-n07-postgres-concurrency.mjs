@@ -1,5 +1,8 @@
-const { randomUUID } = require("node:crypto");
-const assert = require("node:assert/strict");
+import { createRequire } from "node:module";
+import { randomUUID } from "node:crypto";
+import assert from "node:assert/strict";
+
+const require = createRequire(import.meta.url);
 const { Pool } = require("../../apps/api/node_modules/pg");
 
 async function enqueue(client, sourceId, suffix) {
