@@ -91,10 +91,13 @@ function errorDetails(error: unknown): {
     };
   }
   return {
-    code: "N07_PERMANENT_WORKER_VALIDATION",
-    safeMessage: "Event failed a local validation or approved-target check; external response details withheld.",
+    // Unknown exceptions can include a transient database/read failure. All
+    // payload/target validation paths above are explicitly classified, so an
+    // unknown runtime failure must not immediately destroy a durable event.
+    code: "N07_TRANSIENT_WORKER_ERROR",
+    safeMessage: "Worker encountered an unexpected internal error; sensitive details withheld.",
     httpStatus: null,
-    retryable: false,
+    retryable: true,
     retryAfterSeconds: null,
   };
 }
@@ -338,7 +341,15 @@ export async function runN07AirtableOutboxWorkerOnce(options: N07WorkerOptions):
   };
 
   for (const job of claimed.rows) {
-    const result = await processJob(options.pool, client, job, options.workerRef);
+    let result: "delivered" | "retrying" | "dead_lettered" | "superseded" | "skipped";
+    try {
+      result = await processJob(options.pool, client, job, options.workerRef);
+    } catch {
+      // A poison event or per-event SQL issue must not abort unrelated jobs in
+      // the batch. Its valid lease will expire for safe retry/recovery.
+      summary.skipped++;
+      continue;
+    }
     if (result === "delivered") summary.delivered++;
     else if (result === "retrying") summary.retryScheduled++;
     else if (result === "dead_lettered") summary.deadLettered++;
