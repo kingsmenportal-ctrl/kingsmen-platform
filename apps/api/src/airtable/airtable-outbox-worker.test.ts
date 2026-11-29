@@ -60,6 +60,7 @@ function makePool(onFinalize: () => Promise<{ rows: Array<{ status: string }> }>
     async query<T>(sql: string): Promise<{ rows: T[] }> {
       if (sql.includes("n07_claim_airtable_mirror_batch")) return { rows: [job as T] };
       if (sql.includes("n07_supersede_stale_airtable_mirror_job")) return { rows: [{ id: null, status: null } as T] };
+      if (sql.includes("select exists (") && sql.includes("lease_expires_at > now()")) return { rows: [{ valid: true } as T] };
       if (sql.includes("from public.airtable_sync_targets")) {
         return { rows: [{
           id: TARGET_ID,
@@ -112,6 +113,30 @@ test("direct worker invocation cannot bypass the live-write gates", async () => 
   } finally {
     restore();
   }
+});
+
+test("an expired lease is rejected before any Airtable lookup or write", async (t) => {
+  const restore = setTestProviderConfiguration();
+  t.after(restore);
+  const calls: string[] = [];
+  const provider = {
+    async findMirrorRecordByIdentity() { calls.push("lookup"); return null; },
+    async upsertMirrorRecord() { calls.push("write"); return { id: RECORD_ID, fields: {} }; },
+  } as unknown as AirtableClient;
+  const job = makeJob();
+  const pool = {
+    async query<T>(sql: string): Promise<{ rows: T[] }> {
+      if (sql.includes("n07_claim_airtable_mirror_batch")) return { rows: [job as T] };
+      if (sql.includes("n07_supersede_stale_airtable_mirror_job")) return { rows: [{ id: null, status: null } as T] };
+      if (sql.includes("select exists (") && sql.includes("lease_expires_at > now()")) return { rows: [{ valid: false } as T] };
+      throw new Error("Expired worker must make no additional database or provider calls");
+    },
+    async end() {},
+  } as unknown as N07SqlPool;
+
+  const summary = await runN07AirtableOutboxWorkerOnce({ pool, workerRef: "expired-worker", client: provider });
+  assert.equal(summary.skipped, 1);
+  assert.deepEqual(calls, [], "an expired lease must be checked before provider I/O");
 });
 
 test("a successful external create is reconciled by identity when DB finalization fails", async (t) => {
