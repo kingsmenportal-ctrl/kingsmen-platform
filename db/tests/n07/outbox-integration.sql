@@ -15,6 +15,8 @@ declare
   v_attempts integer;
   v_count integer;
   v_next timestamptz;
+  v_event_type text;
+  v_schema_version integer;
 begin
   if has_table_privilege('anon', 'public.airtable_sync_outbox', 'SELECT')
      or has_table_privilege('authenticated', 'public.airtable_sync_outbox', 'INSERT')
@@ -30,14 +32,19 @@ begin
 
   select (public.n07_enqueue_airtable_mirror(
     'n07-test-idempotency-0001', v_target, 'applications', v_source, '1',
-    'UPSERT_MIRROR', '{"fields":{"Backend State":"READY"}}'::jsonb
+    'UPSERT_MIRROR', jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_source::text, 'Backend State', 'READY'))
   )).id into v_id;
   select (public.n07_enqueue_airtable_mirror(
     'n07-test-idempotency-0001', v_target, 'applications', v_source, '1',
-    'UPSERT_MIRROR', '{"fields":{"Backend State":"READY"}}'::jsonb
+    'UPSERT_MIRROR', jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_source::text, 'Backend State', 'READY'))
   )).id into v_again;
   if v_id is null or v_id <> v_again then
     raise exception 'idempotent enqueue did not return the original durable job';
+  end if;
+  select event_type, schema_version into v_event_type, v_schema_version
+    from public.airtable_sync_outbox where id = v_id;
+  if v_event_type <> 'airtable.mirror.upserted' or v_schema_version <> 1 then
+    raise exception 'versioned event contract was not persisted';
   end if;
   select count(*) into v_count from public.airtable_sync_outbox where idempotency_key = 'n07-test-idempotency-0001';
   if v_count <> 1 then raise exception 'idempotent enqueue created duplicate rows'; end if;
@@ -45,7 +52,7 @@ begin
   begin
     perform public.n07_enqueue_airtable_mirror(
       'n07-test-idempotency-0001', v_target, 'applications', v_source, '1',
-      'UPSERT_MIRROR', '{"fields":{"Backend State":"DIFFERENT"}}'::jsonb
+      'UPSERT_MIRROR', jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_source::text, 'Backend State', 'DIFFERENT'))
     );
     raise exception 'idempotency key aliasing unexpectedly succeeded';
   exception when unique_violation then null;
@@ -63,7 +70,7 @@ begin
   begin
     perform public.n07_enqueue_airtable_mirror(
       'n07-test-target-source-0001', v_target, 'candidate_documents', v_retry_source, '1',
-      'UPSERT_MIRROR', '{"fields":{"Backend State":"READY"}}'::jsonb
+      'UPSERT_MIRROR', jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_reclaim_source::text, 'Backend State', 'READY'))
     );
     raise exception 'source table mismatch was unexpectedly accepted';
   exception when invalid_parameter_value then null;
@@ -111,7 +118,7 @@ begin
   -- A crashed worker's lease can be reclaimed; the old worker cannot overwrite it.
   select (public.n07_enqueue_airtable_mirror(
     'n07-test-lease-reclaim-0001', v_target, 'applications', v_reclaim_source, '1',
-    'UPSERT_MIRROR', '{"fields":{"Backend State":"READY"}}'::jsonb
+    'UPSERT_MIRROR', jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_dead_source::text, 'Backend State', 'READY'))
   )).id into v_id;
   select * into v_row from public.n07_claim_airtable_mirror_batch('worker-old', 1, 300)
     where id = v_id;
@@ -137,11 +144,11 @@ begin
   -- Older entity versions are superseded before a worker can deliver them.
   select (public.n07_enqueue_airtable_mirror(
     'n07-test-version-0001', v_target, 'applications', v_version_source, '1',
-    'UPSERT_MIRROR', '{"fields":{"Backend State":"OLD"}}'::jsonb
+    'UPSERT_MIRROR', jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_version_source::text, 'Backend State', 'OLD'))
   )).id into v_id;
   select (public.n07_enqueue_airtable_mirror(
     'n07-test-version-0002', v_target, 'applications', v_version_source, '2',
-    'UPSERT_MIRROR', '{"fields":{"Backend State":"NEW"}}'::jsonb
+    'UPSERT_MIRROR', jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_version_source::text, 'Backend State', 'NEW'))
   )).id into v_again;
   select * into v_row from public.n07_claim_airtable_mirror_batch('version-worker', 1, 300)
     where id = v_id;
