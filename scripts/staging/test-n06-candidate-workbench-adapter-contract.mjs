@@ -36,6 +36,9 @@ assert.ok(adapter.includes("FRESHNESS_MS = 24 * 60 * 60 * 1000"));
 assert.ok(adapter.includes("const sourceReady = programmeId !== null && validProgrammeIds.has(programmeId)"), "readiness snapshots without a verified route must be blocked");
 assert.ok(adapter.includes("SUPABASE_SERVICE_ROLE_KEY"));
 assert.ok(adapter.includes('return unavailable()'));
+assert.ok(adapter.includes('code: oversized ? "REQUEST_BODY_TOO_LARGE" : "REQUEST_BODY_INVALID"'));
+assert.ok(adapter.includes("}, oversized ? 413 : 400, origin);"));
+assert.ok(adapter.includes("freshEvidenceUrl(value)"), "manual package links must also be evidence-fresh");
 
 assert.ok(webHelper.includes('new URL("/functions/v1/n06-candidate-workbench-read", base)'));
 assert.ok(webHelper.includes("MAX_WORKBENCH_RESPONSE_BYTES"));
