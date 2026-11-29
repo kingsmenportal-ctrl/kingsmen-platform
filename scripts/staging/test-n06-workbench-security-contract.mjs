@@ -16,12 +16,21 @@ for (const [label, pattern] of [
   ["session validated against Supabase Auth", /\/auth\/v1\/user/],
   ["redirects are rejected", /redirect:\s*"error"/],
   ["cache is disabled", /cache:\s*"no-store"/],
-  ["service role is not used", /service_role|SUPABASE_SERVICE_ROLE_KEY/],
   ["adapter-missing state is explicit", /N06_WORKBENCH_ADAPTER_REQUIRED/],
   ["adapter-missing response is unavailable, not successful", /status:\s*503/],
   ["auth identity UUID is validated", /UUID\.test\(user\.id\)/]
 ]) {
   if (!pattern.test(auth)) failures.push(`${label}: missing from ${authPath}`);
+}
+
+if (/\bservice_role\b|SUPABASE_SERVICE_ROLE_KEY/i.test(auth)) {
+  failures.push("Candidate session auth helper must not reference or use a service-role credential");
+}
+if (!/MAX_AUTH_RESPONSE_BYTES/.test(auth) || !/response\.body\?\.getReader/.test(auth)) {
+  failures.push("Candidate session auth helper must stream and bound the Auth response by bytes");
+}
+if (!/response\.status === 401 \|\| response\.status === 403/.test(auth)) {
+  failures.push("Invalid sessions must be distinguished from upstream Auth outages");
 }
 
 const routes = [
