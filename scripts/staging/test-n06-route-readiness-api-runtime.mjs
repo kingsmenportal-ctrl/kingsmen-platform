@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { evaluateRouteReadiness } from "../../apps/api/src/routes/route-readiness.ts";
+import routeReadinessModule from "../../apps/api/src/routes/route-readiness.ts";
+const { evaluateRouteReadiness } = routeReadinessModule;
 
 const base = {
   routeStatus: "VERIFIED",
