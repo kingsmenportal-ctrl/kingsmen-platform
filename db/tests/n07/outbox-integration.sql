@@ -196,14 +196,25 @@ begin
     v_id, 'dead-worker', false, 'VALIDATION', 'Provider validation rejected event', 422, null, false, null
   );
   if v_row.status <> 'DEAD_LETTER' then raise exception 'permanent failure did not dead-letter'; end if;
+  v_attempts := v_row.attempts;
   select * into v_row from public.n07_redrive_airtable_mirror_job(
     v_id, 'test-operator-1', 'manual retry after approved remediation'
   );
-  if v_row.status <> 'PENDING' or v_row.attempts <> 0 then raise exception 'redrive did not restore the same event to pending'; end if;
+  if v_row.status <> 'PENDING' or v_row.attempts <> v_attempts or v_row.max_attempts <> 10 then
+    raise exception 'redrive did not preserve monotonic attempt identity and open the remaining bounded retry budget';
+  end if;
   select count(*) into v_count from public.airtable_sync_redrives where outbox_id = v_id;
   if v_count <> 1 then raise exception 'redrive did not produce an audit record'; end if;
   select count(*) into v_count from public.airtable_sync_outbox where id = v_id and idempotency_key = 'n07-test-dead-letter-0001';
   if v_count <> 1 then raise exception 'redrive changed event identity or idempotency key'; end if;
+  select * into v_row from public.n07_claim_airtable_mirror_batch('redrive-worker', 1, 300) where id = v_id;
+  if v_row.id is null or v_row.attempts <> v_attempts + 1 then
+    raise exception 'redriven event could not create a new monotonically numbered attempt';
+  end if;
+  select * into v_row from public.n07_finish_airtable_mirror_job(
+    v_id, 'redrive-worker', true, null, null, 200, 'recFFFFFFFFFFFFFF', true, null
+  );
+  if v_row.status <> 'COMPLETED' then raise exception 'redriven event failed to complete'; end if;
 
   raise notice 'N07 outbox lifecycle integration invariants passed';
 end $$;
