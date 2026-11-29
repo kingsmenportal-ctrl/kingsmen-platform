@@ -18,6 +18,29 @@ const compiled = ts.transpileModule(routeSource, {
 const routeUrl = `data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`;
 const routeModule = await import(routeUrl);
 
+const healthSource = fs.readFileSync(
+  "apps/web/src/app/api/founder/airtable/health/route.ts",
+  "utf8",
+);
+const healthCompiled = ts.transpileModule(healthSource, {
+  compilerOptions: {
+    module: ts.ModuleKind.ESNext,
+    target: ts.ScriptTarget.ES2022,
+  },
+}).outputText;
+const healthModule = await import(`data:text/javascript;base64,${Buffer.from(healthCompiled).toString("base64")}`);
+
+test("unverified Airtable health endpoint returns unavailable rather than false success", async () => {
+  const response = await healthModule.GET();
+  const body = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(body.ok, false);
+  assert.equal(body.verifiedHealthCheck, false);
+  assert.equal(body.liveProviderClaimAllowed, false);
+  assert.equal(body.serviceRoleVisibleToBrowser, false);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+});
+
 test("valid enqueue JSON never claims a durable write when the transaction adapter is absent", async () => {
   const response = await routeModule.POST(new Request("https://kingsmen.invalid/api/enqueue", {
     method: "POST",
