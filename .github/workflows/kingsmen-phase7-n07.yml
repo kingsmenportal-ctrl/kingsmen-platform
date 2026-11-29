@@ -67,6 +67,9 @@ jobs:
       - name: Apply N07 hardening migration to disposable fixture only
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/0087_n07_durable_outbox_operational_hardening.sql
 
+      - name: Execute direct PostgreSQL authorization regression tests
+        run: node scripts/staging/test-n07-postgres-authorization.mjs
+
       - name: Execute real PostgreSQL concurrent-claim test
         run: node scripts/staging/test-n07-postgres-concurrency.mjs
 
