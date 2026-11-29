@@ -42,7 +42,10 @@ for (const path of routes) {
   const source = read(path);
   if (!source.includes("verifyN06CandidateSession(request)")) failures.push(`${path}: request authentication missing`);
   if (!source.includes("if (!session.ok) return session.response")) failures.push(`${path}: auth failure is not returned`);
-  if (!source.includes("return n06WorkbenchAdapterRequired()")) failures.push(`${path}: missing fail-closed adapter gate`);
+  const expectedAdapter = path.endsWith("/readiness/route.ts")
+    ? "return requestN06CandidateReadinessAdapter(request)"
+    : "return n06WorkbenchAdapterRequired()";
+  if (!source.includes(expectedAdapter)) failures.push(`${path}: missing expected adapter boundary`);
   if (/candidateId:\s*body\.candidateId|routeId:\s*body\.routeId|parentApplicationId:\s*body\.parentApplicationId/.test(source)) {
     failures.push(`${path}: echoes untrusted caller-supplied identity/route IDs`);
   }
@@ -50,6 +53,9 @@ for (const path of routes) {
     failures.push(`${path}: reports a fabricated successful or production-ready result`);
   }
 }
+
+const adapterContract = read("scripts/staging/test-n06-candidate-workbench-adapter-contract.mjs");
+if (!adapterContract.includes("candidateScopeResolvedFromVerifiedServerLink")) failures.push("N06 candidate workbench adapter source contract missing identity scoping");
 
 const confidence = read("packages/backend/src/n06/source-confidence-route-policy.ts");
 if (!confidence.includes("VERIFIED_CONFIDENCE") || !confidence.includes("requires source URL")) {
