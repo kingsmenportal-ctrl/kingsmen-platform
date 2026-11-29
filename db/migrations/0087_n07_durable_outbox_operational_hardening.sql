@@ -106,6 +106,7 @@ select
   min(created_at) filter (where status in ('PENDING', 'FAILED')) as oldest_pending_at,
   count(*) filter (where status = 'DEAD_LETTER') as dead_letter_count,
   min(created_at) filter (where status = 'DEAD_LETTER') as oldest_dead_letter_at,
+  count(*) filter (where source_version_order is null and status not in ('COMPLETED', 'SUPERSEDED')) as legacy_unversioned_count,
   count(*) filter (where status = 'LOCKED' and lease_expires_at < now()) as expired_lease_count,
   max(attempts) as highest_attempt_count,
   false as production_ready
@@ -397,6 +398,22 @@ begin
      and o.status = 'LOCKED'
      and o.lease_expires_at < now();
 
+  -- Legacy rows pre-date source_version_order. Do not send them externally
+  -- without ordering evidence; preserve them for operator reconciliation.
+  update public.airtable_sync_outbox
+     set status = 'DEAD_LETTER',
+         locked_at = null,
+         locked_by = null,
+         lease_expires_at = null,
+         error_code = 'SOURCE_VERSION_MISSING',
+         last_error = 'Legacy event has no source version; reconcile and rematerialize from current PostgreSQL state',
+         updated_at = now()
+   where source_version_order is null
+     and (
+       status in ('PENDING', 'FAILED')
+       or (status = 'LOCKED' and lease_expires_at < now())
+     );
+
   update public.airtable_sync_outbox
      set status = 'DEAD_LETTER',
          locked_at = null,
@@ -417,6 +434,7 @@ begin
     select o.id
     from public.airtable_sync_outbox o
     where coalesce(o.delivery_window_started_at, o.created_at) >= now() - interval '7 days'
+      and o.source_version_order is not null
       and o.attempts < o.max_attempts
       and exists (
         select 1
@@ -543,6 +561,7 @@ begin
          updated_at = now()
    where id = p_job_id
      and status = 'LOCKED'
+     and source_version_order is not null
      and locked_by = p_worker_ref
      and lease_expires_at > now()
   returning * into v_row;
