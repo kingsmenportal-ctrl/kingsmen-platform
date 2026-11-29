@@ -20,6 +20,19 @@ async function assertRejects(action: () => Promise<unknown>, predicate: (error: 
   throw new Error(message + ": expected rejection");
 }
 
+let integrationTestTail: Promise<void> = Promise.resolve();
+async function runIntegrationSerially(action: () => Promise<void>): Promise<void> {
+  let release!: () => void;
+  const previous = integrationTestTail;
+  integrationTestTail = new Promise<void>((resolve) => { release = resolve; });
+  await previous;
+  try {
+    await action();
+  } finally {
+    release();
+  }
+}
+
 Deno.test("bounded request body accepts valid JSON inside the byte cap", async () => {
   const request = new Request("https://example.test/readiness", {
     method: "POST",
@@ -97,7 +110,7 @@ Deno.test("route row timestamps must be finite, current, and nonfuture", () => {
 });
 
 
-Deno.test("candidate workbench handler authenticates, scopes, and serves only fresh verified route records", async () => {
+Deno.test("candidate workbench handler authenticates, scopes, and serves only fresh verified route records", () => runIntegrationSerially(async () => {
   const userId = "550e8400-e29b-41d4-a716-446655440000";
   const candidateId = "7d943f48-9e22-4d56-8fd7-4f89c322a110";
   const providerId = "340e8400-e29b-41d4-a716-446655440000";
@@ -272,9 +285,9 @@ Deno.test("candidate workbench handler authenticates, scopes, and serves only fr
       else Deno.env.set(name, value);
     }
   }
-});
+}));
 
-Deno.test("candidate workbench handler blocks unverified identity before querying candidate data", async () => {
+Deno.test("candidate workbench handler blocks unverified identity before querying candidate data", () => runIntegrationSerially(async () => {
   const originalFetch = globalThis.fetch;
   const envNames = ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"] as const;
   const originalEnv = Object.fromEntries(envNames.map((name) => [name, Deno.env.get(name)]));
@@ -318,9 +331,9 @@ Deno.test("candidate workbench handler blocks unverified identity before queryin
       else Deno.env.set(name, value);
     }
   }
-});
+}));
 
-Deno.test("candidate workbench handler rejects extra identity fields and oversized payloads before upstream access", async () => {
+Deno.test("candidate workbench handler rejects extra identity fields and oversized payloads before upstream access", () => runIntegrationSerially(async () => {
   const originalFetch = globalThis.fetch;
   let calls = 0;
   globalThis.fetch = async () => {
@@ -349,4 +362,4 @@ Deno.test("candidate workbench handler rejects extra identity fields and oversiz
   } finally {
     globalThis.fetch = originalFetch;
   }
-});
+}));
