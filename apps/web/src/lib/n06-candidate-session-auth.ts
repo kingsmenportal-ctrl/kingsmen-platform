@@ -186,9 +186,13 @@ export async function requestN06CandidateReadinessAdapter(request: Request): Pro
         candidateIdentityVerified?: unknown;
         candidateScopeResolvedFromVerifiedServerLink?: unknown;
         candidateIdentifierAcceptedFromRequest?: unknown;
+        candidateCanVerifySource?: unknown;
+        candidateCanMarkPaid?: unknown;
+        candidateCanMarkSubmitted?: unknown;
         providerSubmissionSent?: unknown;
         paymentProcessed?: unknown;
         externalWritePerformed?: unknown;
+        caoChoiceOrderChanged?: unknown;
       };
     };
     if (result.ok !== true
@@ -196,9 +200,13 @@ export async function requestN06CandidateReadinessAdapter(request: Request): Pro
       || result.safety?.candidateIdentityVerified !== true
       || result.safety?.candidateScopeResolvedFromVerifiedServerLink !== true
       || result.safety?.candidateIdentifierAcceptedFromRequest !== false
+      || result.safety?.candidateCanVerifySource !== false
+      || result.safety?.candidateCanMarkPaid !== false
+      || result.safety?.candidateCanMarkSubmitted !== false
       || result.safety?.providerSubmissionSent !== false
       || result.safety?.paymentProcessed !== false
-      || result.safety?.externalWritePerformed !== false) {
+      || result.safety?.externalWritePerformed !== false
+      || result.safety?.caoChoiceOrderChanged !== false) {
       return json(503, "WORKBENCH_ADAPTER_RESPONSE_INVALID");
     }
 
