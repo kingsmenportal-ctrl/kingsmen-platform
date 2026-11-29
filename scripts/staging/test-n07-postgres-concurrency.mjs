@@ -90,7 +90,23 @@ async function main() {
     assert.equal(reclaimed.rows[0].id, firstId, "the previously locked job must remain claimable");
     await finish(first, firstId, "n07-concurrency-worker-a", `rec${"C".repeat(14)}`);
 
-    process.stdout.write("N07 PostgreSQL concurrency test passed: SKIP LOCKED avoided duplicate claims and preserved independent work.\n");
+    // Two concurrent enqueue calls with independent idempotency keys but the
+    // same entity version must serialize to one durable event identity.
+    const sharedSource = randomUUID();
+    const [dedupeA, dedupeB] = await Promise.all([
+      enqueue(first, sharedSource, "version-race-a"),
+      enqueue(second, sharedSource, "version-race-b"),
+    ]);
+    assert.equal(dedupeA, dedupeB, "unique entity-version constraint must deduplicate concurrent enqueues");
+    const dedupeClaim = await first.query(
+      "select * from public.n07_claim_airtable_mirror_batch($1::text, 1, 300)",
+      ["n07-concurrency-dedupe-worker"],
+    );
+    assert.equal(dedupeClaim.rows.length, 1);
+    assert.equal(dedupeClaim.rows[0].id, dedupeA);
+    await finish(first, dedupeA, "n07-concurrency-dedupe-worker", `rec${"D".repeat(14)}`);
+
+    process.stdout.write("N07 PostgreSQL concurrency test passed: SKIP LOCKED prevented duplicate claims and unique source-version identity prevented concurrent duplicate enqueues.\\n");
   } finally {
     if (transactionOpen) await first.query("ROLLBACK").catch(() => undefined);
     first.release();
