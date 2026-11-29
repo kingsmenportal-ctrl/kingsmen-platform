@@ -64,3 +64,14 @@ Migration 0087 provides a transactional enqueue RPC, and a caller can invoke it 
 - Phase 6 PR #361 remains open and unmerged. Phase dependency/release ordering must be resolved by repository maintainers rather than bypassed.
 
 No production-ready claim is made.
+
+## Observed verification snapshot
+
+The repository implementation was tested at commit `9052380ac787290d4d199271b10837a1cf3d3881`:
+
+- [N07 adapter, PostgreSQL lifecycle, authorization, concurrency, redrive and migration-idempotency workflow](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273015350) — success.
+- [General repository tests, API build, web build and browser secret-boundary scan](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273015386) — success.
+- [Jarvis live runtime checks](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273015317) — success.
+- [Branch-protection verification](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273015358) — failed because the dedicated read-only GitHub token received HTTP 404 while verifying protection. No repository protection settings were changed.
+
+These successes are repository/test-environment evidence only. They do not prove a restored production schema, an actual Airtable round trip, a source backup, or production readiness. The documentation/evidence follow-up is on the same Phase 7 PR; the final PR head must be rechecked after documentation changes.
