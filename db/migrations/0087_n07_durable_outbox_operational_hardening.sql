@@ -137,9 +137,8 @@ as $$
       'documentcontent', 'accesstoken', 'refreshtoken', 'servicerolekey',
       'apikey', 'password', 'paymenttoken', 'bankaccount', 'cardnumber',
       'privateproof', 'rawdocument', 'email', 'phone', 'birthdate'
-    )
-    or key ~ '(email|phone|idnumber|identitynumber|cvraw|rawdocument|documentcontent|access.?token|refresh.?token|service.?role|api.?key|password|paymenttoken|bankaccount|cardnumber|privateproof|birthdate|candidate.?name)'
     ])
+    or key ~ '(email|phone|idnumber|identitynumber|cvraw|rawdocument|documentcontent|access.?token|refresh.?token|service.?role|api.?key|password|paymenttoken|bankaccount|cardnumber|privateproof|birthdate|candidate.?name)'
   );
 $$;
 revoke all on function public.n07_airtable_payload_has_sensitive_keys(jsonb) from public, anon, authenticated;
