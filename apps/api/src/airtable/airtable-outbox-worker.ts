@@ -175,8 +175,11 @@ async function processJob(
   job: N07OutboxJob,
   workerRef: string,
 ): Promise<"delivered" | "retrying" | "dead_lettered" | "superseded" | "skipped"> {
-  const supersede = await pool.query<{ id: string; status: string }>(
-    "select (public.n07_supersede_stale_airtable_mirror_job($1::uuid, $2::text)).id as id, (public.n07_supersede_stale_airtable_mirror_job($1::uuid, $2::text)).status as status",
+  const supersede = await pool.query<{ id: string | null; status: string | null }>(
+    `with checked as materialized (
+       select public.n07_supersede_stale_airtable_mirror_job($1::uuid, $2::text) as row_value
+     )
+     select (row_value).id as id, (row_value).status as status from checked`,
     [job.id, workerRef],
   );
   if (supersede.rows[0]?.id) return "superseded";
