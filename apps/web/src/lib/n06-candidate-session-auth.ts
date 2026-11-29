@@ -1,12 +1,45 @@
 type VerifiedCandidateSession = { ok: true; userId: string } | { ok: false; response: Response };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const MAX_BEARER_TOKEN_CHARS = 16 * 1024;
+const MAX_AUTH_RESPONSE_BYTES = 16 * 1024;
 
 function json(status: number, code: string): Response {
   return Response.json(
     { ok: false, productionReady: false, code },
     { status, headers: { "Cache-Control": "no-store, max-age=0", Pragma: "no-cache", Vary: "Authorization" } }
   );
+}
+
+async function readBoundedJson(response: Response): Promise<unknown> {
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error("Supabase Auth returned an empty response body");
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_AUTH_RESPONSE_BYTES) {
+        try { await reader.cancel(); } catch { /* Preserve the size-limit failure. */ }
+        throw new RangeError("Supabase Auth response exceeded the configured byte limit");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  const text = new TextDecoder("utf-8", { fatal: true }).decode(body);
+  return JSON.parse(text) as unknown;
 }
 
 /**
@@ -17,7 +50,9 @@ function json(status: number, code: string): Response {
 export async function verifyN06CandidateSession(request: Request): Promise<VerifiedCandidateSession> {
   const authorization = request.headers.get("authorization") ?? "";
   const match = /^Bearer\s+(\S+)$/i.exec(authorization);
-  if (!match) return { ok: false, response: json(401, "AUTHENTICATION_REQUIRED") };
+  if (!match || match[1].length > MAX_BEARER_TOKEN_CHARS) {
+    return { ok: false, response: json(401, "AUTHENTICATION_REQUIRED") };
+  }
 
   const baseValue = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -28,7 +63,8 @@ export async function verifyN06CandidateSession(request: Request): Promise<Verif
   let base: URL;
   try {
     base = new URL(baseValue);
-    if (base.protocol !== "https:" && base.hostname !== "localhost" && base.hostname !== "127.0.0.1") {
+    if ((base.protocol !== "https:" && base.hostname !== "localhost" && base.hostname !== "127.0.0.1")
+      || base.username || base.password || base.search || base.hash) {
       return { ok: false, response: json(503, "WORKBENCH_AUTH_NOT_CONFIGURED") };
     }
   } catch {
@@ -43,9 +79,22 @@ export async function verifyN06CandidateSession(request: Request): Promise<Verif
       redirect: "error",
       signal: AbortSignal.timeout(8000)
     });
-    if (!response.ok) return { ok: false, response: json(401, "SESSION_INVALID") };
 
-    const user = await response.json() as { id?: unknown };
+    if (response.status === 401 || response.status === 403) {
+      return { ok: false, response: json(401, "SESSION_INVALID") };
+    }
+    if (!response.ok) return { ok: false, response: json(503, "WORKBENCH_AUTH_UNAVAILABLE") };
+
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType)) {
+      return { ok: false, response: json(503, "WORKBENCH_AUTH_UNAVAILABLE") };
+    }
+
+    const payload = await readBoundedJson(response);
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return { ok: false, response: json(401, "SESSION_INVALID") };
+    }
+    const user = payload as { id?: unknown };
     if (typeof user.id !== "string" || !UUID.test(user.id)) {
       return { ok: false, response: json(401, "SESSION_INVALID") };
     }
