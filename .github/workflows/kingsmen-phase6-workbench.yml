@@ -97,7 +97,7 @@ jobs:
       - name: Type-check candidate-scoped Route Universe Edge Function
         run: |
           deno check --node-modules-dir=auto supabase/functions/n06-candidate-workbench-read/index.ts
-          deno test --node-modules-dir=auto supabase/functions/n06-candidate-workbench-read/index_test.ts
+          deno test --allow-env=SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY --node-modules-dir=auto supabase/functions/n06-candidate-workbench-read/index_test.ts
 
   n06-api-route-readiness-runtime:
     runs-on: ubuntu-latest
