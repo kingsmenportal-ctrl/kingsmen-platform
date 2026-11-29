@@ -43,6 +43,22 @@ create table public.airtable_sync_targets (
   unique (base_key, table_key)
 );
 
+create table public.airtable_field_mappings (
+  id uuid primary key default gen_random_uuid(),
+  sync_target_id uuid not null references public.airtable_sync_targets(id),
+  postgres_column text not null,
+  airtable_field_name text not null,
+  field_class text not null default 'mirror',
+  transform_rule text not null default 'copy',
+  confidence_required text not null default 'medium',
+  sensitive boolean not null default false,
+  write_to_airtable boolean not null default true,
+  read_from_airtable boolean not null default false,
+  requires_operator_review boolean not null default true,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
 create table public.airtable_sync_outbox (
   id uuid primary key default gen_random_uuid(),
   idempotency_key text not null unique,
@@ -73,6 +89,12 @@ insert into public.airtable_sync_targets
 values
   ('22222222-2222-4222-8222-222222222222', 'applications_hub', 'applications', 'Applications', 'applications', 'POSTGRES_TO_AIRTABLE', true, true)
 on conflict (base_key, table_key) do nothing;
+
+insert into public.airtable_field_mappings
+  (sync_target_id, postgres_column, airtable_field_name, field_class, transform_rule, sensitive, write_to_airtable, read_from_airtable, is_active)
+values
+  ('22222222-2222-4222-8222-222222222222', 'id', 'Backend Application ID', 'evidence_pointer', 'copy', false, true, false, true),
+  ('22222222-2222-4222-8222-222222222222', 'current_state', 'Backend State', 'computed_status', 'status_label', false, true, false, true);
 
 grant usage on schema public to anon, authenticated, service_role;
 grant select on public.airtable_base_registry, public.airtable_sync_targets to service_role;
