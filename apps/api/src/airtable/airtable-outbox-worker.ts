@@ -189,7 +189,14 @@ async function recordProviderLatency(
       where outbox_id = $1::uuid
         and attempt_no = $2::integer
         and worker_ref = $3::text
-        and status = 'PROCESSING'`,
+        and status = 'PROCESSING'
+        and exists (
+          select 1 from public.airtable_sync_outbox o
+           where o.id = $1::uuid
+             and o.status = 'LOCKED'
+             and o.locked_by = $3::text
+             and o.lease_expires_at > now()
+        )`,
     [job.id, job.attempts, workerRef, bounded],
   );
 }
