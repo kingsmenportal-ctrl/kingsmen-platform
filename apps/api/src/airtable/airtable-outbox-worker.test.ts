@@ -54,10 +54,17 @@ function makeJob(): N07OutboxJob {
   };
 }
 
-function makePool(onFinalize: () => Promise<{ rows: Array<{ status: string }> }>): N07SqlPool {
+function makePool(
+  onFinalize: () => Promise<{ rows: Array<{ status: string }> }>,
+  providerLatencies: number[] = [],
+): N07SqlPool {
   const job = makeJob();
   return {
-    async query<T>(sql: string): Promise<{ rows: T[] }> {
+    async query<T>(sql: string, values?: unknown[]): Promise<{ rows: T[] }> {
+      if (sql.includes("update public.airtable_sync_attempts") && sql.includes("provider_latency_ms")) {
+        providerLatencies.push(Number(values?.[3]));
+        return { rows: [] };
+      }
       if (sql.includes("n07_claim_airtable_mirror_batch")) return { rows: [job as T] };
       if (sql.includes("n07_supersede_stale_airtable_mirror_job")) return { rows: [{ id: null, status: null } as T] };
       if (sql.includes("select exists (") && sql.includes("lease_expires_at > now()")) return { rows: [{ valid: true } as T] };
@@ -178,6 +185,9 @@ test("one per-event database failure does not prevent later claimed jobs from ru
       if (sql.includes("select exists (") && sql.includes("lease_expires_at > now()")) {
         return { rows: [{ valid: true } as T] };
       }
+      if (sql.includes("update public.airtable_sync_attempts") && sql.includes("provider_latency_ms")) {
+        return { rows: [] };
+      }
       if (sql.includes("from public.airtable_sync_targets")) {
         return { rows: [{
           id: TARGET_ID,
@@ -228,11 +238,12 @@ test("a successful external create is reconciled by identity when DB finalizatio
   } as unknown as AirtableClient;
 
   let finalizeCalls = 0;
+  const recordedLatencies: number[] = [];
   const pool = makePool(async () => {
     finalizeCalls++;
     if (finalizeCalls === 1) throw new Error("disposable simulated database finalization failure");
     return { rows: [{ status: "COMPLETED" }] };
-  });
+  }, recordedLatencies);
 
   const first = await runN07AirtableOutboxWorkerOnce({ pool, workerRef: "worker-test-1", client: provider });
   assert.equal(first.skipped, 1, "post-write finalization failure must leave the lease recoverable");
@@ -242,4 +253,6 @@ test("a successful external create is reconciled by identity when DB finalizatio
   const second = await runN07AirtableOutboxWorkerOnce({ pool, workerRef: "worker-test-2", client: provider });
   assert.equal(second.delivered, 1);
   assert.deepEqual(writeIds, [null, RECORD_ID], "second run must patch the identity match instead of creating a second record");
+  assert.equal(recordedLatencies.length, 2, "each provider attempt should record its elapsed lookup/write time");
+  assert.ok(recordedLatencies.every((ms) => Number.isInteger(ms) && ms >= 0 && ms <= 60_000));
 });
