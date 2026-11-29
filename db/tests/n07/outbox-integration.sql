@@ -50,6 +50,25 @@ begin
   select count(*) into v_count from public.airtable_sync_outbox where idempotency_key = 'n07-test-idempotency-0001';
   if v_count <> 1 then raise exception 'idempotent enqueue created duplicate rows'; end if;
 
+  -- A regenerated idempotency key for the same logical source version must
+  -- resolve to the same durable event ID.
+  select (public.n07_enqueue_airtable_mirror(
+    'n07-test-idempotency-alt-0001', v_target, 'applications', v_source, '1',
+    'UPSERT_MIRROR', jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_source::text, 'Backend State', 'READY'))
+  )).id into v_again;
+  if v_again <> v_id then
+    raise exception 'same source version with another key created a duplicate event';
+  end if;
+
+  begin
+    perform public.n07_enqueue_airtable_mirror(
+      'n07-test-version-conflict-0001', v_target, 'applications', v_source, '1',
+      'UPSERT_MIRROR', jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_source::text, 'Backend State', 'DIFFERENT'))
+    );
+    raise exception 'different payload for same source version unexpectedly succeeded';
+  exception when unique_violation then null;
+  end;
+
   begin
     perform public.n07_enqueue_airtable_mirror(
       'n07-test-idempotency-0001', v_target, 'applications', v_source, '1',
