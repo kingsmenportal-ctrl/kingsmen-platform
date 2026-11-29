@@ -318,7 +318,7 @@ Deno.serve(async (request: Request) => {
         .slice(0, 20).map((item) => ({
           type: cleanText(item.fee_type, 80),
           amountCents: Number.isInteger(item.amount_cents) ? item.amount_cents : null,
-          currency: cleanText(item.currency, 8) ?? "ZAR",
+          currency: typeof item.currency === "string" && /^[A-Z]{3}$/.test(item.currency) ? item.currency : "ZAR",
           text: cleanText(item.fee_text, 500),
           officialUrl: safeHttpsUrl(item.source_url)
         }));
