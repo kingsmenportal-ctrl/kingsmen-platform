@@ -62,14 +62,16 @@ test("declared oversized request is rejected without consuming the body", async 
   const stream = new ReadableStream({
     pull(controller) { reads++; controller.enqueue(new Uint8Array(1)); },
   });
-  const response = await routeModule.POST(new Request("https://kingsmen.invalid/api/enqueue", {
+  const request = new Request("https://kingsmen.invalid/api/enqueue", {
     method: "POST",
     headers: { "content-length": String(16 * 1024 + 1) },
     body: stream,
     duplex: "half",
-  }));
+  });
+  const pullsBeforeHandler = reads;
+  const response = await routeModule.POST(request);
   assert.equal(response.status, 413);
-  assert.equal(reads, 0);
+  assert.equal(reads, pullsBeforeHandler, "handler must not consume any additional body data");
 });
 
 test("invalid UTF-8 and malformed JSON are rejected before the disabled queue boundary", async (t) => {
