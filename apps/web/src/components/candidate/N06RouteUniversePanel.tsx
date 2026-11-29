@@ -128,6 +128,29 @@ function textOr(value: string | null | undefined, fallback = "Not recorded") {
   return value?.trim() || fallback;
 }
 
+function isSafeHttpsUrl(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+function formatFee(fee: RouteProgramme["fees"][number]): string {
+  if (fee.text?.trim()) return fee.text;
+  if (fee.amountCents === null || !Number.isSafeInteger(fee.amountCents) || fee.amountCents < 0) {
+    return textOr(fee.type, "Not confirmed");
+  }
+  const currency = /^[A-Z]{3}$/.test(fee.currency) ? fee.currency : "ZAR";
+  try {
+    return (fee.amountCents / 100).toLocaleString("en-ZA", { style: "currency", currency });
+  } catch {
+    return (fee.amountCents / 100).toFixed(2) + " " + currency;
+  }
+}
+
 function pathwayLabel(value: string | null) {
   const labels: Record<string, string> = {
     UNIVERSITY: "University", TVET: "TVET", SETA: "SETA", LEARNERSHIP: "Learnership",
@@ -207,7 +230,20 @@ export function N06RouteUniversePanel() {
         || result.safety?.candidateScopeResolvedFromVerifiedServerLink !== true
         || result.safety?.providerSubmissionSent !== false
         || result.safety?.paymentProcessed !== false
-        || result.safety?.externalWritePerformed !== false) {
+        || result.safety?.externalWritePerformed !== false
+        || !Array.isArray(result.programmes)
+        || !Array.isArray(result.workbenchItems)
+        || !Array.isArray(result.readinessSnapshots)
+        || !Array.isArray(result.caoParentApplications)
+        || !Array.isArray(result.nsfasSupportCases)
+        || !Array.isArray(result.manualPackages)
+        || result.programmes.some((programme) =>
+          programme.sourceVerified !== true
+          || programme.availability !== "OPEN"
+          || !isSafeHttpsUrl(programme.officialUrl)
+          || !Array.isArray(programme.requirements)
+          || !Array.isArray(programme.deadlines)
+          || !Array.isArray(programme.fees))) {
         throw new Error("The Route Universe response failed its safety checks. No records were displayed.");
       }
 
@@ -293,7 +329,7 @@ export function N06RouteUniversePanel() {
                     <div><dt className="text-xs text-slate-500">Application route</dt><dd className="mt-1">{textOr(programme.applicationMethod)}</dd></div>
                     <div><dt className="text-xs text-slate-500">Source last checked</dt><dd className="mt-1">{formatDate(programme.sourceCheckedAt)}</dd></div>
                     <div><dt className="text-xs text-slate-500">Source freshness expires</dt><dd className="mt-1">{formatDate(programme.sourceFreshUntil)}</dd></div>
-                    <div><dt className="text-xs text-slate-500">Evidence-supported fees</dt><dd className="mt-1">{programme.fees.length ? programme.fees.map((fee) => fee.text || (fee.amountCents === null ? fee.type : (fee.amountCents / 100).toLocaleString("en-ZA", { style: "currency", currency: fee.currency || "ZAR" }))).join(" · ") : "Not confirmed"}</dd></div>
+                    <div><dt className="text-xs text-slate-500">Evidence-supported fees</dt><dd className="mt-1">{programme.fees.length ? programme.fees.map(formatFee).join(" · ") : "Not confirmed"}</dd></div>
                   </dl>
                   {programme.eligibilitySummary ? <p className="mt-3 text-sm leading-6 text-slate-700">{programme.eligibilitySummary}</p> : null}
                   {programme.deadlines.length ? <div className="mt-3"><h5 className="text-xs font-bold uppercase tracking-wide text-slate-600">Current evidenced deadlines</h5><ul className="mt-1 list-disc pl-5 text-sm leading-6">{programme.deadlines.map((deadline, i) => <li key={(deadline.type || "deadline") + i}>{deadline.text || deadline.date || "Details not recorded"}</li>)}</ul></div> : null}
