@@ -61,7 +61,7 @@ create index if not exists idx_airtable_outbox_source_version
 
 create table if not exists public.airtable_sync_attempts (
   id uuid primary key default gen_random_uuid(),
-  outbox_id uuid not null references public.airtable_sync_outbox(id) on delete cascade,
+  outbox_id uuid not null references public.airtable_sync_outbox(id),
   attempt_no integer not null check (attempt_no > 0),
   worker_ref text not null,
   status text not null check (status in (
@@ -640,16 +640,19 @@ begin
 
   select attempts into v_previous_attempts
   from public.airtable_sync_outbox
-  where id = p_job_id and status = 'DEAD_LETTER'
+  where id = p_job_id
+    and status = 'DEAD_LETTER'
+    and attempts < 10
   for update;
   if not found then
-    raise exception 'Only a dead-letter job can be redriven' using errcode = '22023';
+    raise exception 'Only a dead-letter job below the hard ten-attempt cap can be redriven' using errcode = '22023';
   end if;
 
   update public.airtable_sync_outbox
      set status = 'PENDING',
-         attempts = 0,
-         max_attempts = 5,
+         -- Keep attempt_no monotonic because every prior attempt is retained.
+         -- A redrive may use the remaining hard budget, but never exceed ten.
+         max_attempts = 10,
          next_attempt_at = now(),
          locked_at = null,
          locked_by = null,
