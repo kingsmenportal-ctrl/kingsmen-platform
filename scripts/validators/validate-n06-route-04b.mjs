@@ -47,9 +47,9 @@ for (const phrase of [
   "internship",
   "apprenticeship",
   "employment",
-  "You cannot verify sources",
+  "This page cannot verify provider receipt or mark an application as submitted from the browser",
   "CAO remains one Kingsmen managed application",
-  "No acceptance, funding, placement, employment, or success is guaranteed"
+  "No admission, funding, placement, employment, or success is guaranteed"
 ]) {
   if (!page.includes(phrase)) failures.push(`Workbench page missing ${phrase}`);
 }
