@@ -33,6 +33,7 @@ for (const [label, pattern] of [
   ["checks stable source version", /source_version_order/i],
   ["rejects sensitive nested keys", /n07_airtable_payload_has_sensitive_keys/i],
   ["references configured field mappings", /airtable_field_mappings/i],
+  ["deduplicates by source entity version", /idx_airtable_outbox_entity_version_unique/i],
   ["only writes approved fields", /write_to_airtable = true/i],
   ["excludes sensitive mappings", /sensitive = false/i],
   ["requires stable source identity", /stable identity field must match the source record ID/i],
