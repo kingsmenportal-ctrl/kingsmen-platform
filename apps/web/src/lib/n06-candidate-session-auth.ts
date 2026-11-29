@@ -3,6 +3,7 @@ type VerifiedCandidateSession = { ok: true; userId: string } | { ok: false; resp
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MAX_BEARER_TOKEN_CHARS = 16 * 1024;
 const MAX_AUTH_RESPONSE_BYTES = 16 * 1024;
+const MAX_WORKBENCH_RESPONSE_BYTES = 256 * 1024;
 
 function json(status: number, code: string): Response {
   return Response.json(
@@ -11,7 +12,7 @@ function json(status: number, code: string): Response {
   );
 }
 
-async function readBoundedJson(response: Response): Promise<unknown> {
+async function readBoundedJson(response: Response, maxBytes = MAX_AUTH_RESPONSE_BYTES): Promise<unknown> {
   const reader = response.body?.getReader();
   if (!reader) throw new Error("Supabase Auth returned an empty response body");
 
@@ -22,9 +23,9 @@ async function readBoundedJson(response: Response): Promise<unknown> {
       const { done, value } = await reader.read();
       if (done) break;
       totalBytes += value.byteLength;
-      if (totalBytes > MAX_AUTH_RESPONSE_BYTES) {
+      if (totalBytes > maxBytes) {
         try { await reader.cancel(); } catch { /* Preserve the size-limit failure. */ }
-        throw new RangeError("Supabase Auth response exceeded the configured byte limit");
+        throw new RangeError("Upstream JSON response exceeded the configured byte limit");
       }
       chunks.push(value);
     }
@@ -123,4 +124,94 @@ export function n06WorkbenchAdapterRequired(): Response {
       headers: { "Cache-Control": "no-store, max-age=0", Pragma: "no-cache", Vary: "Authorization" }
     }
   );
+}
+
+
+/**
+ * Proxies only the N06 read-only readiness action to a server-side Supabase
+ * Edge Function. Browser credentials contain only the public anon key; the
+ * service-role key exists exclusively in the Edge Function environment.
+ */
+export async function requestN06CandidateReadinessAdapter(request: Request): Promise<Response> {
+  const authorization = request.headers.get("authorization") ?? "";
+  const match = /^Bearer\\s+(\\S+)$/i.exec(authorization);
+  if (!match || match[1].length > MAX_BEARER_TOKEN_CHARS) return json(401, "AUTHENTICATION_REQUIRED");
+
+  const baseValue = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!baseValue || !anonKey) return json(503, "WORKBENCH_ADAPTER_NOT_CONFIGURED");
+
+  let base: URL;
+  try {
+    base = new URL(baseValue);
+    if ((base.protocol !== "https:" && base.hostname !== "localhost" && base.hostname !== "127.0.0.1")
+      || base.username || base.password || base.search || base.hash) {
+      return json(503, "WORKBENCH_ADAPTER_NOT_CONFIGURED");
+    }
+  } catch {
+    return json(503, "WORKBENCH_ADAPTER_NOT_CONFIGURED");
+  }
+
+  try {
+    const upstream = await fetch(new URL("/functions/v1/n06-candidate-workbench-read", base), {
+      method: "POST",
+      headers: {
+        apikey: anonKey,
+        Authorization: authorization,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ action: "readiness" }),
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(12000)
+    });
+
+    if (upstream.status === 401) return json(401, "SESSION_INVALID");
+    if (upstream.status === 403) return json(403, "CANDIDATE_IDENTITY_REVIEW_REQUIRED");
+    if (!upstream.ok) return json(503, "WORKBENCH_ADAPTER_UNAVAILABLE");
+
+    const contentType = upstream.headers.get("content-type") ?? "";
+    if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) {
+      return json(503, "WORKBENCH_ADAPTER_UNAVAILABLE");
+    }
+
+    const payload = await readBoundedJson(upstream, MAX_WORKBENCH_RESPONSE_BYTES);
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return json(503, "WORKBENCH_ADAPTER_UNAVAILABLE");
+    }
+    const result = payload as {
+      ok?: unknown;
+      productionReady?: unknown;
+      safety?: {
+        candidateIdentityVerified?: unknown;
+        candidateScopeResolvedFromVerifiedServerLink?: unknown;
+        candidateIdentifierAcceptedFromRequest?: unknown;
+        providerSubmissionSent?: unknown;
+        paymentProcessed?: unknown;
+        externalWritePerformed?: unknown;
+      };
+    };
+    if (result.ok !== true
+      || result.productionReady !== false
+      || result.safety?.candidateIdentityVerified !== true
+      || result.safety?.candidateScopeResolvedFromVerifiedServerLink !== true
+      || result.safety?.candidateIdentifierAcceptedFromRequest !== false
+      || result.safety?.providerSubmissionSent !== false
+      || result.safety?.paymentProcessed !== false
+      || result.safety?.externalWritePerformed !== false) {
+      return json(503, "WORKBENCH_ADAPTER_RESPONSE_INVALID");
+    }
+
+    return Response.json(payload, {
+      status: 200,
+      headers: {
+        "Cache-Control": "no-store, max-age=0",
+        Pragma: "no-cache",
+        Vary: "Authorization",
+        "X-Content-Type-Options": "nosniff"
+      }
+    });
+  } catch {
+    return json(503, "WORKBENCH_ADAPTER_UNAVAILABLE");
+  }
 }
