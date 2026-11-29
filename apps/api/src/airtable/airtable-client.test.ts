@@ -186,3 +186,50 @@ test("uses PATCH only for a valid mapped record and preserves its identity", asy
   assert.equal(init?.method, "PATCH");
   assert.equal(result.id, RECORD_ID);
 });
+
+test("reconciles an existing record by the allowlisted stable source identity", async () => {
+  let calledUrl = "";
+  let method = "";
+  const client = makeClient(async (input, init) => {
+    calledUrl = String(input);
+    method = String(init?.method);
+    return new Response(JSON.stringify({ records: [{ id: RECORD_ID, fields: { "Backend Application ID": "source-uuid" } }] }), { status: 200 });
+  });
+
+  const found = await client.findMirrorRecordByIdentity(
+    "applications_hub",
+    "Applications",
+    "Backend Application ID",
+    "source-uuid",
+  );
+  assert.equal(found?.id, RECORD_ID);
+  assert.equal(method, "GET");
+  const url = new URL(calledUrl);
+  assert.equal(url.origin, "https://api.airtable.com");
+  assert.equal(url.searchParams.get("maxRecords"), "2");
+  assert.equal(url.searchParams.get("filterByFormula"), "{Backend Application ID}='source-uuid'");
+});
+
+test("rejects unapproved identity lookup fields before network access", async () => {
+  let called = false;
+  const client = makeClient(async () => {
+    called = true;
+    return new Response(JSON.stringify({ records: [] }), { status: 200 });
+  });
+  await assert.rejects(
+    client.findMirrorRecordByIdentity("applications_hub", "Applications", "Private Token", "abc"),
+    (error: unknown) => error instanceof AirtableApiError && error.code === "INVALID_DESTINATION",
+  );
+  assert.equal(called, false);
+});
+
+test("fails closed when stable source identity matches multiple Airtable records", async () => {
+  const client = makeClient(async () => new Response(JSON.stringify({
+    records: [{ id: RECORD_ID }, { id: `rec${"C".repeat(14)}` }],
+  }), { status: 200 }));
+
+  await assert.rejects(
+    client.findMirrorRecordByIdentity("applications_hub", "Applications", "Backend Application ID", "source-uuid"),
+    (error: unknown) => error instanceof AirtableApiError && error.code === "CONFLICT",
+  );
+});
