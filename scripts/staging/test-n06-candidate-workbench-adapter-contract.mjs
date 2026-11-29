@@ -33,6 +33,7 @@ for (const phrase of adapterPhrases) {
 assert.ok(adapter.includes("MAX_REQUEST_BYTES = 8 * 1024"));
 assert.ok(adapter.includes("MAX_BEARER_CHARS = 16 * 1024"));
 assert.ok(adapter.includes("FRESHNESS_MS = 24 * 60 * 60 * 1000"));
+assert.ok(adapter.includes("const sourceReady = programmeId !== null && validProgrammeIds.has(programmeId)"), "readiness snapshots without a verified route must be blocked");
 assert.ok(adapter.includes("SUPABASE_SERVICE_ROLE_KEY"));
 assert.ok(adapter.includes('return unavailable()'));
 
