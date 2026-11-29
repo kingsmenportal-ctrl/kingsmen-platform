@@ -54,19 +54,34 @@ const routes = [
   "apps/web/src/app/api/candidate/workbench/cao-optimizer/route.ts"
 ];
 
+const authHelperPath = "apps/web/src/lib/n06-candidate-session-auth.ts";
+const authHelper = fs.existsSync(authHelperPath) ? fs.readFileSync(authHelperPath, "utf8") : "";
+for (const phrase of ["productionReady: false", "serviceRoleVisibleToBrowser: false", "N06_WORKBENCH_ADAPTER_REQUIRED"]) {
+  if (!authHelper.includes(phrase)) failures.push(`Shared candidate-session boundary missing ${phrase}`);
+}
+
 for (const route of routes) {
   const content = fs.existsSync(route) ? fs.readFileSync(route, "utf8") : "";
-  for (const phrase of ["productionReady: false", "serviceRoleVisibleToBrowser: false"]) {
+  for (const phrase of [
+    'export const dynamic = "force-dynamic"',
+    "verifyN06CandidateSession(request)",
+    "if (!session.ok) return session.response",
+    "return n06WorkbenchAdapterRequired()"
+  ]) {
     if (!content.includes(phrase)) failures.push(`${route} missing ${phrase}`);
+  }
+  if (/ok:\\s*true|safeToProceed:\\s*true|productionReady:\\s*true/.test(content)) {
+    failures.push(`${route} reports a fabricated successful or production-ready result`);
+  }
+  if (/candidateId:\\s*body\\.candidateId|routeId:\\s*body\\.routeId|parentApplicationId:\\s*body\\.parentApplicationId/.test(content)) {
+    failures.push(`${route} echoes caller-supplied identifiers`);
   }
 }
 
-const caoRoute = fs.existsSync("apps/web/src/app/api/candidate/workbench/cao-optimizer/route.ts")
-  ? fs.readFileSync("apps/web/src/app/api/candidate/workbench/cao-optimizer/route.ts", "utf8")
-  : "";
-
-for (const phrase of ["countsAsOneKingsmenApplication: true", "childChoiceCountsAsSeparateKingsmenApplication: false"]) {
-  if (!caoRoute.includes(phrase)) failures.push(`CAO optimizer route missing ${phrase}`);
+const caoPolicyPath = "packages/backend/src/n06/cao-choice-optimizer.ts";
+const caoPolicy = fs.existsSync(caoPolicyPath) ? fs.readFileSync(caoPolicyPath, "utf8") : "";
+for (const phrase of ["countsAsOneKingsmenApplication: true", "countsAsSeparateKingsmenApplication: false"]) {
+  if (!caoPolicy.includes(phrase)) failures.push(`CAO optimizer policy missing ${phrase}`);
 }
 
 const report = {
