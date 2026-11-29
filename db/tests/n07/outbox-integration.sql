@@ -10,6 +10,8 @@ declare
   v_pause_source uuid := '33333333-3333-4333-8333-333333333338';
   v_version_source uuid := '33333333-3333-4333-8333-333333333336';
   v_dead_source uuid := '33333333-3333-4333-8333-333333333337';
+  v_legacy_source uuid := '33333333-3333-4333-8333-333333333340';
+  v_legacy_id uuid;
   v_id uuid;
   v_again uuid;
   v_row public.airtable_sync_outbox;
@@ -241,6 +243,24 @@ begin
     v_id, 'redrive-worker', true, null, null, 200, 'recFFFFFFFFFFFFFF', true, null
   );
   if v_row.status <> 'COMPLETED' then raise exception 'redriven event failed to complete'; end if;
+
+  -- Legacy events without version ordering are preserved but quarantined.
+  insert into public.airtable_sync_outbox
+    (idempotency_key, sync_target_id, source_table, source_record_id, operation, payload, status, attempts, next_attempt_at, created_at)
+  values
+    ('n07-test-legacy-unversioned-0001', v_target, 'applications', v_legacy_source, 'UPSERT_MIRROR',
+     jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_legacy_source::text, 'Backend State', 'READY')),
+     'PENDING', 0, now(), now())
+  returning id into v_legacy_id;
+  select count(*) into v_count
+    from public.n07_claim_airtable_mirror_batch('legacy-worker', 10, 300)
+   where id = v_legacy_id;
+  if v_count <> 0 then raise exception 'legacy unversioned event was externally claimable'; end if;
+  select status, error_code into v_event_type, v_schema_version
+    from public.airtable_sync_outbox where id = v_legacy_id;
+  if v_event_type <> 'DEAD_LETTER' or v_schema_version::text <> 'SOURCE_VERSION_MISSING' then
+    raise exception 'legacy unversioned event was not quarantined with a safe reason';
+  end if;
 
   raise notice 'N07 outbox lifecycle integration invariants passed';
 end $$;
