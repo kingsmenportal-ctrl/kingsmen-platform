@@ -87,6 +87,16 @@ jobs:
           if (!Array.isArray(matrix.rows) || matrix.rows.length !== 5 || matrix.rows.some(row => row.passed !== true || row.productionReady !== false)) process.exit(1);
           console.log("N06 closeout matrix passed; production remains gated.");
           '
+  n06-edge-function-typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check candidate-scoped Route Universe Edge Function
+        run: deno check supabase/functions/n06-candidate-workbench-read/index.ts
+
   n06-api-route-readiness-runtime:
     runs-on: ubuntu-latest
     steps:
