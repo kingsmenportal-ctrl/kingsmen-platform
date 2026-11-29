@@ -272,8 +272,11 @@ async function processJob(
  * The caller must set both live-write gates explicitly before creating a runtime.
  */
 export async function runN07AirtableOutboxWorkerOnce(options: N07WorkerOptions): Promise<N07WorkerSummary> {
-  const batchSize = options.batchSize ?? 10;
-  const leaseSeconds = options.leaseSeconds ?? 300;
+  // Enforce both gates here as well as in the CLI; importing this function must
+  // never be a way to bypass the operator's explicit live-write decision.
+  const runtimeSettings = getN07WorkerRuntimeSettings();
+  const batchSize = options.batchSize ?? runtimeSettings.batchSize;
+  const leaseSeconds = options.leaseSeconds ?? runtimeSettings.leaseSeconds;
   if (!options.workerRef || options.workerRef.trim().length < 3 || options.workerRef.length > 120) {
     throw new Error("N07 worker requires a bounded worker reference.");
   }
