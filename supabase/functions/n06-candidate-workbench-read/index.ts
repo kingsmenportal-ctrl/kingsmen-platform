@@ -148,8 +148,13 @@ Deno.serve(async (request: Request) => {
   let body: unknown;
   try {
     body = await readBoundedBody(request);
-  } catch {
-    return response({ ok: false, productionReady: false, code: "REQUEST_BODY_INVALID" }, 400, origin);
+  } catch (error) {
+    const oversized = error instanceof RangeError && error.message === "BODY_TOO_LARGE";
+    return response({
+      ok: false,
+      productionReady: false,
+      code: oversized ? "REQUEST_BODY_TOO_LARGE" : "REQUEST_BODY_INVALID"
+    }, oversized ? 413 : 400, origin);
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return response({ ok: false, productionReady: false, code: "REQUEST_BODY_INVALID" }, 400, origin);
@@ -439,7 +444,7 @@ Deno.serve(async (request: Request) => {
       reason: cleanText(item.reason_summary, 1000),
       steps: safeArrayField(item, "manual_steps"),
       requiredDocuments: safeArrayField(item, "required_documents"),
-      sourceLinks: stringArray(item.source_links, 20, 2048).map(safeHttpsUrl).filter((value): value is string => Boolean(value)),
+      sourceLinks: stringArray(item.source_links, 20, 2048).map(safeHttpsUrl).filter((value): value is string => Boolean(value) && freshEvidenceUrl(value)),
       status: cleanText(item.package_status, 80),
       updatedAt: item.updated_at ?? null
     })).filter((item) => item.packageRef);
