@@ -57,21 +57,20 @@ test("oversized unknown-length stream is cancelled as soon as the limit is cross
   assert.equal(reads, 2, "route must stop reading once it crosses 16 KiB");
 });
 
-test("declared oversized request is rejected without consuming the body", async () => {
-  let reads = 0;
-  const stream = new ReadableStream({
-    pull(controller) { reads++; controller.enqueue(new Uint8Array(1)); },
-  });
-  const request = new Request("https://kingsmen.invalid/api/enqueue", {
-    method: "POST",
-    headers: { "content-length": String(16 * 1024 + 1) },
-    body: stream,
-    duplex: "half",
-  });
-  const pullsBeforeHandler = reads;
+test("declared oversized request is rejected before reading the body", async () => {
+  let readerRequests = 0;
+  const request = {
+    headers: new Headers({ "content-length": String(16 * 1024 + 1) }),
+    body: {
+      getReader() {
+        readerRequests++;
+        throw new Error("body must not be read after oversized Content-Length");
+      },
+    },
+  };
   const response = await routeModule.POST(request);
   assert.equal(response.status, 413);
-  assert.equal(reads, pullsBeforeHandler, "handler must not consume any additional body data");
+  assert.equal(readerRequests, 0, "handler must reject before requesting a body reader");
 });
 
 test("invalid UTF-8 and malformed JSON are rejected before the disabled queue boundary", async (t) => {
