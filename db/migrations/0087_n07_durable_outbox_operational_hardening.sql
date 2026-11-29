@@ -89,6 +89,13 @@ create index if not exists idx_airtable_sync_attempts_job_started
   on public.airtable_sync_attempts (outbox_id, started_at desc);
 create unique index if not exists idx_airtable_sync_attempts_job_attempt
   on public.airtable_sync_attempts (outbox_id, attempt_no);
+alter table public.airtable_sync_attempts
+  add column if not exists provider_latency_ms integer;
+alter table public.airtable_sync_attempts
+  drop constraint if exists airtable_sync_attempts_provider_latency_chk;
+alter table public.airtable_sync_attempts
+  add constraint airtable_sync_attempts_provider_latency_chk
+  check (provider_latency_ms between 0 and 60000 or provider_latency_ms is null);
 
 create table if not exists public.airtable_sync_redrives (
   id uuid primary key default gen_random_uuid(),
@@ -104,16 +111,16 @@ create index if not exists idx_airtable_sync_redrives_job_time
 create or replace view public.airtable_sync_outbox_health_view as
 select
   count(*) filter (where status in ('PENDING', 'FAILED')) as pending_or_retrying_count,
-  count(*) filter (where status = 'COMPLETED') as delivered_count,
-  count(*) filter (where status = 'PENDING') as pending_count,
-  count(*) filter (where status = 'FAILED') as retryable_failure_count,
   min(created_at) filter (where status in ('PENDING', 'FAILED')) as oldest_pending_at,
   count(*) filter (where status = 'DEAD_LETTER') as dead_letter_count,
   min(created_at) filter (where status = 'DEAD_LETTER') as oldest_dead_letter_at,
   count(*) filter (where source_version_order is null and status not in ('COMPLETED', 'SUPERSEDED')) as legacy_unversioned_count,
   count(*) filter (where status = 'LOCKED' and lease_expires_at < now()) as expired_lease_count,
   max(attempts) as highest_attempt_count,
-  false as production_ready
+  false as production_ready,
+  count(*) filter (where status = 'COMPLETED') as delivered_count,
+  count(*) filter (where status = 'PENDING') as pending_count,
+  count(*) filter (where status = 'FAILED') as retryable_failure_count
 from public.airtable_sync_outbox;
 
 create or replace view public.airtable_sync_attempt_health_view as
@@ -122,12 +129,12 @@ select
   error_code,
   count(*) as attempt_count,
   max(started_at) as most_recent_attempt_at,
+  false as production_ready,
   round(avg(provider_latency_ms)::numeric, 2) as avg_provider_latency_ms,
   max(provider_latency_ms) as max_provider_latency_ms,
   count(*) filter (where response_status = 429 or error_code = 'RATE_LIMIT') as rate_limit_count,
   count(*) filter (where status = 'RETRYABLE_FAILURE') as retryable_failure_count,
-  count(*) filter (where status = 'PERMANENT_FAILURE') as permanent_failure_count,
-  false as production_ready
+  count(*) filter (where status = 'PERMANENT_FAILURE') as permanent_failure_count
 from public.airtable_sync_attempts
 group by status, error_code;
 
