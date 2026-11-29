@@ -99,6 +99,27 @@ create table public.airtable_sync_outbox (
   completed_at timestamptz
 );
 
+-- Match the row-level security model from canonical migration 0005.
+alter table public.airtable_base_registry enable row level security;
+alter table public.airtable_sync_targets enable row level security;
+alter table public.airtable_field_mappings enable row level security;
+alter table public.airtable_sync_outbox enable row level security;
+alter table public.airtable_sync_runs enable row level security;
+alter table public.airtable_webhook_receipts enable row level security;
+
+create policy airtable_base_registry_service_all
+  on public.airtable_base_registry for all to service_role using (true) with check (true);
+create policy airtable_sync_targets_service_all
+  on public.airtable_sync_targets for all to service_role using (true) with check (true);
+create policy airtable_field_mappings_service_all
+  on public.airtable_field_mappings for all to service_role using (true) with check (true);
+create policy airtable_sync_outbox_service_all
+  on public.airtable_sync_outbox for all to service_role using (true) with check (true);
+create policy airtable_sync_runs_service_all
+  on public.airtable_sync_runs for all to service_role using (true) with check (true);
+create policy airtable_webhook_receipts_service_all
+  on public.airtable_webhook_receipts for all to service_role using (true) with check (true);
+
 insert into public.airtable_base_registry
   (id, base_key, base_name, purpose, mirror_allowed, inbound_allowed, outbound_allowed, stores_secrets, is_active)
 values
