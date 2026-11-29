@@ -1,0 +1,286 @@
+import { AirtableApiError, AirtableClient } from "./airtable-client";
+import { checkAirtableRuntimeHealth } from "./airtable-health";
+import { getAirtableSyncTarget } from "./airtable-sync-targets";
+import type { AirtableBaseKey } from "./airtable-types";
+
+export interface N07SqlPool {
+  query<T = Record<string, unknown>>(sql: string, values?: unknown[]): Promise<{ rows: T[] }>;
+  end(): Promise<void>;
+}
+
+export interface N07OutboxJob {
+  id: string;
+  sync_target_id: string;
+  source_table: string;
+  source_record_id: string;
+  source_version: string | null;
+  source_version_order: string | number | null;
+  operation: "CREATE_MIRROR" | "UPDATE_MIRROR" | "ARCHIVE_MIRROR" | "UPSERT_MIRROR";
+  payload: Record<string, unknown>;
+  attempts: number;
+  max_attempts: number;
+  airtable_record_id: string | null;
+}
+
+type TargetRow = {
+  id: string;
+  base_key: string;
+  table_key: string;
+  table_name: string;
+  postgres_table: string;
+  direction: string;
+  target_active: boolean;
+  backend_state_authoritative: boolean;
+  base_active: boolean;
+  mirror_allowed: boolean;
+  outbound_allowed: boolean;
+  stores_secrets: boolean;
+};
+
+export interface N07WorkerSummary {
+  claimed: number;
+  delivered: number;
+  retryScheduled: number;
+  deadLettered: number;
+  superseded: number;
+  skipped: number;
+  productionReady: false;
+}
+
+export interface N07WorkerOptions {
+  pool: N07SqlPool;
+  workerRef: string;
+  batchSize?: number;
+  leaseSeconds?: number;
+  client?: AirtableClient;
+}
+
+function asObject(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : null;
+}
+
+function parseBoundedInteger(value: string | undefined, fallback: number, min: number, max: number): number {
+  if (!value) return fallback;
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < min || parsed > max) return fallback;
+  return parsed;
+}
+
+function errorDetails(error: unknown): {
+  code: string;
+  safeMessage: string;
+  httpStatus: number | null;
+  retryable: boolean;
+  retryAfterSeconds: number | null;
+} {
+  if (error instanceof AirtableApiError) {
+    return {
+      code: error.code,
+      safeMessage: error.message.slice(0, 300),
+      httpStatus: error.httpStatus ?? null,
+      retryable: error.retryable,
+      retryAfterSeconds: error.retryAfterMs === undefined
+        ? null
+        : Math.min(3600, Math.max(0, Math.ceil(error.retryAfterMs / 1000))),
+    };
+  }
+  return {
+    code: "N07_PERMANENT_WORKER_VALIDATION",
+    safeMessage: "Event failed a local validation or approved-target check; external response details withheld.",
+    httpStatus: null,
+    retryable: false,
+    retryAfterSeconds: null,
+  };
+}
+
+async function targetForJob(pool: N07SqlPool, syncTargetId: string): Promise<{ row: TargetRow; baseKey: AirtableBaseKey; tableName: string; postgresTable: string }> {
+  const result = await pool.query<TargetRow>(
+    `select
+       t.id, t.base_key, t.table_key, t.table_name, t.postgres_table, t.direction,
+       t.is_active as target_active, t.backend_state_authoritative,
+       b.is_active as base_active, b.mirror_allowed, b.outbound_allowed, b.stores_secrets
+     from public.airtable_sync_targets t
+     join public.airtable_base_registry b on b.base_key = t.base_key
+     where t.id = $1
+     limit 1`,
+    [syncTargetId],
+  );
+  const row = result.rows[0];
+  if (
+    !row ||
+    !row.target_active ||
+    !row.base_active ||
+    !row.mirror_allowed ||
+    !row.outbound_allowed ||
+    row.stores_secrets ||
+    !row.backend_state_authoritative ||
+    row.direction !== "POSTGRES_TO_AIRTABLE"
+  ) {
+    throw new AirtableApiError("INVALID_DESTINATION", "N07 target is inactive or not an approved outbound mirror.");
+  }
+
+  const mapped = getAirtableSyncTarget(row.base_key, row.table_key);
+  if (
+    mapped.baseKey !== row.base_key ||
+    mapped.tableKey !== row.table_key ||
+    mapped.tableName !== row.table_name ||
+    mapped.postgresTable !== row.postgres_table ||
+    mapped.direction !== "POSTGRES_TO_AIRTABLE" ||
+    mapped.backendStateAuthoritative !== true
+  ) {
+    throw new AirtableApiError("INVALID_DESTINATION", "N07 target registry does not match the committed allowlist.");
+  }
+  return { row, baseKey: mapped.baseKey, tableName: mapped.tableName, postgresTable: mapped.postgresTable };
+}
+
+async function finalize(
+  pool: N07SqlPool,
+  job: N07OutboxJob,
+  workerRef: string,
+  input: {
+    succeeded: boolean;
+    errorCode?: string | null;
+    safeMessage?: string | null;
+    httpStatus?: number | null;
+    recordId?: string | null;
+    retryable?: boolean;
+    retryAfterSeconds?: number | null;
+  },
+): Promise<string> {
+  const result = await pool.query<{ status: string }>(
+    `select (public.n07_finish_airtable_mirror_job(
+      $1::uuid, $2::text, $3::boolean, $4::text, $5::text,
+      $6::integer, $7::text, $8::boolean, $9::integer
+    )).status as status`,
+    [
+      job.id,
+      workerRef,
+      input.succeeded,
+      input.errorCode ?? null,
+      input.safeMessage ?? null,
+      input.httpStatus ?? null,
+      input.recordId ?? null,
+      input.retryable ?? false,
+      input.retryAfterSeconds ?? null,
+    ],
+  );
+  return result.rows[0]?.status ?? "UNKNOWN";
+}
+
+async function processJob(
+  pool: N07SqlPool,
+  client: AirtableClient,
+  job: N07OutboxJob,
+  workerRef: string,
+): Promise<"delivered" | "retrying" | "dead_lettered" | "superseded" | "skipped"> {
+  const supersede = await pool.query<{ id: string; status: string }>(
+    "select (public.n07_supersede_stale_airtable_mirror_job($1::uuid, $2::text)).id as id, (public.n07_supersede_stale_airtable_mirror_job($1::uuid, $2::text)).status as status",
+    [job.id, workerRef],
+  );
+  if (supersede.rows[0]?.id) return "superseded";
+
+  try {
+    const target = await targetForJob(pool, job.sync_target_id);
+    const payload = asObject(job.payload);
+    const fields = payload ? asObject(payload.fields) ?? payload : null;
+    if (!fields) {
+      throw new AirtableApiError("INVALID_PAYLOAD", "N07 event payload must contain an approved fields object.");
+    }
+    if (job.source_table !== target.postgresTable) {
+      throw new AirtableApiError("INVALID_DESTINATION", "N07 event source does not match its approved target.");
+    }
+
+    if (job.operation === "ARCHIVE_MIRROR") {
+      throw new AirtableApiError("INVALID_DESTINATION", "This target has no approved archive field mapping; event quarantined.");
+    }
+    if (job.operation === "UPDATE_MIRROR" && !job.airtable_record_id) {
+      throw new AirtableApiError("INVALID_DESTINATION", "Update event has no verified Airtable record mapping.");
+    }
+    if (job.airtable_record_id && !/^rec[A-Za-z0-9]{8,30}$/.test(job.airtable_record_id)) {
+      throw new AirtableApiError("INVALID_PAYLOAD", "Stored Airtable record mapping is invalid.");
+    }
+
+    const record = await client.upsertMirrorRecord(target.baseKey, target.tableName, {
+      id: job.airtable_record_id ?? undefined,
+      fields,
+    });
+    await finalize(pool, job, workerRef, {
+      succeeded: true,
+      httpStatus: 200,
+      recordId: record.id,
+    });
+    return "delivered";
+  } catch (error) {
+    const details = errorDetails(error);
+    const status = await finalize(pool, job, workerRef, {
+      succeeded: false,
+      errorCode: details.code,
+      safeMessage: details.safeMessage,
+      httpStatus: details.httpStatus,
+      retryable: details.retryable,
+      retryAfterSeconds: details.retryAfterSeconds,
+    });
+    return status === "DEAD_LETTER" ? "dead_lettered" : status === "PENDING" ? "retrying" : "skipped";
+  }
+}
+
+/**
+ * Processes a bounded batch from the PostgreSQL outbox. Calls are sequential by
+ * design so this worker cannot fan out and exhaust the database connection pool.
+ * The caller must set both live-write gates explicitly before creating a runtime.
+ */
+export async function runN07AirtableOutboxWorkerOnce(options: N07WorkerOptions): Promise<N07WorkerSummary> {
+  const batchSize = options.batchSize ?? 10;
+  const leaseSeconds = options.leaseSeconds ?? 300;
+  if (!options.workerRef || options.workerRef.trim().length < 3 || options.workerRef.length > 120) {
+    throw new Error("N07 worker requires a bounded worker reference.");
+  }
+  if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 50) {
+    throw new Error("N07 batch size must be between 1 and 50.");
+  }
+  if (!Number.isInteger(leaseSeconds) || leaseSeconds < 30 || leaseSeconds > 900) {
+    throw new Error("N07 lease duration must be between 30 and 900 seconds.");
+  }
+
+  const health = checkAirtableRuntimeHealth();
+  if (!health.readyForMirrorWrites) {
+    throw new Error("N07 worker blocked: Airtable API key and all approved base IDs must be configured.");
+  }
+  const client = options.client ?? new AirtableClient();
+
+  const claimed = await options.pool.query<N07OutboxJob>(
+    "select * from public.n07_claim_airtable_mirror_batch($1::text, $2::integer, $3::integer)",
+    [options.workerRef, batchSize, leaseSeconds],
+  );
+  const summary: N07WorkerSummary = {
+    claimed: claimed.rows.length,
+    delivered: 0,
+    retryScheduled: 0,
+    deadLettered: 0,
+    superseded: 0,
+    skipped: 0,
+    productionReady: false,
+  };
+
+  for (const job of claimed.rows) {
+    const result = await processJob(options.pool, client, job, options.workerRef);
+    if (result === "delivered") summary.delivered++;
+    else if (result === "retrying") summary.retryScheduled++;
+    else if (result === "dead_lettered") summary.deadLettered++;
+    else if (result === "superseded") summary.superseded++;
+    else summary.skipped++;
+  }
+  return summary;
+}
+
+export function getN07WorkerRuntimeSettings(env: NodeJS.ProcessEnv = process.env) {
+  if (env.AIRTABLE_SYNC_WORKER_ENABLED !== "true" || env.AIRTABLE_LIVE_WRITES_ENABLED !== "true") {
+    throw new Error("N07 worker is disabled; explicitly enable both AIRTABLE_SYNC_WORKER_ENABLED and AIRTABLE_LIVE_WRITES_ENABLED.");
+  }
+  return {
+    batchSize: parseBoundedInteger(env.N07_AIRTABLE_BATCH_SIZE, 10, 1, 50),
+    leaseSeconds: parseBoundedInteger(env.N07_AIRTABLE_LEASE_SECONDS, 300, 30, 900),
+  };
+}
