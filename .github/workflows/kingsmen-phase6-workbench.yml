@@ -5,6 +5,9 @@ on:
     branches: ["**"]
     paths:
       - "packages/backend/src/n06/**"
+      - "apps/api/src/routes/**"
+      - "apps/api/package.json"
+      - "apps/api/package-lock.json"
       - "packages/contracts/src/n06-*.ts"
       - "packages/db/src/n06*"
       - "db/migrations/0004_n06_route_universe.sql"
@@ -31,6 +34,9 @@ on:
       - "feat/phase6-route-application-workbench-2026-11-27"
     paths:
       - "packages/backend/src/n06/**"
+      - "apps/api/src/routes/**"
+      - "apps/api/package.json"
+      - "apps/api/package-lock.json"
       - "packages/contracts/src/n06-*.ts"
       - "packages/db/src/n06*"
       - "db/migrations/0004_n06_route_universe.sql"
@@ -79,6 +85,22 @@ jobs:
           if (!Array.isArray(matrix.rows) || matrix.rows.length !== 5 || matrix.rows.some(row => row.passed !== true || row.productionReady !== false)) process.exit(1);
           console.log("N06 closeout matrix passed; production remains gated.");
           '
+  n06-api-route-readiness-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+      - name: Install pinned API dependencies
+        run: npm ci --prefix apps/api
+      - name: Compile API modules
+        run: npm --prefix apps/api run build
+      - name: Test route readiness source-confidence boundary
+        run: node scripts/staging/test-n06-route-readiness-api-runtime.mjs
+
   n06-route-postgres-rls-boundary:
     runs-on: ubuntu-latest
     services:
