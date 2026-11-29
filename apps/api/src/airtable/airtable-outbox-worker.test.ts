@@ -33,6 +33,9 @@ function setTestProviderConfiguration(): () => void {
 function makeJob(): N07OutboxJob {
   return {
     id: "11111111-1111-4111-8111-111111111111",
+    event_type: "airtable.mirror.upserted",
+    schema_version: 1,
+    correlation_id: "n07-worker-unit-test-0001",
     sync_target_id: TARGET_ID,
     source_table: "applications",
     source_record_id: SOURCE_ID,
