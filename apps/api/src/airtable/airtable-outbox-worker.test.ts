@@ -139,6 +139,78 @@ test("an expired lease is rejected before any Airtable lookup or write", async (
   assert.deepEqual(calls, [], "an expired lease must be checked before provider I/O");
 });
 
+test("one per-event database failure does not prevent later claimed jobs from running", async (t) => {
+  const restore = setTestProviderConfiguration();
+  t.after(restore);
+  const firstJob = { ...makeJob(), id: "11111111-1111-4111-8111-111111111111" };
+  const secondSource = "33333333-3333-4333-8333-333333333339";
+  const secondJob: N07OutboxJob = {
+    ...makeJob(),
+    id: "11111111-1111-4111-8111-111111111112",
+    source_record_id: secondSource,
+    payload: {
+      fields: {
+        "Backend Application ID": secondSource,
+        "Backend State": "READY_FOR_REVIEW",
+      },
+    },
+  };
+  const providerCalls: string[] = [];
+  const provider = {
+    async findMirrorRecordByIdentity() {
+      providerCalls.push("lookup");
+      return null;
+    },
+    async upsertMirrorRecord(_base: unknown, _table: unknown, record: { fields: Record<string, unknown> }) {
+      providerCalls.push("write");
+      return { id: RECORD_ID, fields: record.fields };
+    },
+  } as unknown as AirtableClient;
+
+  let finalized = 0;
+  const pool = {
+    async query<T>(sql: string, values?: unknown[]): Promise<{ rows: T[] }> {
+      if (sql.includes("n07_claim_airtable_mirror_batch")) return { rows: [firstJob as T, secondJob as T] };
+      if (sql.includes("n07_supersede_stale_airtable_mirror_job")) {
+        if (values?.[0] === firstJob.id) throw new Error("simulated per-event database failure");
+        return { rows: [{ id: null, status: null } as T] };
+      }
+      if (sql.includes("select exists (") && sql.includes("lease_expires_at > now()")) {
+        return { rows: [{ valid: true } as T] };
+      }
+      if (sql.includes("from public.airtable_sync_targets")) {
+        return { rows: [{
+          id: TARGET_ID,
+          base_key: "applications_hub",
+          table_key: "applications",
+          table_name: "Applications",
+          postgres_table: "applications",
+          direction: "POSTGRES_TO_AIRTABLE",
+          target_active: true,
+          backend_state_authoritative: true,
+          base_active: true,
+          mirror_allowed: true,
+          outbound_allowed: true,
+          stores_secrets: false,
+        } as T] };
+      }
+      if (sql.includes("n07_finish_airtable_mirror_job")) {
+        finalized++;
+        return { rows: [{ status: "COMPLETED" } as T] };
+      }
+      throw new Error("Unexpected SQL in isolation test");
+    },
+    async end() {},
+  } as unknown as N07SqlPool;
+
+  const summary = await runN07AirtableOutboxWorkerOnce({ pool, workerRef: "batch-isolation-worker", client: provider });
+  assert.equal(summary.claimed, 2);
+  assert.equal(summary.skipped, 1);
+  assert.equal(summary.delivered, 1);
+  assert.equal(finalized, 1);
+  assert.deepEqual(providerCalls, ["lookup", "write"], "only the independent valid event should reach Airtable");
+});
+
 test("a successful external create is reconciled by identity when DB finalization fails", async (t) => {
   const restore = setTestProviderConfiguration();
   t.after(restore);
