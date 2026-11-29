@@ -216,11 +216,18 @@ begin
   );
   if v_row.status <> 'DEAD_LETTER' then raise exception 'permanent failure did not dead-letter'; end if;
   v_attempts := v_row.attempts;
+  update public.airtable_sync_outbox
+     set created_at = now() - interval '8 days'
+   where id = v_id;
   select * into v_row from public.n07_redrive_airtable_mirror_job(
     v_id, 'test-operator-1', 'manual retry after approved remediation'
   );
-  if v_row.status <> 'PENDING' or v_row.attempts <> v_attempts or v_row.max_attempts <> 10 then
-    raise exception 'redrive did not preserve monotonic attempt identity and open the remaining bounded retry budget';
+  if v_row.status <> 'PENDING'
+     or v_row.attempts <> v_attempts
+     or v_row.max_attempts <> 10
+     or v_row.created_at > now() - interval '7 days'
+     or v_row.delivery_window_started_at < now() - interval '1 minute' then
+    raise exception 'redrive did not preserve original creation time and open a new bounded delivery window';
   end if;
   select count(*) into v_count from public.airtable_sync_redrives where outbox_id = v_id;
   if v_count <> 1 then raise exception 'redrive did not produce an audit record'; end if;
