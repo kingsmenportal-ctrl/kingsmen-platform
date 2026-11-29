@@ -439,7 +439,7 @@ Deno.serve(async (request: Request) => {
       reason: cleanText(item.reason_summary, 1000),
       steps: safeArrayField(item, "manual_steps"),
       requiredDocuments: safeArrayField(item, "required_documents"),
-      sourceLinks: safeArrayField(item, "source_links", 20, 2048).map(safeHttpsUrl).filter((value): value is string => Boolean(value)),
+      sourceLinks: stringArray(item.source_links, 20, 2048).map(safeHttpsUrl).filter((value): value is string => Boolean(value)),
       status: cleanText(item.package_status, 80),
       updatedAt: item.updated_at ?? null
     })).filter((item) => item.packageRef);
