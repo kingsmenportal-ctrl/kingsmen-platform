@@ -121,9 +121,19 @@ alter table public.airtable_sync_redrives enable row level security;
 
 -- Existing permissive policies are not a privilege boundary. Remove direct
 -- access from browser roles; the service-role-only RPCs remain the queue API.
+revoke all on table public.airtable_base_registry from public, anon, authenticated;
+revoke all on table public.airtable_sync_targets from public, anon, authenticated;
+revoke all on table public.airtable_field_mappings from public, anon, authenticated;
+revoke all on table public.airtable_sync_runs from public, anon, authenticated;
+revoke all on table public.airtable_webhook_receipts from public, anon, authenticated;
 revoke all on table public.airtable_sync_outbox from public, anon, authenticated;
 revoke all on table public.airtable_sync_attempts from public, anon, authenticated;
 revoke all on table public.airtable_sync_redrives from public, anon, authenticated;
+grant select on table public.airtable_base_registry to service_role;
+grant select on table public.airtable_sync_targets to service_role;
+grant select on table public.airtable_field_mappings to service_role;
+grant select, insert, update on table public.airtable_sync_runs to service_role;
+grant select, insert, update on table public.airtable_webhook_receipts to service_role;
 grant select, insert, update on table public.airtable_sync_outbox to service_role;
 grant select, insert, update on table public.airtable_sync_attempts to service_role;
 grant select, insert on table public.airtable_sync_redrives to service_role;
