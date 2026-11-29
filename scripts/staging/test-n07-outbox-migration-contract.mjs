@@ -12,6 +12,14 @@ for (const path of [migrationPath, workerPath, clientPath, routePath, adapterTes
 }
 
 const migration = fs.readFileSync(migrationPath, "utf8");
+assert.doesNotMatch(migration, /jsonb_object_length/i, "Use supported PostgreSQL JSON functions.");
+const redriveStart = migration.indexOf("create or replace function public.n07_redrive_airtable_mirror_job");
+const redriveEnd = migration.indexOf("\nrevoke all on function public.n07_enqueue_airtable_mirror", redriveStart);
+assert.ok(redriveStart >= 0 && redriveEnd > redriveStart, "Redrive function must exist once.");
+const redrive = migration.slice(redriveStart, redriveEnd);
+assert.doesNotMatch(redrive, /attempts\\s*=\\s*0/i, "Redrive must preserve monotonic attempt numbers.");
+assert.match(redrive, /attempts < 10/i);
+assert.match(redrive, /max_attempts = 10/i);
 for (const [label, pattern] of [
   ["extends the canonical existing outbox", /alter table public\.airtable_sync_outbox/i],
   ["persists typed versioned events", /event_type text not null/i],
