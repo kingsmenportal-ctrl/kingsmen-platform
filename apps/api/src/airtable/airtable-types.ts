@@ -23,7 +23,8 @@ export type AirtableSyncStatus =
   | "LOCKED"
   | "COMPLETED"
   | "FAILED"
-  | "DEAD_LETTER";
+  | "DEAD_LETTER"
+  | "SUPERSEDED";
 
 export interface AirtableBaseDefinition {
   key: AirtableBaseKey;
