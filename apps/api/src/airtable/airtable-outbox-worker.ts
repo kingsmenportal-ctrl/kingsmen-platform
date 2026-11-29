@@ -1,6 +1,7 @@
 import { AirtableApiError, AirtableClient } from "./airtable-client";
 import { checkAirtableRuntimeHealth } from "./airtable-health";
 import { getAirtableSyncTarget } from "./airtable-sync-targets";
+import { getFieldMappings } from "./airtable-field-map";
 import type { AirtableBaseKey } from "./airtable-types";
 
 export interface N07SqlPool {
@@ -184,6 +185,7 @@ async function processJob(
   );
   if (supersede.rows[0]?.id) return "superseded";
 
+  let result: { id?: string; fields: Record<string, unknown> };
   try {
     const target = await targetForJob(pool, job.sync_target_id);
     const payload = asObject(job.payload);
@@ -198,23 +200,44 @@ async function processJob(
     if (job.operation === "ARCHIVE_MIRROR") {
       throw new AirtableApiError("INVALID_DESTINATION", "This target has no approved archive field mapping; event quarantined.");
     }
-    if (job.operation === "UPDATE_MIRROR" && !job.airtable_record_id) {
-      throw new AirtableApiError("INVALID_DESTINATION", "Update event has no verified Airtable record mapping.");
-    }
     if (job.airtable_record_id && !/^rec[A-Za-z0-9]{8,30}$/.test(job.airtable_record_id)) {
       throw new AirtableApiError("INVALID_PAYLOAD", "Stored Airtable record mapping is invalid.");
     }
 
-    const record = await client.upsertMirrorRecord(target.baseKey, target.tableName, {
-      id: job.airtable_record_id ?? undefined,
+    // A create is only safe for targets with a verified, unique identity field.
+    // Reconcile by that identity before every create/retry so a lost provider
+    // response or failed DB finalize cannot cause blind duplicate creation.
+    const identityMapping = getFieldMappings(target.postgresTable).find((mapping) =>
+      mapping.isStableIdentity &&
+      mapping.writeToAirtable &&
+      mapping.airtableFieldName.length > 0
+    );
+    if (!identityMapping) {
+      throw new AirtableApiError("INVALID_DESTINATION", "This Airtable target has no approved stable-identity reconciliation mapping.");
+    }
+    const identityValue = fields[identityMapping.airtableFieldName];
+    if (typeof identityValue !== "string" || identityValue !== job.source_record_id) {
+      throw new AirtableApiError("INVALID_PAYLOAD", "Stable mirror identity must exactly match the source record ID.");
+    }
+
+    const matched = await client.findMirrorRecordByIdentity(
+      target.baseKey,
+      target.tableName,
+      identityMapping.airtableFieldName,
+      identityValue,
+    );
+    if (job.airtable_record_id && matched && matched.id !== job.airtable_record_id) {
+      throw new AirtableApiError("CONFLICT", "Stored Airtable mapping disagrees with the unique external identity.");
+    }
+    const externalRecordId = job.airtable_record_id ?? matched?.id;
+    if (job.operation === "UPDATE_MIRROR" && !externalRecordId) {
+      throw new AirtableApiError("NOT_FOUND", "Update event has no existing Airtable record for its stable identity.");
+    }
+
+    result = await client.upsertMirrorRecord(target.baseKey, target.tableName, {
+      id: externalRecordId,
       fields,
     });
-    await finalize(pool, job, workerRef, {
-      succeeded: true,
-      httpStatus: 200,
-      recordId: record.id,
-    });
-    return "delivered";
   } catch (error) {
     const details = errorDetails(error);
     const status = await finalize(pool, job, workerRef, {
@@ -226,6 +249,20 @@ async function processJob(
       retryAfterSeconds: details.retryAfterSeconds,
     });
     return status === "DEAD_LETTER" ? "dead_lettered" : status === "PENDING" ? "retrying" : "skipped";
+  }
+
+  // Do not turn a successful external write into a retry when DB finalization
+  // fails. Let the lease expire; the next worker reconciles by stable identity
+  // before it can perform a create, preventing an automatic duplicate POST.
+  try {
+    await finalize(pool, job, workerRef, {
+      succeeded: true,
+      httpStatus: 200,
+      recordId: result.id,
+    });
+    return "delivered";
+  } catch {
+    return "skipped";
   }
 }
 
