@@ -1,0 +1,67 @@
+-- Synthetic disposable PostgreSQL schema for testing migration 0087.
+-- This is not a source backup and cannot satisfy the required verified-restore gate.
+create extension if not exists pgcrypto;
+
+do $$
+begin
+  if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin bypassrls; end if;
+end $$;
+
+create table public.airtable_base_registry (
+  id uuid primary key default gen_random_uuid(),
+  base_key text not null unique,
+  base_name text not null,
+  purpose text not null default 'disposable integration fixture',
+  mirror_allowed boolean not null default true,
+  inbound_allowed boolean not null default false,
+  outbound_allowed boolean not null default true,
+  stores_secrets boolean not null default false check (stores_secrets = false),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table public.airtable_sync_targets (
+  id uuid primary key default gen_random_uuid(),
+  base_key text not null references public.airtable_base_registry(base_key),
+  table_key text not null,
+  table_name text not null,
+  postgres_table text not null,
+  direction text not null check (direction in (
+    'POSTGRES_TO_AIRTABLE', 'AIRTABLE_TO_POSTGRES_INTAKE_ONLY',
+    'AIRTABLE_TO_POSTGRES_OPERATOR_NOTES_ONLY', 'BIDIRECTIONAL_REVIEWED'
+  )),
+  sync_priority integer not null default 50,
+  mirror_frequency_seconds integer not null default 300,
+  inbound_requires_operator_review boolean not null default true,
+  backend_state_authoritative boolean not null default true check (backend_state_authoritative = true),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (base_key, table_key)
+);
+
+create table public.airtable_sync_outbox (
+  id uuid primary key default gen_random_uuid(),
+  idempotency_key text not null unique,
+  sync_target_id uuid not null references public.airtable_sync_targets(id),
+  source_table text not null,
+  source_record_id uuid,
+  source_external_ref text,
+  operation text not null check (operation in ('CREATE_MIRROR', 'UPDATE_MIRROR', 'ARCHIVE_MIRROR', 'UPSERT_MIRROR')),
+  payload jsonb not null default '{}'::jsonb,
+  status text not null default 'PENDING' check (status in ('PENDING', 'LOCKED', 'COMPLETED', 'FAILED', 'DEAD_LETTER')),
+  attempts integer not null default 0,
+  next_attempt_at timestamptz not null default now(),
+  locked_at timestamptz,
+  locked_by text,
+  last_error text,
+  created_at timestamptz not null default now(),
+  completed_at timestamptz
+);
+
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.airtable_base_registry, public.airtable_sync_targets to service_role;
+grant insert, update, select on public.airtable_base_registry, public.airtable_sync_targets to service_role;
