@@ -21,6 +21,7 @@ declare
   v_event_type text;
   v_schema_version integer;
   v_error_code text;
+  v_provider_latency integer;
 begin
   if has_table_privilege('anon', 'public.airtable_sync_outbox', 'SELECT')
      or has_table_privilege('authenticated', 'public.airtable_sync_outbox', 'INSERT')
@@ -129,6 +130,15 @@ begin
   select * into v_row from public.n07_claim_airtable_mirror_batch('worker-b', 10, 300)
     where id = v_id;
   if v_row.id is null or v_row.attempts <> 2 then raise exception 'retry did not increment attempt count'; end if;
+  update public.airtable_sync_attempts
+     set provider_latency_ms = 42
+   where outbox_id = v_id
+     and attempt_no = v_row.attempts
+     and worker_ref = 'worker-b'
+     and status = 'PROCESSING';
+  select count(*) into v_count from public.airtable_sync_attempts
+   where outbox_id = v_id and attempt_no = v_row.attempts and provider_latency_ms = 42;
+  if v_count <> 1 then raise exception 'provider latency metric was not stored against the active attempt'; end if;
   select * into v_row from public.n07_finish_airtable_mirror_job(
     v_id, 'worker-b', true, null, null, 200, 'recBBBBBBBBBBBBBB', true, null
   );
@@ -137,6 +147,12 @@ begin
   end if;
   select count(*) into v_count from public.airtable_sync_attempts where outbox_id = v_id and status = 'DELIVERED';
   if v_count <> 1 then raise exception 'delivery attempt audit was not finalized'; end if;
+  select max_provider_latency_ms into v_provider_latency
+    from public.airtable_sync_attempt_health_view
+   where status = 'DELIVERED' and error_code is null;
+  if v_provider_latency <> 42 then raise exception 'provider latency was not exposed in the service health view'; end if;
+  select delivered_count into v_count from public.airtable_sync_outbox_health_view;
+  if v_count < 1 then raise exception 'successful delivery count was not exposed by the service health view'; end if;
 
   -- A crashed worker's lease can be reclaimed; the old worker cannot overwrite it.
   select (public.n07_enqueue_airtable_mirror(
