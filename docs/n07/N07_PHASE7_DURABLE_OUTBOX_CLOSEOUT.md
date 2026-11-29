@@ -67,11 +67,11 @@ No production-ready claim is made.
 
 ## Observed verification snapshot
 
-The repository implementation was tested at commit `9052380ac787290d4d199271b10837a1cf3d3881`:
+The repository implementation was tested at commit `4579d154bd9c7e5caf051db219d880a911edfde1`:
 
-- [N07 adapter, PostgreSQL lifecycle, authorization, concurrency, redrive and migration-idempotency workflow](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273015350) — success.
-- [General repository tests, API build, web build and browser secret-boundary scan](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273015386) — success.
-- [Jarvis live runtime checks](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273015317) — success.
-- [Branch-protection verification](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273015358) — failed because the dedicated read-only GitHub token received HTTP 404 while verifying protection. No repository protection settings were changed.
+- [N07 adapter, PostgreSQL lifecycle, authorization, concurrency, redrive and migration-idempotency workflow](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273287017) — success.
+- [General repository tests, API build, web build and browser secret-boundary scan](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273287056) — success.
+- [Jarvis live runtime checks](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273287052) — success.
+- [Branch-protection verification](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273287033) — failed because the dedicated read-only GitHub token received HTTP 404 while verifying protection. No repository protection settings were changed.
 
-These successes are repository/test-environment evidence only. They do not prove a restored production schema, an actual Airtable round trip, a source backup, or production readiness. The documentation/evidence follow-up is on the same Phase 7 PR; the final PR head must be rechecked after documentation changes.
+These successes are repository/test-environment evidence only. They do not prove a restored production schema, an actual Airtable round trip, a source backup, or production readiness. Subsequent evidence-only documentation edits are rechecked by CI before closeout.
