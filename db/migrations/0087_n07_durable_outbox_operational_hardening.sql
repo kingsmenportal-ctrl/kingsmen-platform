@@ -13,7 +13,8 @@ alter table public.airtable_sync_outbox
   add column if not exists airtable_record_id text,
   add column if not exists event_type text not null default 'airtable.mirror.upserted',
   add column if not exists schema_version integer not null default 1,
-  add column if not exists correlation_id text;
+  add column if not exists correlation_id text,
+  add column if not exists delivery_window_started_at timestamptz;
 
 alter table public.airtable_sync_outbox
   drop constraint if exists airtable_sync_outbox_attempts_nonnegative_chk;
@@ -408,14 +409,14 @@ begin
      and (
        (status = 'LOCKED' and lease_expires_at < now() and attempts >= max_attempts)
        or (status in ('PENDING', 'FAILED') and attempts >= max_attempts)
-       or (status in ('PENDING', 'FAILED', 'LOCKED') and created_at < now() - interval '7 days')
+       or (status in ('PENDING', 'FAILED', 'LOCKED') and coalesce(delivery_window_started_at, created_at) < now() - interval '7 days')
      );
 
   return query
   with picked as (
     select o.id
     from public.airtable_sync_outbox o
-    where o.created_at >= now() - interval '7 days'
+    where coalesce(o.delivery_window_started_at, o.created_at) >= now() - interval '7 days'
       and o.attempts < o.max_attempts
       and exists (
         select 1
@@ -517,11 +518,11 @@ begin
            when p_succeeded then 'COMPLETED'
            when not coalesce(p_retryable, false)
              or attempts >= max_attempts
-             or created_at < now() - interval '7 days' then 'DEAD_LETTER'
+             or coalesce(delivery_window_started_at, created_at) < now() - interval '7 days' then 'DEAD_LETTER'
            else 'PENDING'
          end,
          next_attempt_at = case
-           when p_succeeded or not coalesce(p_retryable, false) or attempts >= max_attempts or created_at < now() - interval '7 days'
+           when p_succeeded or not coalesce(p_retryable, false) or attempts >= max_attempts or coalesce(delivery_window_started_at, created_at) < now() - interval '7 days'
              then next_attempt_at
            else now() + make_interval(secs => coalesce(
              v_retry_after,
@@ -676,6 +677,7 @@ begin
          -- Keep attempt_no monotonic because every prior attempt is retained.
          -- A redrive may use the remaining hard budget, but never exceed ten.
          max_attempts = 10,
+         delivery_window_started_at = now(),
          next_attempt_at = now(),
          locked_at = null,
          locked_by = null,
