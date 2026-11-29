@@ -90,6 +90,32 @@ create table if not exists public.airtable_sync_redrives (
 create index if not exists idx_airtable_sync_redrives_job_time
   on public.airtable_sync_redrives (outbox_id, redriven_at desc);
 
+create or replace view public.airtable_sync_outbox_health_view as
+select
+  count(*) filter (where status in ('PENDING', 'FAILED')) as pending_or_retrying_count,
+  min(created_at) filter (where status in ('PENDING', 'FAILED')) as oldest_pending_at,
+  count(*) filter (where status = 'DEAD_LETTER') as dead_letter_count,
+  min(created_at) filter (where status = 'DEAD_LETTER') as oldest_dead_letter_at,
+  count(*) filter (where status = 'LOCKED' and lease_expires_at < now()) as expired_lease_count,
+  max(attempts) as highest_attempt_count,
+  false as production_ready
+from public.airtable_sync_outbox;
+
+create or replace view public.airtable_sync_attempt_health_view as
+select
+  status,
+  error_code,
+  count(*) as attempt_count,
+  max(started_at) as most_recent_attempt_at,
+  false as production_ready
+from public.airtable_sync_attempts
+group by status, error_code;
+
+revoke all on public.airtable_sync_outbox_health_view from public, anon, authenticated;
+revoke all on public.airtable_sync_attempt_health_view from public, anon, authenticated;
+grant select on public.airtable_sync_outbox_health_view to service_role;
+grant select on public.airtable_sync_attempt_health_view to service_role;
+
 alter table public.airtable_sync_attempts enable row level security;
 alter table public.airtable_sync_redrives enable row level security;
 
@@ -163,6 +189,7 @@ declare
   v_inserted boolean;
   v_target public.airtable_sync_targets;
   v_version_order bigint;
+  v_identity_field text;
 begin
   if current_user <> 'service_role' then
     raise exception 'N07 enqueue requires service role' using errcode = '42501';
@@ -199,6 +226,46 @@ begin
   end if;
   if public.n07_airtable_payload_has_sensitive_keys(p_payload) then
     raise exception 'Mirror payload contains a disallowed personal or secret field' using errcode = '22023';
+  end if;
+  if jsonb_object_length(p_payload) <> 1 or jsonb_typeof(p_payload->'fields') is distinct from 'object' then
+    raise exception 'Payload must contain only an approved fields object' using errcode = '22023';
+  end if;
+  if jsonb_object_length(p_payload->'fields') < 1 or jsonb_object_length(p_payload->'fields') > 50 then
+    raise exception 'Mirror fields must contain between 1 and 50 entries' using errcode = '22023';
+  end if;
+  if exists (
+    select 1
+    from jsonb_each(p_payload->'fields') as supplied(field_name, field_value)
+    where jsonb_typeof(supplied.field_value) not in ('string', 'number', 'boolean', 'null')
+       or (jsonb_typeof(supplied.field_value) = 'string' and length(supplied.field_value #>> '{}') > 2000)
+       or not exists (
+         select 1
+         from public.airtable_field_mappings fm
+         where fm.sync_target_id = p_sync_target_id
+           and fm.airtable_field_name = supplied.field_name
+           and fm.is_active = true
+           and fm.write_to_airtable = true
+           and fm.sensitive = false
+           and fm.field_class in ('mirror', 'computed_status', 'evidence_pointer')
+       )
+  ) then
+    raise exception 'Mirror payload includes an unmapped, sensitive, nested, or oversized field' using errcode = '22023';
+  end if;
+
+  select fm.airtable_field_name into v_identity_field
+  from public.airtable_field_mappings fm
+  where fm.sync_target_id = p_sync_target_id
+    and fm.postgres_column = 'id'
+    and fm.is_active = true
+    and fm.write_to_airtable = true
+    and fm.sensitive = false
+    and fm.field_class = 'evidence_pointer'
+  limit 1;
+  if v_identity_field is null then
+    raise exception 'Outbound target has no approved stable source identity mapping' using errcode = '22023';
+  end if;
+  if p_payload->'fields'->>v_identity_field is distinct from p_source_record_id::text then
+    raise exception 'Stable identity field must match the source record ID' using errcode = '22023';
   end if;
 
   select t.* into v_target
