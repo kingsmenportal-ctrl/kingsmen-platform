@@ -58,6 +58,13 @@ create index if not exists idx_airtable_outbox_expired_lease
   where status = 'LOCKED';
 create index if not exists idx_airtable_outbox_source_version
   on public.airtable_sync_outbox (sync_target_id, source_table, source_record_id, source_version_order desc);
+-- Prevent different logical idempotency keys from creating duplicate jobs for
+-- the same source entity/version. Legacy events without source_version_order
+-- remain untouched; new enqueue calls must supply a stable version.
+create unique index if not exists idx_airtable_outbox_entity_version_unique
+  on public.airtable_sync_outbox
+    (sync_target_id, source_table, source_record_id, source_version_order)
+  where source_record_id is not null and source_version_order is not null;
 
 create table if not exists public.airtable_sync_attempts (
   id uuid primary key default gen_random_uuid(),
@@ -315,18 +322,30 @@ begin
      end,
      1,
      p_idempotency_key)
-  on conflict (idempotency_key) do nothing
+  on conflict do nothing
   returning * into v_row;
   v_inserted := found;
 
   if not v_inserted then
+    -- First resolve a repeated key. If that key is new, resolve a repeated
+    -- entity/version. The partial unique index serializes racing enqueue calls.
     select * into v_row
     from public.airtable_sync_outbox
     where idempotency_key = p_idempotency_key
     for update;
+
+    if not found then
+      select * into v_row
+      from public.airtable_sync_outbox
+      where sync_target_id = p_sync_target_id
+        and source_table = p_source_table
+        and source_record_id = p_source_record_id
+        and source_version_order = v_version_order
+      for update;
+    end if;
   end if;
 
-  -- Never let one key alias a different entity version or erase an existing result.
+  -- Never let one key or one entity-version alias a different logical event.
   if v_row.id is null
      or v_row.sync_target_id <> p_sync_target_id
      or v_row.source_table <> p_source_table
@@ -335,7 +354,7 @@ begin
      or v_row.source_version_order is distinct from v_version_order
      or v_row.operation <> p_operation
      or v_row.payload <> p_payload then
-    raise exception 'Idempotency key reused for a different mirror event' using errcode = '23505';
+    raise exception 'Idempotency key or source version reused for a different mirror event' using errcode = '23505';
   end if;
   return v_row;
 end;
