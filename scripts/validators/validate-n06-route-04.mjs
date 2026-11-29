@@ -62,11 +62,14 @@ for (const phrase of ["productionReady: false", "serviceRoleVisibleToBrowser: fa
 
 for (const route of routes) {
   const content = fs.existsSync(route) ? fs.readFileSync(route, "utf8") : "";
+  const adapterPhrase = route.endsWith("/readiness/route.ts")
+    ? "return requestN06CandidateReadinessAdapter(request)"
+    : "return n06WorkbenchAdapterRequired()";
   for (const phrase of [
     'export const dynamic = "force-dynamic"',
     "verifyN06CandidateSession(request)",
     "if (!session.ok) return session.response",
-    "return n06WorkbenchAdapterRequired()"
+    adapterPhrase
   ]) {
     if (!content.includes(phrase)) failures.push(`${route} missing ${phrase}`);
   }
