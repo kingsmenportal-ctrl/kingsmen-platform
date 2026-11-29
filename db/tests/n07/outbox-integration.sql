@@ -70,7 +70,7 @@ begin
   begin
     perform public.n07_enqueue_airtable_mirror(
       'n07-test-target-source-0001', v_target, 'candidate_documents', v_retry_source, '1',
-      'UPSERT_MIRROR', jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_reclaim_source::text, 'Backend State', 'READY'))
+      'UPSERT_MIRROR', jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_retry_source::text, 'Backend State', 'READY'))
     );
     raise exception 'source table mismatch was unexpectedly accepted';
   exception when invalid_parameter_value then null;
@@ -118,7 +118,7 @@ begin
   -- A crashed worker's lease can be reclaimed; the old worker cannot overwrite it.
   select (public.n07_enqueue_airtable_mirror(
     'n07-test-lease-reclaim-0001', v_target, 'applications', v_reclaim_source, '1',
-    'UPSERT_MIRROR', jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_dead_source::text, 'Backend State', 'READY'))
+    'UPSERT_MIRROR', jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_reclaim_source::text, 'Backend State', 'READY'))
   )).id into v_id;
   select * into v_row from public.n07_claim_airtable_mirror_batch('worker-old', 1, 300)
     where id = v_id;
@@ -168,7 +168,7 @@ begin
   -- Permanent failure dead-letters; audited redrive preserves event ID and idempotency key.
   select (public.n07_enqueue_airtable_mirror(
     'n07-test-dead-letter-0001', v_target, 'applications', v_dead_source, '1',
-    'UPSERT_MIRROR', '{"fields":{"Backend State":"READY"}}'::jsonb
+    'UPSERT_MIRROR', jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_dead_source::text, 'Backend State', 'READY'))
   )).id into v_id;
   select * into v_row from public.n07_claim_airtable_mirror_batch('dead-worker', 1, 300)
     where id = v_id;
