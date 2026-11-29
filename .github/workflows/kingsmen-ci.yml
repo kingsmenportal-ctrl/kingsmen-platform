@@ -47,3 +47,6 @@ jobs:
 
       - name: Build web application
         run: npm run build --prefix apps/web
+
+      - name: Verify N07 server secrets are absent from browser assets
+        run: node scripts/staging/test-n07-browser-secret-boundary.mjs
