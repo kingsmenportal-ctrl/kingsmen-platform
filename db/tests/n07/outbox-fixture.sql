@@ -59,6 +59,21 @@ create table public.airtable_field_mappings (
   created_at timestamptz not null default now()
 );
 
+create table public.airtable_sync_runs (
+  id uuid primary key default gen_random_uuid(),
+  sync_target_id uuid references public.airtable_sync_targets(id),
+  status text not null default 'PENDING',
+  created_at timestamptz not null default now()
+);
+
+create table public.airtable_webhook_receipts (
+  id uuid primary key default gen_random_uuid(),
+  sync_target_id uuid references public.airtable_sync_targets(id),
+  event_type text not null default 'UNCLASSIFIED',
+  status text not null default 'RECEIVED',
+  created_at timestamptz not null default now()
+);
+
 create table public.airtable_sync_outbox (
   id uuid primary key default gen_random_uuid(),
   idempotency_key text not null unique,
