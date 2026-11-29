@@ -39,6 +39,10 @@ assert.ok(adapter.includes('return unavailable()'));
 
 assert.ok(webHelper.includes('new URL("/functions/v1/n06-candidate-workbench-read", base)'));
 assert.ok(webHelper.includes("MAX_WORKBENCH_RESPONSE_BYTES"));
+assert.ok(webHelper.includes("result.safety?.candidateCanVerifySource !== false"));
+assert.ok(webHelper.includes("result.safety?.candidateCanMarkPaid !== false"));
+assert.ok(webHelper.includes("result.safety?.candidateCanMarkSubmitted !== false"));
+assert.ok(webHelper.includes("result.safety?.caoChoiceOrderChanged !== false"));
 assert.ok(webHelper.includes("redirect: \"error\""));
 assert.ok(webHelper.includes("cache: \"no-store\""));
 assert.ok(!webHelper.includes("SUPABASE_SERVICE_ROLE_KEY"));
