@@ -10,7 +10,10 @@ alter table public.airtable_sync_outbox
   add column if not exists error_code text,
   add column if not exists source_version text,
   add column if not exists source_version_order bigint,
-  add column if not exists airtable_record_id text;
+  add column if not exists airtable_record_id text,
+  add column if not exists event_type text not null default 'airtable.mirror.upserted',
+  add column if not exists schema_version integer not null default 1,
+  add column if not exists correlation_id text;
 
 alter table public.airtable_sync_outbox
   drop constraint if exists airtable_sync_outbox_attempts_nonnegative_chk;
@@ -30,6 +33,22 @@ alter table public.airtable_sync_outbox
   drop constraint if exists airtable_sync_outbox_payload_object_chk;
 alter table public.airtable_sync_outbox
   add constraint airtable_sync_outbox_payload_object_chk check (jsonb_typeof(payload) = 'object');
+alter table public.airtable_sync_outbox
+  drop constraint if exists airtable_sync_outbox_schema_version_chk;
+alter table public.airtable_sync_outbox
+  add constraint airtable_sync_outbox_schema_version_chk check (schema_version between 1 and 100);
+alter table public.airtable_sync_outbox
+  drop constraint if exists airtable_sync_outbox_event_type_chk;
+alter table public.airtable_sync_outbox
+  add constraint airtable_sync_outbox_event_type_chk check (
+    event_type in ('airtable.mirror.created', 'airtable.mirror.updated', 'airtable.mirror.archived', 'airtable.mirror.upserted')
+  );
+alter table public.airtable_sync_outbox
+  drop constraint if exists airtable_sync_outbox_correlation_id_chk;
+alter table public.airtable_sync_outbox
+  add constraint airtable_sync_outbox_correlation_id_chk check (
+    correlation_id is null or length(correlation_id) between 1 and 240
+  );
 
 create index if not exists idx_airtable_outbox_claimable
   on public.airtable_sync_outbox (next_attempt_at, created_at)
@@ -113,10 +132,13 @@ as $$
   select exists (
     select 1 from keys
     where key = any(array[
-      'candidateemail', 'candidatephone', 'idnumber', 'cvrawtext',
+      'candidateemail', 'candidatephone', 'candidatename', 'idnumber',
+      'candidate_id_number', 'cvrawtext', 'documentref', 'document_ref',
       'documentcontent', 'accesstoken', 'refreshtoken', 'servicerolekey',
       'apikey', 'password', 'paymenttoken', 'bankaccount', 'cardnumber',
       'privateproof', 'rawdocument', 'email', 'phone', 'birthdate'
+    )
+    or key ~ '(email|phone|idnumber|identitynumber|cvraw|rawdocument|documentcontent|access.?token|refresh.?token|service.?role|api.?key|password|paymenttoken|bankaccount|cardnumber|privateproof|birthdate|candidate.?name)'
     ])
   );
 $$;
@@ -167,7 +189,7 @@ begin
     raise exception 'Source version must be an integer or RFC3339 timestamp' using errcode = '22023';
   end if;
 
-  if p_operation not in ('CREATE_MIRROR', 'UPDATE_MIRROR', 'ARCHIVE_MIRROR', 'UPSERT_MIRROR') then
+  if p_operation is null or p_operation not in ('CREATE_MIRROR', 'UPDATE_MIRROR', 'ARCHIVE_MIRROR', 'UPSERT_MIRROR') then
     raise exception 'Unsupported mirror operation' using errcode = '22023';
   end if;
   if p_payload is null or jsonb_typeof(p_payload) <> 'object' then
@@ -198,10 +220,19 @@ begin
 
   insert into public.airtable_sync_outbox
     (idempotency_key, sync_target_id, source_table, source_record_id, operation, payload,
-     status, attempts, max_attempts, next_attempt_at, updated_at, source_version, source_version_order)
+     status, attempts, max_attempts, next_attempt_at, updated_at, source_version, source_version_order,
+     event_type, schema_version, correlation_id)
   values
     (p_idempotency_key, p_sync_target_id, p_source_table, p_source_record_id, p_operation, p_payload,
-     'PENDING', 0, 5, now(), now(), p_source_version, v_version_order)
+     'PENDING', 0, 5, now(), now(), p_source_version, v_version_order,
+     case p_operation
+       when 'CREATE_MIRROR' then 'airtable.mirror.created'
+       when 'UPDATE_MIRROR' then 'airtable.mirror.updated'
+       when 'ARCHIVE_MIRROR' then 'airtable.mirror.archived'
+       else 'airtable.mirror.upserted'
+     end,
+     1,
+     p_idempotency_key)
   on conflict (idempotency_key) do nothing
   returning * into v_row;
   v_inserted := found;
@@ -347,6 +378,208 @@ begin
   end if;
   if p_worker_ref is null or length(btrim(p_worker_ref)) < 3 or length(p_worker_ref) > 120 then
     raise exception 'Invalid worker reference' using errcode = '22023';
+  end if;
+  if p_error_code is not null and p_error_code !~ '^[A-Z0-9_]{1,80}
+    raise exception 'Invalid HTTP status' using errcode = '22023';
+  end if;
+  if p_airtable_record_id is not null and p_airtable_record_id !~ '^rec[A-Za-z0-9]{8,30}$' then
+    raise exception 'Invalid Airtable record ID' using errcode = '22023';
+  end if;
+  if p_redacted_error is not null and (
+    length(p_redacted_error) > 300
+    or p_redacted_error ~* '(bearer[[:space:]]+|pat[a-z0-9]{10,}|token[=:][^[:space:]]+|password[=:])'
+  ) then
+    raise exception 'Error detail is not safely redacted' using errcode = '22023';
+  end if;
+  v_retry_after := case when p_retry_after_seconds is null then null else greatest(0, least(3600, p_retry_after_seconds)) end;
+
+  update public.airtable_sync_outbox
+     set status = case
+           when p_succeeded then 'COMPLETED'
+           when not coalesce(p_retryable, false)
+             or attempts >= max_attempts
+             or created_at < now() - interval '7 days' then 'DEAD_LETTER'
+           else 'PENDING'
+         end,
+         next_attempt_at = case
+           when p_succeeded or not coalesce(p_retryable, false) or attempts >= max_attempts or created_at < now() - interval '7 days'
+             then next_attempt_at
+           else now() + make_interval(secs => coalesce(
+             v_retry_after,
+             least(900, (30 * power(2::numeric, greatest(0, attempts - 1)))::integer)
+               + mod(abs(hashtext(id::text || ':' || attempts::text)::bigint), 31)::integer
+           ))
+         end,
+         locked_at = null,
+         locked_by = null,
+         lease_expires_at = null,
+         completed_at = case when p_succeeded then now() else completed_at end,
+         airtable_record_id = case when p_succeeded then coalesce(p_airtable_record_id, airtable_record_id) else airtable_record_id end,
+         error_code = case when p_succeeded then null else left(coalesce(p_error_code, 'MIRROR_FAILED'), 80) end,
+         last_error = case when p_succeeded then null else left(coalesce(p_redacted_error, 'Mirror operation failed; details withheld'), 300) end,
+         updated_at = now()
+   where id = p_job_id
+     and status = 'LOCKED'
+     and locked_by = p_worker_ref
+     and lease_expires_at > now()
+  returning * into v_row;
+
+  if not found then
+    raise exception 'Job lease is not valid for this worker' using errcode = '42501';
+  end if;
+
+  v_attempt_status := case
+    when p_succeeded then 'DELIVERED'
+    when v_row.status = 'DEAD_LETTER' and coalesce(p_retryable, false) then 'DEAD_LETTER'
+    when v_row.status = 'DEAD_LETTER' then 'PERMANENT_FAILURE'
+    else 'RETRYABLE_FAILURE'
+  end;
+
+  update public.airtable_sync_attempts
+     set status = v_attempt_status,
+         error_code = case when p_succeeded then null else left(coalesce(p_error_code, 'MIRROR_FAILED'), 80) end,
+         response_status = p_response_status,
+         airtable_record_id = case when p_succeeded then coalesce(p_airtable_record_id, airtable_record_id) else airtable_record_id end,
+         retry_after_seconds = v_retry_after,
+         error_detail = case when p_succeeded then null else left(coalesce(p_redacted_error, 'Mirror operation failed; details withheld'), 300) end,
+         finished_at = now()
+   where outbox_id = p_job_id
+     and attempt_no = v_row.attempts
+     and worker_ref = p_worker_ref
+     and status = 'PROCESSING';
+
+  return v_row;
+end;
+$$;
+
+create or replace function public.n07_supersede_stale_airtable_mirror_job(
+  p_job_id uuid,
+  p_worker_ref text
+)
+returns public.airtable_sync_outbox
+language plpgsql
+security invoker
+set search_path = pg_catalog, public
+as $$
+declare
+  v_row public.airtable_sync_outbox;
+begin
+  if current_user <> 'service_role' then
+    raise exception 'N07 stale-event check requires service role' using errcode = '42501';
+  end if;
+
+  if not exists (
+    select 1
+    from public.airtable_sync_outbox current_job
+    join public.airtable_sync_outbox newer
+      on newer.sync_target_id = current_job.sync_target_id
+     and newer.source_table = current_job.source_table
+     and newer.source_record_id = current_job.source_record_id
+     and newer.source_version_order > current_job.source_version_order
+    where current_job.id = p_job_id
+      and current_job.status = 'LOCKED'
+      and current_job.locked_by = p_worker_ref
+      and current_job.lease_expires_at > now()
+  ) then
+    return null;
+  end if;
+
+  update public.airtable_sync_outbox
+     set status = 'SUPERSEDED',
+         locked_at = null,
+         locked_by = null,
+         lease_expires_at = null,
+         error_code = 'NEWER_SOURCE_VERSION_EXISTS',
+         last_error = 'Skipped because a newer source version exists',
+         updated_at = now()
+   where id = p_job_id
+     and status = 'LOCKED'
+     and locked_by = p_worker_ref
+     and lease_expires_at > now()
+  returning * into v_row;
+
+  if not found then
+    raise exception 'Job lease is not valid for this worker' using errcode = '42501';
+  end if;
+
+  update public.airtable_sync_attempts
+     set status = 'SUPERSEDED',
+         error_code = 'NEWER_SOURCE_VERSION_EXISTS',
+         error_detail = 'Skipped because a newer source version exists',
+         finished_at = now()
+   where outbox_id = p_job_id
+     and attempt_no = v_row.attempts
+     and worker_ref = p_worker_ref
+     and status = 'PROCESSING';
+  return v_row;
+end;
+$$;
+
+create or replace function public.n07_redrive_airtable_mirror_job(
+  p_job_id uuid,
+  p_actor_ref text,
+  p_reason text
+)
+returns public.airtable_sync_outbox
+language plpgsql
+security invoker
+set search_path = pg_catalog, public
+as $$
+declare
+  v_row public.airtable_sync_outbox;
+  v_previous_attempts integer;
+begin
+  if current_user <> 'service_role' then
+    raise exception 'N07 redrive requires service role' using errcode = '42501';
+  end if;
+  if p_actor_ref is null or length(btrim(p_actor_ref)) < 3 or length(p_actor_ref) > 120 then
+    raise exception 'Actor reference is required for audited redrive' using errcode = '22023';
+  end if;
+  if p_reason is null or length(btrim(p_reason)) < 8 or length(p_reason) > 300 then
+    raise exception 'A redrive reason of 8 to 300 characters is required' using errcode = '22023';
+  end if;
+
+  select attempts into v_previous_attempts
+  from public.airtable_sync_outbox
+  where id = p_job_id and status = 'DEAD_LETTER'
+  for update;
+  if not found then
+    raise exception 'Only a dead-letter job can be redriven' using errcode = '22023';
+  end if;
+
+  update public.airtable_sync_outbox
+     set status = 'PENDING',
+         attempts = 0,
+         max_attempts = 5,
+         next_attempt_at = now(),
+         locked_at = null,
+         locked_by = null,
+         lease_expires_at = null,
+         updated_at = now()
+   where id = p_job_id
+     and status = 'DEAD_LETTER'
+  returning * into v_row;
+
+  insert into public.airtable_sync_redrives (outbox_id, actor_ref, reason, previous_attempts)
+  values (p_job_id, btrim(p_actor_ref), btrim(p_reason), v_previous_attempts);
+  return v_row;
+end;
+$$;
+
+revoke all on function public.n07_enqueue_airtable_mirror(text, uuid, text, uuid, text, text, jsonb) from public, anon, authenticated;
+revoke all on function public.n07_claim_airtable_mirror_batch(text, integer, integer) from public, anon, authenticated;
+revoke all on function public.n07_finish_airtable_mirror_job(uuid, text, boolean, text, text, integer, text, boolean, integer) from public, anon, authenticated;
+revoke all on function public.n07_supersede_stale_airtable_mirror_job(uuid, text) from public, anon, authenticated;
+revoke all on function public.n07_redrive_airtable_mirror_job(uuid, text, text) from public, anon, authenticated;
+grant execute on function public.n07_enqueue_airtable_mirror(text, uuid, text, uuid, text, text, jsonb) to service_role;
+grant execute on function public.n07_claim_airtable_mirror_batch(text, integer, integer) to service_role;
+grant execute on function public.n07_finish_airtable_mirror_job(uuid, text, boolean, text, text, integer, text, boolean, integer) to service_role;
+grant execute on function public.n07_supersede_stale_airtable_mirror_job(uuid, text) to service_role;
+grant execute on function public.n07_redrive_airtable_mirror_job(uuid, text, text) to service_role;
+
+commit;
+ then
+    raise exception 'Invalid error classification' using errcode = '22023';
   end if;
   if p_response_status is not null and (p_response_status < 100 or p_response_status > 599) then
     raise exception 'Invalid HTTP status' using errcode = '22023';
