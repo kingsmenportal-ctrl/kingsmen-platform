@@ -96,6 +96,24 @@ test("worker refuses to start unless both live-write gates are true", () => {
   }), { batchSize: 15, leaseSeconds: 180 });
 });
 
+test("direct worker invocation cannot bypass the live-write gates", async () => {
+  const restore = setTestProviderConfiguration();
+  try {
+    delete process.env.AIRTABLE_SYNC_WORKER_ENABLED;
+    delete process.env.AIRTABLE_LIVE_WRITES_ENABLED;
+    const pool = {
+      async query() { throw new Error("database must not be touched when gates are off"); },
+      async end() {},
+    } as unknown as N07SqlPool;
+    await assert.rejects(
+      runN07AirtableOutboxWorkerOnce({ pool, workerRef: "gate-test-worker" }),
+      /worker is disabled/i,
+    );
+  } finally {
+    restore();
+  }
+});
+
 test("a successful external create is reconciled by identity when DB finalization fails", async (t) => {
   const restore = setTestProviderConfiguration();
   t.after(restore);
