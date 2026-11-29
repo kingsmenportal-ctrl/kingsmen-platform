@@ -141,7 +141,7 @@ function readFriendlyError(payload: ApiError, status: number) {
   if (status === 401 || payload.code === "AUTHENTICATION_REQUIRED" || payload.code === "SESSION_INVALID") {
     return "Your sign-in session is missing or expired. Sign in again to view your Route Universe.";
   }
-  if (status === 403 || payload.code === "CANDIDATE_IDENTITY_REVIEW_REQUIRED" || payload.code === "CANDIDATE_IDENTITY_REVIEW_REQUIRED") {
+  if (status === 403 || payload.code === "CANDIDATE_IDENTITY_REVIEW_REQUIRED") {
     return "Your Kingsmen identity has not been reviewer-verified yet. Open Identity review to request the authorised check.";
   }
   if (payload.code === "ACTIVE_CANDIDATE_REQUIRED") {
@@ -198,6 +198,11 @@ export function N06RouteUniversePanel() {
 
       const result = payload as ReadModel;
       if (result.productionReady !== false
+        || result.safety?.candidateIdentityVerified !== true
+        || result.safety?.candidateCanVerifySource !== false
+        || result.safety?.candidateCanMarkPaid !== false
+        || result.safety?.candidateCanMarkSubmitted !== false
+        || result.safety?.caoChoiceOrderChanged !== false
         || result.safety?.candidateIdentifierAcceptedFromRequest !== false
         || result.safety?.candidateScopeResolvedFromVerifiedServerLink !== true
         || result.safety?.providerSubmissionSent !== false
@@ -303,8 +308,8 @@ export function N06RouteUniversePanel() {
             <div className="mt-6">
               <h3 className="font-semibold text-slate-900">Your saved workbench records</h3>
               <div className="mt-3 space-y-3">
-                {data.workbenchItems.map((item) => (
-                  <article key={item.workbenchRef || item.applicationId || Math.random()} className="rounded-xl border border-slate-200 p-4">
+                {data.workbenchItems.map((item, index) => (
+                  <article key={item.workbenchRef || item.applicationId || "workbench-" + index} className="rounded-xl border border-slate-200 p-4">
                     <div className="flex flex-wrap justify-between gap-2"><strong>{textOr(item.programmeKey, "Route awaiting source review")}</strong><span className="text-xs font-semibold">{textOr(item.readinessStatus)}</span></div>
                     <p className="mt-2 text-sm text-slate-600">Status: {textOr(item.status)} · Documents: {textOr(item.documentReadinessStatus)} · Portal: {textOr(item.portalHealthStatus)} · Next action: {textOr(item.nextAction)}</p>
                     {item.manualFallbackRequired ? <p className="mt-2 text-sm text-amber-800">Manual workflow is required for this route.</p> : null}
