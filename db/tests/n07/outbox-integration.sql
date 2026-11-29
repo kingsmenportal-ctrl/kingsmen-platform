@@ -7,6 +7,7 @@ declare
   v_source uuid := '33333333-3333-4333-8333-333333333333';
   v_retry_source uuid := '33333333-3333-4333-8333-333333333334';
   v_reclaim_source uuid := '33333333-3333-4333-8333-333333333335';
+  v_pause_source uuid := '33333333-3333-4333-8333-333333333338';
   v_version_source uuid := '33333333-3333-4333-8333-333333333336';
   v_dead_source uuid := '33333333-3333-4333-8333-333333333337';
   v_id uuid;
@@ -140,6 +141,24 @@ begin
     v_id, 'worker-new', true, null, null, 200, 'recCCCCCCCCCCCCCC', true, null
   );
   if v_row.status <> 'COMPLETED' then raise exception 'current lease owner could not finalize reclaimed job'; end if;
+
+  -- Pausing a destination leaves jobs pending; they are not claimed and burned into the DLQ.
+  select (public.n07_enqueue_airtable_mirror(
+    'n07-test-destination-pause-0001', v_target, 'applications', v_pause_source, '1',
+    'UPSERT_MIRROR', jsonb_build_object('fields', jsonb_build_object('Backend Application ID', v_pause_source::text, 'Backend State', 'READY'))
+  )).id into v_id;
+  update public.airtable_sync_targets set is_active = false where id = v_target;
+  select count(*) into v_count from public.n07_claim_airtable_mirror_batch('paused-worker', 10, 300) where id = v_id;
+  if v_count <> 0 then raise exception 'paused destination still claimed outbox events'; end if;
+  select status into v_event_type from public.airtable_sync_outbox where id = v_id;
+  if v_event_type <> 'PENDING' then raise exception 'paused destination changed queued state'; end if;
+  update public.airtable_sync_targets set is_active = true where id = v_target;
+  select * into v_row from public.n07_claim_airtable_mirror_batch('resumed-worker', 10, 300) where id = v_id;
+  if v_row.id is null or v_row.status <> 'LOCKED' then raise exception 'resumed destination did not release pending work'; end if;
+  select * into v_row from public.n07_finish_airtable_mirror_job(
+    v_id, 'resumed-worker', true, null, null, 200, 'recEEEEEEEEEEEEEE', true, null
+  );
+  if v_row.status <> 'COMPLETED' then raise exception 'resumed target job failed to complete'; end if;
 
   -- Older entity versions are superseded before a worker can deliver them.
   select (public.n07_enqueue_airtable_mirror(
