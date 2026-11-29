@@ -233,3 +233,166 @@ test("fails closed when stable source identity matches multiple Airtable records
     (error: unknown) => error instanceof AirtableApiError && error.code === "CONFLICT",
   );
 });
+
+test("classifies Airtable create HTTP 400 without blindly retrying", async () => {
+  const client = makeClient(async () => new Response("provider diagnostics with secret-like detail", { status: 400 }));
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+    (error: unknown) => {
+      assert.ok(error instanceof AirtableApiError);
+      assert.equal(error.code, "VALIDATION");
+      assert.equal(error.httpStatus, 400);
+      assert.equal(error.retryable, false);
+      assert.doesNotMatch(error.message, /provider diagnostics|secret-like detail/i);
+      return true;
+    },
+  );
+});
+
+test("classifies Airtable create HTTP 401 without blindly retrying", async () => {
+  const client = makeClient(async () => new Response("provider diagnostics with secret-like detail", { status: 401 }));
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+    (error: unknown) => {
+      assert.ok(error instanceof AirtableApiError);
+      assert.equal(error.code, "AUTHENTICATION");
+      assert.equal(error.httpStatus, 401);
+      assert.equal(error.retryable, false);
+      assert.doesNotMatch(error.message, /provider diagnostics|secret-like detail/i);
+      return true;
+    },
+  );
+});
+
+test("classifies Airtable create HTTP 403 without blindly retrying", async () => {
+  const client = makeClient(async () => new Response("provider diagnostics with secret-like detail", { status: 403 }));
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+    (error: unknown) => {
+      assert.ok(error instanceof AirtableApiError);
+      assert.equal(error.code, "AUTHORIZATION");
+      assert.equal(error.httpStatus, 403);
+      assert.equal(error.retryable, false);
+      assert.doesNotMatch(error.message, /provider diagnostics|secret-like detail/i);
+      return true;
+    },
+  );
+});
+
+test("classifies Airtable create HTTP 404 without blindly retrying", async () => {
+  const client = makeClient(async () => new Response("provider diagnostics with secret-like detail", { status: 404 }));
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+    (error: unknown) => {
+      assert.ok(error instanceof AirtableApiError);
+      assert.equal(error.code, "NOT_FOUND");
+      assert.equal(error.httpStatus, 404);
+      assert.equal(error.retryable, false);
+      assert.doesNotMatch(error.message, /provider diagnostics|secret-like detail/i);
+      return true;
+    },
+  );
+});
+
+test("classifies Airtable create HTTP 409 without blindly retrying", async () => {
+  const client = makeClient(async () => new Response("provider diagnostics with secret-like detail", { status: 409 }));
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+    (error: unknown) => {
+      assert.ok(error instanceof AirtableApiError);
+      assert.equal(error.code, "CONFLICT");
+      assert.equal(error.httpStatus, 409);
+      assert.equal(error.retryable, false);
+      assert.doesNotMatch(error.message, /provider diagnostics|secret-like detail/i);
+      return true;
+    },
+  );
+});
+
+test("classifies Airtable create HTTP 422 without blindly retrying", async () => {
+  const client = makeClient(async () => new Response("provider diagnostics with secret-like detail", { status: 422 }));
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+    (error: unknown) => {
+      assert.ok(error instanceof AirtableApiError);
+      assert.equal(error.code, "VALIDATION");
+      assert.equal(error.httpStatus, 422);
+      assert.equal(error.retryable, false);
+      assert.doesNotMatch(error.message, /provider diagnostics|secret-like detail/i);
+      return true;
+    },
+  );
+});
+
+test("classifies Airtable create HTTP 500 without blindly retrying", async () => {
+  const client = makeClient(async () => new Response("provider diagnostics with secret-like detail", { status: 500 }));
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+    (error: unknown) => {
+      assert.ok(error instanceof AirtableApiError);
+      assert.equal(error.code, "AMBIGUOUS_OUTCOME");
+      assert.equal(error.httpStatus, 500);
+      assert.equal(error.retryable, false);
+      assert.doesNotMatch(error.message, /provider diagnostics|secret-like detail/i);
+      return true;
+    },
+  );
+});
+
+test("classifies Airtable create HTTP 502 without blindly retrying", async () => {
+  const client = makeClient(async () => new Response("provider diagnostics with secret-like detail", { status: 502 }));
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+    (error: unknown) => {
+      assert.ok(error instanceof AirtableApiError);
+      assert.equal(error.code, "AMBIGUOUS_OUTCOME");
+      assert.equal(error.httpStatus, 502);
+      assert.equal(error.retryable, false);
+      assert.doesNotMatch(error.message, /provider diagnostics|secret-like detail/i);
+      return true;
+    },
+  );
+});
+
+test("classifies Airtable create HTTP 503 without blindly retrying", async () => {
+  const client = makeClient(async () => new Response("provider diagnostics with secret-like detail", { status: 503 }));
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+    (error: unknown) => {
+      assert.ok(error instanceof AirtableApiError);
+      assert.equal(error.code, "AMBIGUOUS_OUTCOME");
+      assert.equal(error.httpStatus, 503);
+      assert.equal(error.retryable, false);
+      assert.doesNotMatch(error.message, /provider diagnostics|secret-like detail/i);
+      return true;
+    },
+  );
+});
+
+test("classifies Airtable create HTTP 504 without blindly retrying", async () => {
+  const client = makeClient(async () => new Response("provider diagnostics with secret-like detail", { status: 504 }));
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+    (error: unknown) => {
+      assert.ok(error instanceof AirtableApiError);
+      assert.equal(error.code, "AMBIGUOUS_OUTCOME");
+      assert.equal(error.httpStatus, 504);
+      assert.equal(error.retryable, false);
+      assert.doesNotMatch(error.message, /provider diagnostics|secret-like detail/i);
+      return true;
+    },
+  );
+});
+
+test("fails closed when the server credential is missing", async () => {
+  let called = false;
+  const client = new AirtableClient({
+    baseIdByKey: { applications_hub: BASE_ID },
+    fetchImpl: async () => { called = true; return okCreate(); },
+  });
+  await assert.rejects(
+    client.upsertMirrorRecord("applications_hub", "Applications", { fields: FIELDS }),
+    (error: unknown) => error instanceof AirtableApiError && error.code === "CONFIGURATION",
+  );
+  assert.equal(called, false);
+});
