@@ -170,7 +170,7 @@ export class AirtableClient {
     return Math.min(3_600_000, Math.max(0, date - Date.now()));
   }
 
-  private errorForResponse(response: Response, method: "POST" | "PATCH"): AirtableApiError {
+  private errorForResponse(response: Response, method: "POST" | "PATCH" | "GET"): AirtableApiError {
     const status = response.status;
     if (status === 401) return new AirtableApiError("AUTHENTICATION", "Airtable rejected server credentials.", status);
     if (status === 403) return new AirtableApiError("AUTHORIZATION", "Airtable denied the requested operation.", status);
@@ -246,6 +246,101 @@ export class AirtableClient {
       throw new AirtableApiError("RESPONSE_INVALID", "Airtable did not return the expected record identifier.");
     }
     return { id, fields: requestedFields };
+  }
+
+  async findMirrorRecordByIdentity(
+    baseKey: AirtableBaseKey,
+    tableName: string,
+    identityField: string,
+    identityValue: string
+  ): Promise<AirtableRecord | null> {
+    const target = this.resolveOutboundTarget(baseKey, tableName);
+    const mapping = getFieldMappings(target.postgresTable).find((candidate) =>
+      candidate.isStableIdentity &&
+      candidate.airtableFieldName === identityField &&
+      candidate.writeToAirtable &&
+      SAFE_FIELD_CLASSES.has(candidate.fieldClass)
+    );
+    if (!mapping) {
+      throw new AirtableApiError("INVALID_DESTINATION", "Stable identity field is not configured for this Airtable target.");
+    }
+    if (typeof identityValue !== "string" || identityValue.trim().length === 0 || identityValue.length > 200) {
+      throw new AirtableApiError("INVALID_PAYLOAD", "Stable mirror identity value is missing or invalid.");
+    }
+
+    const baseId = this.getBaseId(baseKey);
+    const apiKey = this.requireApiKey();
+    // Both the field name and endpoint are statically allowlisted. Escape formula
+    // literals, then URL-encode the entire formula; caller input cannot alter routing.
+    const escapedValue = identityValue.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    const url = new URL(`/v0/${baseId}/${encodeURIComponent(target.tableName)}`, AIRTABLE_API_ROOT);
+    url.searchParams.set("filterByFormula", `{${identityField}}='${escapedValue}'`);
+    url.searchParams.set("maxRecords", "2");
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    try {
+      let response: Response;
+      try {
+        response = await this.fetchImpl(url.toString(), {
+          method: "GET",
+          headers: { Authorization: `Bearer ${apiKey}` },
+          signal: controller.signal,
+        });
+      } catch {
+        throw new AirtableApiError(
+          controller.signal.aborted ? "TIMEOUT" : "TRANSIENT",
+          "Airtable identity reconciliation request failed safely.",
+          undefined,
+          undefined,
+          true,
+        );
+      }
+
+      if (!response.ok) {
+        const error = this.errorForResponse(response, "GET");
+        await response.body?.cancel().catch(() => undefined);
+        throw error;
+      }
+
+      let responseText: string;
+      try {
+        responseText = await this.readBoundedResponse(response);
+      } catch (error) {
+        if (error instanceof AirtableApiError) throw error;
+        throw new AirtableApiError("RESPONSE_INVALID", "Airtable identity response could not be read safely.");
+      }
+
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(responseText);
+      } catch {
+        throw new AirtableApiError("RESPONSE_INVALID", "Airtable identity response contained malformed JSON.");
+      }
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new AirtableApiError("RESPONSE_INVALID", "Airtable identity response had an unexpected shape.");
+      }
+      const records = (parsed as Record<string, unknown>).records;
+      if (!Array.isArray(records) || records.length > 2) {
+        throw new AirtableApiError("RESPONSE_INVALID", "Airtable identity response did not contain a bounded records array.");
+      }
+      if (records.length === 0) return null;
+      if (records.length > 1) {
+        throw new AirtableApiError("CONFLICT", "Multiple Airtable records share the same stable source identity.");
+      }
+
+      const found = records[0];
+      if (!found || typeof found !== "object" || Array.isArray(found)) {
+        throw new AirtableApiError("RESPONSE_INVALID", "Airtable identity response contained an invalid record.");
+      }
+      const row = found as Record<string, unknown>;
+      if (typeof row.id !== "string" || !RECORD_ID.test(row.id)) {
+        throw new AirtableApiError("RESPONSE_INVALID", "Airtable identity lookup returned an invalid record identifier.");
+      }
+      return { id: row.id, fields: {} };
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async upsertMirrorRecord(baseKey: AirtableBaseKey, tableName: string, record: AirtableRecord): Promise<AirtableRecord> {
