@@ -14,9 +14,11 @@ const SOURCE_ID = "33333333-3333-4333-8333-333333333333";
 const TARGET_ID = "22222222-2222-4222-8222-222222222222";
 
 function setTestProviderConfiguration(): () => void {
-  const keys = ["AIRTABLE_API_KEY", ...AIRTABLE_BASE_REGISTRY.map((base) => base.envVar)];
+  const keys = ["AIRTABLE_API_KEY", "AIRTABLE_SYNC_WORKER_ENABLED", "AIRTABLE_LIVE_WRITES_ENABLED", ...AIRTABLE_BASE_REGISTRY.map((base) => base.envVar)];
   const prior = new Map(keys.map((key) => [key, process.env[key]]));
   process.env.AIRTABLE_API_KEY = "test-only-provider-key";
+  process.env.AIRTABLE_SYNC_WORKER_ENABLED = "true";
+  process.env.AIRTABLE_LIVE_WRITES_ENABLED = "true";
   for (const [index, base] of AIRTABLE_BASE_REGISTRY.entries()) {
     process.env[base.envVar] = `app${String(index).padStart(2, "0")}${"A".repeat(12)}`;
   }
