@@ -207,3 +207,12 @@ Next action: implement/run the read-only schema/function/policy inventory and is
 
 
 Review scorecard correction: #361 and #362 are now recorded as scoped approvals; approval does not waive their dependency, migration, backup/restore, or branch-protection gates.
+
+
+## Latest exact-head verification — 2026-12-02
+
+- PR #368 head `fb83195b2ca964e00a695f7cef6e50c2d008289d`: Kingsmen CI passed (run `46916067395`) and Jarvis Live Runtime passed (run `46916067297`). The added candidate-session runtime test exercises valid-token reuse, refresh-token rotation, concurrent refresh serialization, and stale-session cleanup. Main-branch-protection evidence failed (run `46916067540`). PR #368 remains unmerged and changes requested because real signup-confirmation/recovery/reset/re-login E2E against staging is still not evidenced.
+- PR #369 head `54591a454d5f034213be163448584cc316d40e7e`: Kingsmen CI passed (run `46916085615`) and Jarvis Live Runtime passed (run `46916085662`). The application branch includes the shared expiry-aware session helper and its runtime contract checks. The PR remains unmerged and depends on #368; no live candidate application E2E is claimed.
+- PR #364 head `92d75751e405412509c1effb59228965834db6d3`: Kingsmen CI passed (run `46915809463`); a scoped documentation approval was recorded. Branch-protection evidence remains failed, so this does not bypass merge rules.
+- Review summary after the latest actions: #361, #362, #363, #364, #366 and #369 have scoped approvals; #360, #367 and #368 have changes requested. #360 is diverged from its candidate-journey base (52 commits ahead / 39 behind) and requires conflict resolution with a real Git rebase/merge workflow. Do not force merge or retarget to main to hide the divergence.
+- The session-refresh runtime test is not a substitute for browser-based Auth flow tests. Live candidate account creation, verified identity linking, Candidate A/B isolation, profile save/reload/re-login, application save/resume, private document upload/download, PayFast callback/replay/amount checks, live N07 recovery, backup/restore, Auth leaked-password protection and verified-open source evidence remain outstanding.
