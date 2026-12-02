@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 type Profile = {
   province?: string | null;
@@ -69,7 +69,7 @@ export default function CandidateProfilePage() {
   }
   useEffect(() => { void load(); }, []);
 
-  async function save(event: React.FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(""); setMessage("");
     let qualification: Record<string, unknown>, work: Record<string, unknown>;
     try {
@@ -86,8 +86,8 @@ export default function CandidateProfilePage() {
         qualification_summary: qualification,
         work_summary: work
       });
-      setMessage(result.status === "SAVED" ? "Profile saved. Your changes are now stored in Kingsmen." : "Profile save completed.");
       await load();
+      setMessage(result.status === "SAVED" ? "Profile saved. Your changes are now stored in Kingsmen." : "Profile save completed.");
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to save profile."); }
     finally { setSaving(false); }
   }
