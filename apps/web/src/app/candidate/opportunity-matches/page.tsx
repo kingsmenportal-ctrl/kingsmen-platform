@@ -33,6 +33,10 @@ const PATHWAY_CANONICAL: Record<string, ApplicationPathway> = {
   HIGHER_EDUCATION: "HIGHER_EDUCATION", TVET: "TVET", SETA_LEARNERSHIP: "SETA_LEARNERSHIP", SETA_LEARNERSHIPS: "SETA_LEARNERSHIP",
   INTERNSHIP: "INTERNSHIP", INTERNSHIPS: "INTERNSHIP", APPRENTICESHIP: "APPRENTICESHIP", APPRENTICESHIPS: "APPRENTICESHIP", EMPLOYMENT: "EMPLOYMENT"
 };
+const PATHWAY_LABEL_BY_CANONICAL: Record<ApplicationPathway, string> = {
+  HIGHER_EDUCATION: "Higher Education", TVET: "TVET", SETA_LEARNERSHIP: "SETA programmes and learnerships",
+  INTERNSHIP: "Internships", APPRENTICESHIP: "Apprenticeships", EMPLOYMENT: "Employment"
+};
 
 function getAccessToken(): string | null {
   try {
@@ -183,7 +187,7 @@ export default function CandidateOpportunityMatchesPage() {
                   {item.pathways.some(value => Boolean(PATHWAY_CANONICAL[value])) ? <div className="mt-5 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
                     <label className="block text-sm font-semibold text-slate-800">Save to application plan under
                       <select value={selectedPathways[item.match_ref] ?? item.pathways.map(value => PATHWAY_CANONICAL[value]).find(Boolean) ?? ""} onChange={e => setSelectedPathways(current => ({ ...current, [item.match_ref]: e.target.value as ApplicationPathway }))} className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
-                        {item.pathways.filter(value => Boolean(PATHWAY_CANONICAL[value])).map(value => <option key={value} value={PATHWAY_CANONICAL[value]}>{PATHWAYS.find(x => x[0] === value)?.[1] ?? PATHWAYS.find(x => x[0] === PATHWAY_CANONICAL[value])?.[1] ?? value}</option>)}
+                        {item.pathways.filter(value => Boolean(PATHWAY_CANONICAL[value])).map(value => <option key={value} value={PATHWAY_CANONICAL[value]}>{PATHWAY_LABEL_BY_CANONICAL[PATHWAY_CANONICAL[value]] ?? value}</option>)}
                       </select>
                     </label>
                     <button type="button" disabled={savingMatch !== null} onClick={() => void saveToApplicationPlan(item)} className="rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{savingMatch === item.match_ref ? "Saving target…" : "Save to Kingsmen application plan"}</button>
