@@ -28,6 +28,11 @@ type Opportunity = {
 };
 
 type Feed = { status: string; count?: number; opportunities?: Opportunity[]; message?: string; empty_reason?: string };
+type ApplicationPathway = "HIGHER_EDUCATION" | "TVET" | "SETA_LEARNERSHIP" | "INTERNSHIP" | "APPRENTICESHIP" | "EMPLOYMENT";
+const PATHWAY_CANONICAL: Record<string, ApplicationPathway> = {
+  HIGHER_EDUCATION: "HIGHER_EDUCATION", TVET: "TVET", SETA_LEARNERSHIP: "SETA_LEARNERSHIP", SETA_LEARNERSHIPS: "SETA_LEARNERSHIP",
+  INTERNSHIP: "INTERNSHIP", INTERNSHIPS: "INTERNSHIP", APPRENTICESHIP: "APPRENTICESHIP", APPRENTICESHIPS: "APPRENTICESHIP", EMPLOYMENT: "EMPLOYMENT"
+};
 
 function getAccessToken(): string | null {
   try {
@@ -43,6 +48,9 @@ export default function CandidateOpportunityMatchesPage() {
   const [pathway, setPathway] = useState("ALL");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [savingMatch, setSavingMatch] = useState<string | null>(null);
+  const [saveMessages, setSaveMessages] = useState<Record<string, string>>({});
+  const [selectedPathways, setSelectedPathways] = useState<Record<string, ApplicationPathway>>({});
 
   async function loadMatches() {
     setLoading(true);
@@ -78,6 +86,39 @@ export default function CandidateOpportunityMatchesPage() {
   const opportunities = useMemo(() => (feed?.opportunities ?? []).filter(item =>
     pathway === "ALL" || item.pathways.includes(pathway)
   ), [feed, pathway]);
+
+  async function saveToApplicationPlan(item: Opportunity) {
+    const pathwayType = selectedPathways[item.match_ref] ?? item.pathways.map(value => PATHWAY_CANONICAL[value]).find(Boolean);
+    if (!pathwayType) {
+      setSaveMessages(current => ({ ...current, [item.match_ref]: "No supported Kingsmen pathway is available for this match." }));
+      return;
+    }
+    setSavingMatch(item.match_ref);
+    setSaveMessages(current => ({ ...current, [item.match_ref]: "" }));
+    try {
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\\/$/, "");
+      const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      const token = getAccessToken();
+      if (!url || !anonKey) throw new Error("Kingsmen application service is not configured.");
+      if (!token) throw new Error("Sign in to Kingsmen before saving an application target.");
+      const response = await fetch(`${url}/functions/v1/candidate-master-applications`, {
+        method: "POST",
+        headers: { apikey: anonKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "create_draft", matchRef: item.match_ref, pathwayType }),
+        cache: "no-store"
+      });
+      const body = await response.json().catch(() => ({})) as { ok?: boolean; code?: string; error?: string; message?: string; created?: boolean; target?: { target_key?: string }; provider_submission_sent?: boolean };
+      if (!response.ok || body.ok === false) throw new Error(body.error || body.message || body.code || `Application plan save failed (${response.status}).`);
+      if (body.provider_submission_sent === true) throw new Error("Unexpected provider-submission flag. Stop and contact Kingsmen support.");
+      setSaveMessages(current => ({ ...current, [item.match_ref]: body.created
+        ? "Saved to your Kingsmen application plan. No application was sent to the provider."
+        : "This target is already in your Kingsmen application plan. No provider submission was sent." }));
+    } catch (e) {
+      setSaveMessages(current => ({ ...current, [item.match_ref]: e instanceof Error ? e.message : "Could not save this application target." }));
+    } finally {
+      setSavingMatch(null);
+    }
+  }
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
@@ -139,6 +180,16 @@ export default function CandidateOpportunityMatchesPage() {
                     <div><dt className="inline font-semibold text-slate-800">Deadline: </dt><dd className="inline text-slate-600">{item.deadline.closes_at ? new Date(item.deadline.closes_at).toLocaleString() : item.deadline.message || "Not verified — check the official page."}</dd></div>
                     <div><dt className="inline font-semibold text-slate-800">Eligibility: </dt><dd className="inline text-slate-600">Requires candidate-specific review; not guaranteed.</dd></div>
                   </dl>
+                  {item.pathways.some(value => Boolean(PATHWAY_CANONICAL[value])) ? <div className="mt-5 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <label className="block text-sm font-semibold text-slate-800">Save to application plan under
+                      <select value={selectedPathways[item.match_ref] ?? item.pathways.map(value => PATHWAY_CANONICAL[value]).find(Boolean) ?? ""} onChange={e => setSelectedPathways(current => ({ ...current, [item.match_ref]: e.target.value as ApplicationPathway }))} className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+                        {item.pathways.filter(value => Boolean(PATHWAY_CANONICAL[value])).map(value => <option key={value} value={PATHWAY_CANONICAL[value]}>{PATHWAYS.find(x => x[0] === value)?.[1] ?? PATHWAYS.find(x => x[0] === PATHWAY_CANONICAL[value])?.[1] ?? value}</option>)}
+                      </select>
+                    </label>
+                    <button type="button" disabled={savingMatch !== null} onClick={() => void saveToApplicationPlan(item)} className="rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{savingMatch === item.match_ref ? "Saving target…" : "Save to Kingsmen application plan"}</button>
+                    {saveMessages[item.match_ref] ? <p role="status" className="text-sm leading-5 text-slate-700">{saveMessages[item.match_ref]}</p> : null}
+                    <p className="text-xs leading-5 text-slate-500">This saves a planning target only. Preparing an application draft is a separate step; no provider submission occurs here.</p>
+                  </div> : null}
                   <a href={item.official_link} target="_blank" rel="noopener noreferrer"
                     className="mt-5 inline-flex rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white">Open official opportunity ↗</a>
                 </article>
