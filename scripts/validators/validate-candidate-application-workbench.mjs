@@ -29,6 +29,7 @@ const checks = [
   [opportunities.includes("PATHWAY_CANONICAL"), "pathways map to canonical application-engine codes"],
   [dashboard.includes('href: "/candidate/applications"'), "candidate dashboard links to the application engine"],
   [session.includes("grant_type=refresh_token") && session.includes("expires_at"), "candidate app session refreshes expired tokens"],
+  [session.includes("refreshInFlight"), "concurrent application requests share refresh-token rotation"],
   [applications.includes("await getToken()"), "application and CAO actions await refreshed sessions"],
   [opportunities.includes("getFreshCandidateSession"), "opportunity feed and save use refreshed sessions"]
 ];
