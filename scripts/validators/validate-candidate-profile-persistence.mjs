@@ -30,7 +30,7 @@ const checks = [
   [login.includes('type === "recovery"') && login.includes('setMode("reset")'), "recovery redirect is verified and opens password reset mode"],
   [login.includes('method: "PUT"') && login.includes("Update password"), "candidate can submit a new password using the recovery session"],
   [login.includes("sb-euhubhhnumtibbyufghm-auth-token"), "auth session is stored under the expected Supabase project key"],
-  [login.includes("does not automatically link this account"), "authentication does not silently link legacy candidate identity"]
+  [login.includes("does not automatically link it to an existing candidate record"), "authentication does not silently link legacy candidate identity"]
 ];
 
 for (const [ok, label] of checks) assert.ok(ok, label);
