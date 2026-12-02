@@ -20,6 +20,7 @@
 - Follow-up inspection of all 17 RLS-enabled tables without policies returned no direct grants to `PUBLIC`, `anon`, or `authenticated`. Do not add permissive policies merely to clear the advisor warning; first determine whether a table is intentionally service-only. Runtime role tests and owner/function checks remain required.
 - The six authenticated-callable SECURITY DEFINER candidate/application functions were inspected: CAO read/write functions check the authenticated identity link and candidate ownership; application preparation functions resolve the current authenticated candidate; outcome recording requires an active application reviewer/admin role. This is definition-level evidence only, not a substitute for Candidate A/B runtime isolation tests.
 - The security migration is being reconciled in PR #363 so the repository filename/version matches the applied staging migration. This staging change does not constitute a full release or production deployment.
+- Supabase Auth leaked-password protection remains disabled in the current security-advisor capture. This is still a release blocker; it is an Auth project setting, not something the SQL privilege migration changes, and must be enabled and verified through the authorized Supabase Auth settings surface.
 
 ## Progress accounting
 
