@@ -16,6 +16,7 @@ type Target = {
   updated_at: string;
 };
 type AppEvent = { id: string; event_type: string; details: Record<string, unknown>; created_at: string };
+type CaoChoice = { choice_number: number; institution_name: string; programme_name: string; cao_programme_code: string; source_url: string };
 type ResponseBody = { ok?: boolean; code?: string; error?: string; message?: string; targets?: Target[]; events?: AppEvent[]; target?: Target; application_ref?: string; status?: string; provider_submission_sent?: boolean };
 const PATHWAY_LABELS: Record<string, string> = {
   HIGHER_EDUCATION: "Higher Education", TVET: "TVET", SETA_LEARNERSHIP: "SETA programmes and learnerships",
@@ -37,6 +38,10 @@ export default function CandidateApplicationsPage() {
   const [working, setWorking] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [caoParentId, setCaoParentId] = useState<string | null>(null);
+  const [caoChoices, setCaoChoices] = useState<CaoChoice[]>([]);
+  const [caoBusy, setCaoBusy] = useState(false);
+  const [caoMessage, setCaoMessage] = useState("");
 
   const request = useCallback(async (action: "list_targets" | "list_events", extra?: Record<string, unknown>): Promise<ResponseBody> => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
@@ -70,6 +75,85 @@ export default function CandidateApplicationsPage() {
   }, [request]);
 
   useEffect(() => { void reload(); }, [reload]);
+
+  async function loadCaoChoices(target: Target) {
+    if (!target.application_id) return;
+    setCaoBusy(true); setCaoMessage(""); setError("");
+    try {
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\\/$/, "");
+      const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      const token = getToken();
+      if (!url || !key || !token) throw new Error("Sign in to Kingsmen and retry.");
+      const response = await fetch(`${url}/rest/v1/rpc/get_candidate_cao_choices`, {
+        method: "POST",
+        headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_application_id: target.application_id }),
+        cache: "no-store"
+      });
+      const body = await response.json().catch(() => ({})) as { ok?: boolean; choices?: Array<Partial<CaoChoice>>; message?: string; details?: string; hint?: string };
+      if (!response.ok || body.ok === false) throw new Error(body.message || body.details || "CAO choices are available only for a verified CAO parent application owned by this candidate.");
+      const loaded = (body.choices ?? []).map((choice, index) => ({
+        choice_number: index + 1,
+        institution_name: String(choice.institution_name ?? ""),
+        programme_name: String(choice.programme_name ?? ""),
+        cao_programme_code: String(choice.cao_programme_code ?? ""),
+        source_url: String(choice.source_url ?? "")
+      }));
+      setCaoChoices(loaded.length ? loaded : [{ choice_number: 1, institution_name: "", programme_name: "", cao_programme_code: "", source_url: "" }]);
+      setCaoParentId(target.application_id);
+      setCaoMessage("CAO programme choices are draft child records under this Kingsmen parent application. They do not submit anything to CAO.");
+    } catch (e) {
+      setCaoParentId(null); setCaoChoices([]);
+      setCaoMessage(e instanceof Error ? e.message : "CAO choices could not be loaded.");
+    } finally { setCaoBusy(false); }
+  }
+
+  function updateCaoChoice(index: number, key: keyof CaoChoice, value: string) {
+    setCaoChoices(current => current.map((choice, i) => i === index ? { ...choice, [key]: key === "choice_number" ? Number(value) : value } : choice));
+  }
+  function addCaoChoice() {
+    setCaoChoices(current => current.length >= 6 ? current : [...current, { choice_number: current.length + 1, institution_name: "", programme_name: "", cao_programme_code: "", source_url: "" }]);
+  }
+  async function saveCaoChoices() {
+    if (!caoParentId) return;
+    const filled = caoChoices.filter(choice => choice.institution_name.trim() || choice.programme_name.trim());
+    if (filled.length < 1 || filled.length > 6 || filled.some(choice => !choice.institution_name.trim() || !choice.programme_name.trim())) {
+      setCaoMessage("Enter both institution and programme for each choice. Provide between one and six complete choices.");
+      return;
+    }
+    setCaoBusy(true); setCaoMessage(""); setError("");
+    try {
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\\/$/, "");
+      const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      const token = getToken();
+      if (!url || !key || !token) throw new Error("Sign in to Kingsmen and retry.");
+      const p_choices = filled.map((choice, index) => ({
+        choice_number: index + 1,
+        institution_name: choice.institution_name.trim(),
+        programme_name: choice.programme_name.trim(),
+        cao_programme_code: choice.cao_programme_code.trim(),
+        source_url: choice.source_url.trim()
+      }));
+      const response = await fetch(`${url}/rest/v1/rpc/save_candidate_cao_choices`, {
+        method: "POST",
+        headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_application_id: caoParentId, p_choices }),
+        cache: "no-store"
+      });
+      const body = await response.json().catch(() => ({})) as { ok?: boolean; choices?: Array<Partial<CaoChoice>>; message?: string; details?: string };
+      if (!response.ok || body.ok === false) throw new Error(body.message || body.details || "CAO programme choices could not be saved.");
+      setCaoChoices((body.choices ?? p_choices).map((choice, index) => ({
+        choice_number: index + 1,
+        institution_name: String(choice.institution_name ?? ""),
+        programme_name: String(choice.programme_name ?? ""),
+        cao_programme_code: String(choice.cao_programme_code ?? ""),
+        source_url: String(choice.source_url ?? "")
+      })));
+      setCaoMessage("CAO choices saved as draft child records in Kingsmen. No provider submission was sent.");
+      await reload(true);
+    } catch (e) { setCaoMessage(e instanceof Error ? e.message : "CAO programme choices could not be saved."); }
+    finally { setCaoBusy(false); }
+  }
 
   async function prepareDraft(target: Target) {
     setWorking(target.target_key); setError(""); setNotice("");
@@ -120,6 +204,29 @@ export default function CandidateApplicationsPage() {
             <p className="break-all text-xs text-slate-500">Target key: {target.target_key}</p>
             <p className="text-xs text-slate-500">Saved {new Date(target.created_at).toLocaleString()} · source confidence: {target.source_confidence}</p>
             {target.application_id ? <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-700">A Kingsmen application record is linked. Review the status history below; this does not establish provider receipt.</p> : <button type="button" disabled={working !== null} onClick={() => void prepareDraft(target)} className="rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{working === target.target_key ? "Preparing draft…" : "Prepare Kingsmen application draft"}</button>}
+            {target.application_id && target.pathway_type === "HIGHER_EDUCATION" ? <button type="button" disabled={caoBusy} onClick={() => void loadCaoChoices(target)} className="rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-800 disabled:opacity-50">{caoBusy ? "Loading CAO choices…" : "Manage CAO programme choices"}</button> : null}
+            {caoParentId === target.application_id && target.application_id ? <section className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+              <h4 className="font-bold text-slate-900">CAO parent application · programme choices</h4>
+              <p className="text-xs leading-5 text-slate-700">Add up to six ranked child choices. Institution and programme are candidate-entered draft details; Kingsmen does not mark them verified or submit them to CAO.</p>
+              {caoChoices.map((choice, index) => <fieldset key={index} className="space-y-2 rounded-xl border border-amber-200 bg-white p-3">
+                <legend className="px-1 text-sm font-bold text-slate-800">Choice {index + 1}</legend>
+                <label className="block text-xs font-semibold text-slate-700">Institution
+                  <input maxLength={180} value={choice.institution_name} onChange={e => updateCaoChoice(index, "institution_name", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" />
+                </label>
+                <label className="block text-xs font-semibold text-slate-700">Programme
+                  <input maxLength={240} value={choice.programme_name} onChange={e => updateCaoChoice(index, "programme_name", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" />
+                </label>
+                <label className="block text-xs font-semibold text-slate-700">CAO programme code (optional)
+                  <input maxLength={80} value={choice.cao_programme_code} onChange={e => updateCaoChoice(index, "cao_programme_code", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" />
+                </label>
+                <label className="block text-xs font-semibold text-slate-700">Official programme URL (optional)
+                  <input type="url" maxLength={1000} value={choice.source_url} onChange={e => updateCaoChoice(index, "source_url", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" placeholder="https://…" />
+                </label>
+              </fieldset>)}
+              <div className="flex flex-wrap gap-2"><button type="button" disabled={caoBusy || caoChoices.length >= 6} onClick={addCaoChoice} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-50">Add choice</button><button type="button" disabled={caoBusy} onClick={() => void saveCaoChoices()} className="rounded-lg bg-slate-950 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">{caoBusy ? "Saving…" : "Save CAO choices"}</button></div>
+              {caoMessage ? <p role="status" className="text-sm leading-5 text-slate-700">{caoMessage}</p> : null}
+            </section> : null}
+
           </article>)}
         </div>}
       </section>
