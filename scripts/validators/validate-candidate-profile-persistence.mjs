@@ -16,7 +16,7 @@ const checks = [
   [fn.includes("p_consent_accepted: payload.consentAccepted === true"), "bootstrap requires explicit consent"],
   [fn.includes("candidate_master_profiles"), "profile persists to the canonical master-profile table"],
   [fn.includes("candidate_master_application_events"), "pending bootstrap ownership is backed by a profile event"],
-  [fn.includes("provider_submission_sent: false"), "profile bootstrap cannot be represented as provider submission"],
+  [fn.includes("bootstrap_candidate_self_profile") && !fn.includes("provider_submission_sent: true") && !fn.includes("submit_provider"), "profile bootstrap is a profile-only action and cannot claim provider submission"],
   [fn.includes("Cache-Control") && fn.includes("no-store"), "profile responses disable caching"],
   [fn.includes("MAX_BODY") || fn.includes("raw.length > 20_000"), "profile request bodies are bounded"],
   [page.includes("/functions/v1/candidate-master-profile"), "candidate UI calls the canonical master-profile endpoint"],
