@@ -136,3 +136,46 @@ Every continuation should update this tracker (or a dated progress entry) with:
 - any access/authorization needed from the founder.
 
 Do not count a reviewer request as approval, a Neon test as Supabase proof, a synthetic candidate as a real candidate, a source validator as runtime E2E, or a successful build as a deployment.
+
+
+## Fresh read-only recheck — 2026-12-02
+
+Read-only queries were run against Supabase staging project `euhubhhnumtibbyufghm` after this tracker was drafted. No schema, data, Auth settings, Storage policy, Edge Function or deployment was changed.
+
+| Live staging measurement | Observed result |
+|---|---:|
+| Public base tables | 230 |
+| RLS-enabled tables with no policies | 17 |
+| Candidate records | 2 |
+| Candidate profile records | 0 |
+| Verified Auth-to-candidate identity links | 0 |
+| Application records | 2 |
+| Route categories | 10 |
+| Route providers | 120 |
+| Route programmes | 14 |
+| Candidate private-document records | 0 |
+| Candidate communications | 0 |
+| Finance orders / payments | 0 / 0 |
+| Airtable outbox rows | 0 |
+
+The 14 route programme rows are **not** evidence that 14 opportunities are verified and open. Eligibility, official-source evidence, deadlines, freshness and status still need to be checked by the candidate opportunity read model. An initial query used the wrong relation name `public.programmes` and failed without changing data; the correct existing table is `public.route_programmes`.
+
+The current Supabase security advisor still reports leaked-password protection disabled and six authenticated-callable SECURITY DEFINER functions, including CAO/application preparation/outcome functions. These are unresolved review items, not proof of exploitability; inspect function definitions, grants, ownership, search_path and ownership checks before changing them.
+
+The current Edge Function inventory contains active candidate identity/profile/document/application-related functions and `n15-candidate-opportunities`. It does not list `n06-candidate-workbench-read`. `payfast-sandbox` is active with JWT verification disabled, so safety depends on verified provider signature/replay/amount/reference checks inside the webhook and must be inspected before treating it as safe. No communications live send or payment was performed.
+
+## Current repository actions
+
+- [PR #364 — completion tracker](https://github.com/kingsmenportal-ctrl/kingsmen-platform/pull/364): documentation change on branch `docs/kingsmen-completion-tracker-2026-12-02`, commit `6450f6aac27c4a8baadb8b84229e631f7b5cd774` at creation. Reviewer `ndabenhlemvelo-arch` has been requested; review list was empty at last check.
+- [Issue #365 — candidate E2E and deployability gates](https://github.com/kingsmenportal-ctrl/kingsmen-platform/issues/365): actionable P0–P3 checklist created.
+- PRs #360, #361, #362, #363 and #364 all have a review request for `ndabenhlemvelo-arch`; review submissions were empty at last check. This records requests only, not approval.
+- PR #364 CI status at last check: Kingsmen CI was still in progress; the branch-protection evidence workflow had failed. The failure is a repository-protection evidence blocker, not a failed application test result. Recheck before merge.
+
+## Revised progress interpretation
+
+- **13/13 launch gates inventoried (100%)** is a documentation-completeness metric only.
+- **0/13 launch gates fully closed (0%)** remains the conservative release metric until accepted runtime evidence and required approvals exist.
+- **Candidate end-to-end journey: 0% verified in staging evidence available to this audit.** This does not mean no code exists; it means no complete authenticated candidate journey has yet been evidenced end-to-end here.
+- **Deployability: blocked.** There is no verified current public deployment URL/commit in this audit.
+
+Next action: implement/run the read-only schema/function/policy inventory and isolated Candidate A/B contract first, then wire and verify the candidate profile E2E. Do not apply migrations or make production data writes as part of that first pass.
