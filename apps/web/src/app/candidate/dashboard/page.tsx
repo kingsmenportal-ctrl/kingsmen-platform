@@ -33,6 +33,12 @@ const workspaceLinks = [
     action: "Open documents"
   },
   {
+    href: "/candidate/applications",
+    title: "My applications",
+    description: "Save verified opportunity targets, prepare Kingsmen application drafts, and manage CAO programme choices without confusing preparation with submission.",
+    action: "Open my applications"
+  },
+  {
     href: "/personal-job-desk/application-tracker",
     title: "Application tracker",
     description: "Review application tracking information and reported progress.",
