@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { getFreshCandidateSession } from "@/lib/candidate-auth-session";
 
 const PATHWAYS = [
   ["HIGHER_EDUCATION", "Higher education"],
@@ -38,14 +39,7 @@ const PATHWAY_LABEL_BY_CANONICAL: Record<ApplicationPathway, string> = {
   INTERNSHIP: "Internships", APPRENTICESHIP: "Apprenticeships", EMPLOYMENT: "Employment"
 };
 
-function getAccessToken(): string | null {
-  try {
-    const stored = window.localStorage.getItem("sb-euhubhhnumtibbyufghm-auth-token");
-    if (!stored) return null;
-    const parsed = JSON.parse(stored);
-    return typeof parsed.access_token === "string" ? parsed.access_token : null;
-  } catch { return null; }
-}
+
 
 export default function CandidateOpportunityMatchesPage() {
   const [feed, setFeed] = useState<Feed | null>(null);
@@ -63,7 +57,7 @@ export default function CandidateOpportunityMatchesPage() {
     try {
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-      const token = getAccessToken();
+      const token = (await getFreshCandidateSession())?.token ?? null;
       if (!url || !anonKey) throw new Error("Candidate matching is not configured for this deployment.");
       if (!token) throw new Error("Please sign in first. Your authenticated session was not found in this browser.");
       const response = await fetch(`${url.replace(/\/$/, "")}/functions/v1/n15-candidate-opportunities`, {
