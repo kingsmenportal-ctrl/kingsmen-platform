@@ -28,7 +28,8 @@ async function authRequest(path: string, body: Record<string, unknown>) {
     method: "POST",
     headers: { apikey: key, "Content-Type": "application/json" },
     body: JSON.stringify(body),
-    cache: "no-store"
+    cache: "no-store",
+    redirect: "error"
   });
   const data = await response.json().catch(() => ({})) as Record<string, unknown>;
   if (!response.ok) {
@@ -158,6 +159,8 @@ export default function CandidateLoginPage() {
         }) as AuthSession;
         if (data.access_token && data.refresh_token) {
           saveSession(data);
+          window.localStorage.removeItem(PKCE_VERIFIER_KEY);
+          window.localStorage.removeItem(PKCE_INTENT_KEY);
           window.location.assign("/candidate/profile");
           return;
         }
