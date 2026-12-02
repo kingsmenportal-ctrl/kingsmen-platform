@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { getFreshCandidateSession } from "@/lib/candidate-auth-session";
 
 const SESSION_KEY = "sb-euhubhhnumtibbyufghm-auth-token";
 type Target = {
@@ -22,13 +23,9 @@ const PATHWAY_LABELS: Record<string, string> = {
   HIGHER_EDUCATION: "Higher Education", TVET: "TVET", SETA_LEARNERSHIP: "SETA programmes and learnerships",
   INTERNSHIP: "Internships", APPRENTICESHIP: "Apprenticeships", EMPLOYMENT: "Employment"
 };
-function getToken(): string | null {
-  try {
-    const value = window.localStorage.getItem(SESSION_KEY);
-    if (!value) return null;
-    const session = JSON.parse(value);
-    return typeof session.access_token === "string" ? session.access_token : null;
-  } catch { return null; }
+async function getToken(): Promise<string | null> {
+  const session = await getFreshCandidateSession();
+  return session?.token ?? null;
 }
 
 export default function CandidateApplicationsPage() {
@@ -46,7 +43,7 @@ export default function CandidateApplicationsPage() {
   const request = useCallback(async (action: "list_targets" | "list_events", extra?: Record<string, unknown>): Promise<ResponseBody> => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    const token = getToken();
+    const token = await getToken();
     if (!url || !key) throw new Error("Kingsmen application service is not configured.");
     if (!token) throw new Error("Sign in to Kingsmen first.");
     const response = await fetch(`${url}/functions/v1/candidate-master-applications`, {
