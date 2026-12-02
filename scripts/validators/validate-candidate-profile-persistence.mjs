@@ -18,7 +18,7 @@ const checks = [
   [fn.includes('Cache-Control": "no-store"'), "profile API disables caching"],
   [fn.includes('profile_confidence: existing?.profile_confidence ?? "LOW"'), "self-edited data does not become operator-verified"],
   [page.includes('/functions/v1/candidate-profile-self-service'), "candidate page calls the profile persistence endpoint"],
-  [page.includes('method: "PUT"'), "candidate page saves changes"],
+  [page.includes('request("PUT", {'), "candidate page saves changes"],
   [page.includes('onClick={() => void load()}'), "candidate can explicitly reload persisted profile"],
   [page.includes('sb-euhubhhnumtibbyufghm-auth-token'), "candidate page reads the existing Supabase browser session"],
   [page.includes("does not submit an application or verify qualifications"), "UI explains profile-save limits"]
