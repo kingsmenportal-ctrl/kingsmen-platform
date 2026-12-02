@@ -20,6 +20,18 @@ CREATE TABLE public.candidate_accounts (
   email text UNIQUE NOT NULL,
   email_verified boolean NOT NULL DEFAULT false
 );
+-- Existing Supabase staging uses this legacy layout. Phase 5 must migrate it.
+CREATE TABLE public.candidate_communication_preferences (
+  candidate_id uuid PRIMARY KEY REFERENCES public.candidates(id),
+  email_address text,
+  phone_e164 text,
+  phone_verified_at timestamptz,
+  email_transactional boolean NOT NULL DEFAULT true,
+  whatsapp_urgent boolean NOT NULL DEFAULT false,
+  sms_backup boolean NOT NULL DEFAULT false,
+  preferences_updated_at timestamptz NOT NULL DEFAULT now(),
+  updated_by_auth_user_id uuid
+);
 CREATE TABLE public.candidate_auth_identity_links (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   supabase_user_id uuid NOT NULL,
