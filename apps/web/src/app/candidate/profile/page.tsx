@@ -122,6 +122,27 @@ export default function CandidateProfilePage() {
     finally { setSaving(false); }
   }
 
+  async function signOut() {
+    try {
+      const session = await getFreshCandidateSession();
+      if (session) {
+        await fetch(`${session.url}/auth/v1/logout`, {
+          method: "POST",
+          headers: { apikey: session.key, Authorization: `Bearer ${session.token}` },
+          cache: "no-store",
+          redirect: "error"
+        });
+      }
+    } catch {
+      // Local credentials are always cleared even if the upstream logout endpoint is unavailable.
+    } finally {
+      window.localStorage.removeItem(SESSION_KEY);
+      window.localStorage.removeItem("kingsmen-auth-pkce-verifier");
+      window.localStorage.removeItem("kingsmen-auth-pkce-intent");
+      window.location.assign("/candidate/login");
+    }
+  }
+
   function update<K extends keyof Profile>(key: K, value: Profile[K]) {
     setProfile(current => ({ ...current, [key]: value }));
   }
@@ -137,7 +158,7 @@ export default function CandidateProfilePage() {
           <a className="rounded-xl border border-slate-300 px-4 py-2" href="/candidate/opportunity-matches">Opportunities</a>
           <a className="rounded-xl border border-slate-300 px-4 py-2" href="/candidate/applications">Applications</a>
           <a className="rounded-xl border border-slate-300 px-4 py-2" href="/candidate/login">Sign in / register</a>
-          <button className="rounded-xl border border-slate-300 px-4 py-2" type="button" onClick={() => { window.localStorage.removeItem(SESSION_KEY); window.location.assign("/candidate/login"); }}>Sign out</button>
+          <button className="rounded-xl border border-slate-300 px-4 py-2" type="button" onClick={() => void signOut()}>Sign out</button>
         </nav>
       </header>
       {loading ? <p className="rounded-2xl border p-5 text-sm text-slate-600">Loading your saved profile…</p> : null}
