@@ -189,6 +189,7 @@ export default function CandidateApplicationsPage() {
           <button type="button" onClick={() => void reload(true)} disabled={loading || working !== null} className="rounded-xl bg-slate-950 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{loading ? "Refreshing…" : "Refresh application plan"}</button>
           <a href="/candidate/opportunity-matches" className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-800">Find verified opportunities</a>
           <a href="/candidate/profile" className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-800">My profile</a>
+          <a href="/candidate/login" className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-800">Sign in / register</a>
         </div>
       </header>
 
