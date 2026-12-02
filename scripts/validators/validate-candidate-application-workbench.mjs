@@ -8,7 +8,7 @@ const opportunities = await read("../../apps/web/src/app/candidate/opportunity-m
 const dashboard = await read("../../apps/web/src/app/candidate/dashboard/page.tsx");
 
 const checks = [
-  [api.includes("authClient.auth.getUser(token)"), "application API validates Supabase bearer token"],
+  [api.includes("auth.auth.getUser(token)"), "application API validates Supabase bearer token"],
   [api.includes('link.link_status !== "VERIFIED"'), "application API requires verified candidate identity"],
   [api.includes("hasActiveConsent(admin"), "application planning requires active profile-processing consent"],
   [api.includes('match.match_status !== "APPROVED"'), "application target requires approved opportunity match"],
