@@ -100,7 +100,7 @@ export default function CandidateOpportunityMatchesPage() {
     setSavingMatch(item.match_ref);
     setSaveMessages(current => ({ ...current, [item.match_ref]: "" }));
     try {
-      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\\/$/, "");
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
       const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       const token = getAccessToken();
       if (!url || !anonKey) throw new Error("Kingsmen application service is not configured.");
