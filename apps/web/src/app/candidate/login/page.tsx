@@ -1,0 +1,139 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+
+const SESSION_KEY = "sb-euhubhhnumtibbyufghm-auth-token";
+
+type AuthSession = {
+  access_token?: string;
+  refresh_token?: string;
+  expires_in?: number;
+  token_type?: string;
+  user?: { id?: string; email?: string; email_confirmed_at?: string | null };
+  [key: string]: unknown;
+};
+
+function config() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) throw new Error("Kingsmen authentication is not configured for this deployment.");
+  return { url, key };
+}
+
+async function authRequest(path: string, body: Record<string, unknown>) {
+  const { url, key } = config();
+  const response = await fetch(`${url}/auth/v1/${path}`, {
+    method: "POST",
+    headers: { apikey: key, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    cache: "no-store"
+  });
+  const data = await response.json().catch(() => ({})) as Record<string, unknown>;
+  if (!response.ok) {
+    const message = typeof data.msg === "string" ? data.msg
+      : typeof data.message === "string" ? data.message
+      : typeof data.error_description === "string" ? data.error_description
+      : typeof data.error === "string" ? data.error
+      : `Authentication request failed (${response.status}).`;
+    throw new Error(message);
+  }
+  return data;
+}
+
+function saveSession(session: AuthSession) {
+  if (!session.access_token || !session.refresh_token || !session.user?.id) {
+    throw new Error("Authentication did not return a complete session. Check your email confirmation and sign in again.");
+  }
+  window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+}
+
+export default function CandidateLoginPage() {
+  const [mode, setMode] = useState<"login" | "register" | "recover">("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
+      if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) throw new Error("Enter a valid email address.");
+      if (mode !== "recover" && password.length < 8) throw new Error("Use a password with at least 8 characters.");
+      if (mode === "register") {
+        if (name.trim().length < 2 || name.trim().length > 120) throw new Error("Enter your full name (2–120 characters).");
+        const data = await authRequest("signup", {
+          email: normalizedEmail,
+          password,
+          data: { display_name: name.trim(), app: "kingsmen-candidate-portal" },
+          gotrue_meta_security: {},
+          options: { emailRedirectTo: `${window.location.origin}/candidate/login` }
+        }) as AuthSession;
+        if (data.access_token && data.refresh_token) {
+          saveSession(data);
+          window.location.assign("/candidate/profile");
+          return;
+        }
+        setMessage("Registration request accepted. Check your email and confirm the address, then return here to sign in. Kingsmen will not link this account to an existing candidate record by email alone; identity linking may require authorised review.");
+      } else if (mode === "login") {
+        const data = await authRequest("token?grant_type=password", { email: normalizedEmail, password }) as AuthSession;
+        saveSession(data);
+        window.location.assign("/candidate/profile");
+        return;
+      } else {
+        const { url, key } = config();
+        const response = await fetch(`${url}/auth/v1/recover?redirect_to=${encodeURIComponent(`${window.location.origin}/candidate/login`)}`, {
+          method: "POST",
+          headers: { apikey: key, "Content-Type": "application/json" },
+          body: JSON.stringify({ email: normalizedEmail }),
+          cache: "no-store"
+        });
+        if (!response.ok) throw new Error("Password recovery could not be requested. Check the address and try again.");
+        setMessage("If the address is registered, Kingsmen has requested a password-recovery email.");
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Authentication could not be completed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="mx-auto max-w-xl px-4 py-10">
+      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-700">Kingsmen One</p>
+        <h1 className="mt-2 text-3xl font-black text-slate-950">Candidate account</h1>
+        <p className="mt-3 text-sm leading-6 text-slate-600">Register or sign in to manage your reusable profile and prepare applications inside Kingsmen. Creating an account does not automatically link it to an existing candidate record or submit an application.</p>
+        <div className="mt-6 grid grid-cols-3 gap-2" aria-label="Authentication mode">
+          {(["login", "register", "recover"] as const).map(value => (
+            <button key={value} type="button" onClick={() => { setMode(value); setError(""); setMessage(""); }}
+              className={`rounded-xl border px-3 py-2 text-sm font-semibold ${mode === value ? "border-slate-950 bg-slate-950 text-white" : "border-slate-300 text-slate-700"}`}>
+              {value === "login" ? "Sign in" : value === "register" ? "Register" : "Recover"}
+            </button>
+          ))}
+        </div>
+        {error ? <div role="alert" className="mt-5 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-900">{error}</div> : null}
+        {message ? <div role="status" className="mt-5 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900">{message}</div> : null}
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          {mode === "register" ? <label className="block text-sm font-semibold text-slate-800">Full name
+            <input required autoComplete="name" value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={120} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3 font-normal" />
+          </label> : null}
+          <label className="block text-sm font-semibold text-slate-800">Email address
+            <input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} maxLength={254} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3 font-normal" />
+          </label>
+          {mode !== "recover" ? <label className="block text-sm font-semibold text-slate-800">Password
+            <input required type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} minLength={8} maxLength={128} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3 font-normal" />
+            <span className="mt-1 block text-xs font-normal text-slate-500">At least 8 characters. Use a unique password.</span>
+          </label> : null}
+          <button disabled={busy} type="submit" className="w-full rounded-xl bg-slate-950 px-5 py-3 font-bold text-white disabled:opacity-50">
+            {busy ? "Please wait…" : mode === "login" ? "Sign in to Kingsmen" : mode === "register" ? "Create account" : "Request recovery email"}
+          </button>
+        </form>
+        <p className="mt-6 text-xs leading-5 text-slate-500">Identity verification and profile access are separate from authentication. If your account needs to be linked to a prior Kingsmen record, an authorised reviewer must verify that link. Never enter identity numbers or upload sensitive documents into this login form.</p>
+      </section>
+    </main>
+  );
+}
