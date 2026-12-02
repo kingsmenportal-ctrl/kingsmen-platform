@@ -55,4 +55,3 @@ export async function getFreshCandidateSession(): Promise<FreshCandidateSession 
     refreshInFlight = null;
   }
 }
-}
