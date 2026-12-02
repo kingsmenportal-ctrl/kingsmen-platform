@@ -33,4 +33,4 @@ assert.doesNotMatch(
 );
 assert.match(sql, /not proof of verified-open opportunities/i);
 assert.match(sql, /not an end-to-end test or deployment proof/i);
-console.log("Kingsmen read-only launch inventory validator passed (16 assertions).");
+console.log("Kingsmen read-only launch inventory validator passed (18 assertions).");
