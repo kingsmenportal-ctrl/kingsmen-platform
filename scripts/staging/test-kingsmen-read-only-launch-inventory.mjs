@@ -26,8 +26,9 @@ for (const required of [
   "airtable_sync_outbox"
 ]) assert.ok(executable.includes(required), `missing launch metric: ${required}`);
 
+const sqlWithoutStringLiterals = executable.replace(/'(?:''|[^'])*'/g, "''");
 assert.doesNotMatch(
-  executable,
+  sqlWithoutStringLiterals,
   /\b(INSERT|UPDATE|DELETE|MERGE|CREATE|ALTER|DROP|TRUNCATE|GRANT|REVOKE|CALL|DO)\b/i,
   "inventory SQL must not contain mutating statements"
 );
