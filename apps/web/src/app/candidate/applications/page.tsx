@@ -108,8 +108,8 @@ export default function CandidateApplicationsPage() {
     } finally { setCaoBusy(false); }
   }
 
-  function updateCaoChoice(index: number, key: keyof CaoChoice, value: string) {
-    setCaoChoices(current => current.map((choice, i) => i === index ? { ...choice, [key]: key === "choice_number" ? Number(value) : value } : choice));
+  function updateCaoChoice(index: number, key: Exclude<keyof CaoChoice, "choice_number">, value: string) {
+    setCaoChoices(current => current.map((choice, i) => i === index ? { ...choice, [key]: value } : choice));
   }
   function addCaoChoice() {
     setCaoChoices(current => current.length >= 6 ? current : [...current, { choice_number: current.length + 1, institution_name: "", programme_name: "", cao_programme_code: "", source_url: "" }]);
