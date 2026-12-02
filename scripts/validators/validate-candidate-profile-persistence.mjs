@@ -5,6 +5,7 @@ const read = async path => readFile(new URL(path, import.meta.url), "utf8");
 const fn = await read("../../supabase/functions/candidate-master-profile/index.ts");
 const page = await read("../../apps/web/src/app/candidate/profile/page.tsx");
 const login = await read("../../apps/web/src/app/candidate/login/page.tsx");
+const session = await read("../../apps/web/src/lib/candidate-auth-session.ts");
 
 const checks = [
   [fn.includes("auth.auth.getUser(token)"), "profile API validates the bearer token with Supabase Auth"],
@@ -35,7 +36,9 @@ const checks = [
   [login.includes('token?grant_type=pkce') && login.includes("code_verifier"), "authorization-code callback exchanges PKCE code using the stored verifier"],
   [login.includes('token?grant_type=refresh_token') && login.includes("refresh_token"), "refresh-token rotation can renew a candidate session"],
   [login.includes("expires_at") && login.includes("expires_in"), "session expiry is persisted for expiry-aware refresh"],
-  [login.includes("redirect: \"error\""), "authentication requests reject redirects rather than forwarding credentials"]
+  [login.includes("redirect: \"error\""), "authentication requests reject redirects rather than forwarding credentials"],
+  [session.includes("grant_type=refresh_token") && session.includes("expires_at"), "shared candidate session helper refreshes expired tokens and persists expiry"],
+  [session.includes("window.localStorage.removeItem(SESSION_KEY)") && session.includes("redirect: \"error\""), "shared session helper clears invalid sessions and rejects redirects"]
 ];
 
 for (const [ok, label] of checks) assert.ok(ok, label);
