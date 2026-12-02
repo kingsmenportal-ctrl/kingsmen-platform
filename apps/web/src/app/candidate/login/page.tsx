@@ -147,7 +147,7 @@ export default function CandidateLoginPage() {
         const challenge = await challengeFor(verifier);
         window.localStorage.setItem(PKCE_VERIFIER_KEY, verifier);
         window.localStorage.setItem(PKCE_INTENT_KEY, "signup");
-        const data = await authRequest("signup", {
+        const data = await authRequest(`signup?redirect_to=${encodeURIComponent(`${window.location.origin}/candidate/login`)}`, {
           email: normalizedEmail,
           password,
           data: { display_name: name.trim(), app: "kingsmen-candidate-portal" },
