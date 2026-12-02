@@ -117,6 +117,8 @@ export default function CandidateLoginPage() {
         const user = await response.json();
         const session: AuthSession = { access_token: accessToken, refresh_token: refreshToken, token_type: "bearer", user };
         saveSession(session);
+        window.localStorage.removeItem(PKCE_VERIFIER_KEY);
+        window.localStorage.removeItem(PKCE_INTENT_KEY);
         window.history.replaceState(null, "", window.location.pathname);
         if (cancelled) return;
         if (type === "recovery") {
