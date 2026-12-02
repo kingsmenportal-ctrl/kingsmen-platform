@@ -23,7 +23,10 @@ for (const required of [
   "candidate_communications",
   "finance_orders",
   "finance_payments",
-  "airtable_sync_outbox"
+  "airtable_sync_outbox",
+  "security_definer_functions",
+  "candidate_core_policies",
+  "authenticated_executable_security_definer_functions"
 ]) assert.ok(executable.includes(required), `missing launch metric: ${required}`);
 
 const sqlWithoutStringLiterals = executable.replace(/'(?:''|[^'])*'/g, "''");
@@ -34,4 +37,4 @@ assert.doesNotMatch(
 );
 assert.match(sql, /not proof of verified-open opportunities/i);
 assert.match(sql, /not an end-to-end test or deployment proof/i);
-console.log("Kingsmen read-only launch inventory validator passed (18 assertions).");
+console.log("Kingsmen read-only launch inventory validator passed (21 assertions).");
