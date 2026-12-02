@@ -135,6 +135,7 @@ export default function CandidateProfilePage() {
           <a className="rounded-xl border border-slate-300 px-4 py-2" href="/candidate/dashboard">Dashboard</a>
           <a className="rounded-xl border border-slate-300 px-4 py-2" href="/candidate/opportunity-matches">Opportunities</a>
           <a className="rounded-xl border border-slate-300 px-4 py-2" href="/candidate/applications">Applications</a>
+          <a className="rounded-xl border border-slate-300 px-4 py-2" href="/candidate/login">Sign in / register</a>
           <button className="rounded-xl border border-slate-300 px-4 py-2" type="button" onClick={() => { window.localStorage.removeItem(SESSION_KEY); window.location.assign("/candidate/login"); }}>Sign out</button>
         </nav>
       </header>
