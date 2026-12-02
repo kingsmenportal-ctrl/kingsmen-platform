@@ -66,8 +66,8 @@ export default function CandidateLoginPage() {
         setMessage("A secure sign-in code was returned. Sign in with your email and password if this page does not complete automatically.");
       }
       if (!accessToken || !refreshToken || !type || !["signup", "recovery", "magiclink", "email"].includes(type)) return;
-      const { url, key } = config();
       try {
+        const { url, key } = config();
         const response = await fetch(`${url}/auth/v1/user`, {
           headers: { apikey: key, Authorization: `Bearer ${accessToken}` },
           cache: "no-store"
