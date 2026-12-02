@@ -67,11 +67,11 @@ No production-ready claim is made.
 
 ## Observed verification snapshot
 
-The repository implementation was tested at commit `4579d154bd9c7e5caf051db219d880a911edfde1`:
+The repository implementation was tested at commit `0aec4e303cf358d71a79813ae3b56fde7cc00ab1`:
 
-- [N07 adapter, PostgreSQL lifecycle, authorization, concurrency, redrive and migration-idempotency workflow](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273287017) — success.
-- [General repository tests, API build, web build and browser secret-boundary scan](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273287056) — success.
-- [Jarvis live runtime checks](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273287052) — success.
-- [Branch-protection verification](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46273287033) — failed because the dedicated read-only GitHub token received HTTP 404 while verifying protection. No repository protection settings were changed.
+- [N07 adapter, PostgreSQL lifecycle, authorization, concurrency, redrive and migration-idempotency workflow](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46885541860) — success.
+- [General repository tests, API build, web build and browser secret-boundary scan](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46885541889) — success.
+- [Jarvis live runtime checks](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46885541845) — success.
+- [Branch-protection verification](https://github.com/kingsmenportal-ctrl/kingsmen-platform/actions/runs/46885541868) — failed because the dedicated read-only GitHub token received HTTP 404 while verifying protection. No repository protection settings were changed.
 
-These successes are repository/test-environment evidence only. They do not prove a restored production schema, an actual Airtable round trip, a source backup, or production readiness. Subsequent evidence-only documentation edits are rechecked by CI before closeout.
+The current head additionally verifies worker-level Retry-After propagation and permanent authorization failure handling. These successes are repository/test-environment evidence only. They do not prove a restored production schema, an actual Airtable round trip, a source backup, or production readiness. Subsequent evidence-only documentation edits are rechecked by CI before closeout.
