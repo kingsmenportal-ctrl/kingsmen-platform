@@ -17,7 +17,7 @@ These percentages use explicit denominators and are not a claim that all feature
 | Launch-gate inventory documented | 13/13 = 100% | All launch gates listed in the current launch manifest are accounted for. |
 | Launch gates fully closed | 0/13 = 0% | The launch manifest marks the API runtime as foundation-built, but none of the 13 gates has evidence sufficient to declare the overall release gate closed. |
 | Runtime evidence gates pending | 12/13 = 92% | Twelve gates still need staging/provider/operational evidence or approval. |
-| PR review evidence | PR #363 and #366 have scoped approvals from `ndabenhlemvelo-arch`; PR #369 has a scoped approval; PR #368 has changes requested; PR #364 has changes requested; #360–#362 and #367 remain unapproved | Approval, merge, staging proof and release closure are separate states. |
+| PR review evidence | PRs #361, #362, #363, #366 and #369 have scoped approvals from `ndabenhlemvelo-arch`; PRs #360, #364, #367 and #368 have changes requested | Approval, merge, staging proof and release closure are separate states. |
 | Public candidate journey end-to-end verified | 0% verified in available live evidence | Signup/profile/application/document/payment journeys have not been demonstrated end-to-end against staging. |
 | Public launch | BLOCKED | The repository launch manifest and live staging audit both contain unresolved gates. |
 
@@ -168,7 +168,7 @@ The current Edge Function inventory contains active candidate identity/profile/d
 
 - [PR #364 — completion tracker](https://github.com/kingsmenportal-ctrl/kingsmen-platform/pull/364): documentation change on branch `docs/kingsmen-completion-tracker-2026-12-02`, commit `6450f6aac27c4a8baadb8b84229e631f7b5cd774` at creation. Reviewer `ndabenhlemvelo-arch` has been requested; review list was empty at last check.
 - [Issue #365 — candidate E2E and deployability gates](https://github.com/kingsmenportal-ctrl/kingsmen-platform/issues/365): actionable P0–P3 checklist created.
-- Reviewer requests are not approvals. Current observed review records: #363 APPROVED (scoped to finance/CAO direct-grant hardening); #366 APPROVED (read-only inventory); #369 APPROVED (application planning contract only, depends on #368); #368 CHANGES_REQUESTED (PKCE callback/session lifecycle gaps); #364 CHANGES_REQUESTED (stale review scorecard). PRs #360–#362 and #367 remain unapproved.
+- Reviewer requests are not approvals. Current observed review records: #363 APPROVED (scoped to finance/CAO direct-grant hardening); #366 APPROVED (read-only inventory); #369 APPROVED (application planning contract only, depends on #368); #368 CHANGES_REQUESTED (PKCE callback/session lifecycle gaps); #364 CHANGES_REQUESTED (stale review scorecard). PR #360 has changes requested due branch divergence; #361 and #362 have scoped approvals but remain blocked by stack/migration gates; #367 has changes requested as superseded by #368.
 - PR #364 CI last observed passed, but branch-protection evidence failed because the configured read token cannot verify the ruleset. Its review-state scorecard was updated by a requested-changes review because the original review counts were stale.
 
 ## Revised progress interpretation
@@ -204,3 +204,6 @@ Next action: implement/run the read-only schema/function/policy inventory and is
 - PR #367 has a changes-requested review because its profile implementation is bundled into #368; do not merge it separately.
 - Branch protection remains unresolved. Latest observed evidence job returns HTTP 404, meaning the workflow cannot see/verify the repository protection configuration using its current token. The `KINGSMEN_BRANCH_PROTECTION_READ_TOKEN` secret must be updated by an authorized repository admin with a repository-scoped fine-grained token that has Administration: read and metadata read. The available connector cannot edit repository secrets.
 - No real candidate account, staging E2E, live Document Vault upload/download, PayFast sandbox callback/replay test, live N07 migration, backup/restore test or frontend deployment was performed in this pass.
+
+
+Review scorecard correction: #361 and #362 are now recorded as scoped approvals; approval does not waive their dependency, migration, backup/restore, or branch-protection gates.
