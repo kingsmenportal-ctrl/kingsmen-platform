@@ -30,7 +30,12 @@ const checks = [
   [login.includes('type === "recovery"') && login.includes('setMode("reset")'), "recovery redirect is verified and opens password reset mode"],
   [login.includes('method: "PUT"') && login.includes("Update password"), "candidate can submit a new password using the recovery session"],
   [login.includes("sb-euhubhhnumtibbyufghm-auth-token"), "auth session is stored under the expected Supabase project key"],
-  [login.includes("does not automatically link it to an existing candidate record"), "authentication does not silently link legacy candidate identity"]
+  [login.includes("does not automatically link it to an existing candidate record"), "authentication does not silently link legacy candidate identity"],
+  [login.includes("code_challenge_method: \"s256\"") && login.includes("crypto.subtle.digest"), "signup and recovery bind the callback to a PKCE verifier"],
+  [login.includes('token?grant_type=pkce') && login.includes("code_verifier"), "authorization-code callback exchanges PKCE code using the stored verifier"],
+  [login.includes('token?grant_type=refresh_token') && login.includes("refresh_token"), "refresh-token rotation can renew a candidate session"],
+  [login.includes("expires_at") && login.includes("expires_in"), "session expiry is persisted for expiry-aware refresh"],
+  [login.includes("redirect: \"error\""), "authentication requests reject redirects rather than forwarding credentials"]
 ];
 
 for (const [ok, label] of checks) assert.ok(ok, label);
