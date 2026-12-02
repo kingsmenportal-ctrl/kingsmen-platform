@@ -38,7 +38,8 @@ const checks = [
   [login.includes("expires_at") && login.includes("expires_in"), "session expiry is persisted for expiry-aware refresh"],
   [login.includes("redirect: \"error\""), "authentication requests reject redirects rather than forwarding credentials"],
   [session.includes("grant_type=refresh_token") && session.includes("expires_at"), "shared candidate session helper refreshes expired tokens and persists expiry"],
-  [session.includes("window.localStorage.removeItem(SESSION_KEY)") && session.includes("redirect: \"error\""), "shared session helper clears invalid sessions and rejects redirects"]
+  [session.includes("window.localStorage.removeItem(SESSION_KEY)") && session.includes("redirect: \"error\""), "shared session helper clears invalid sessions and rejects redirects"],
+  [page.includes("/auth/v1/logout") && page.includes("async function signOut"), "candidate sign-out revokes the upstream session before clearing local credentials"]
 ];
 
 for (const [ok, label] of checks) assert.ok(ok, label);
