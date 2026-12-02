@@ -1,0 +1,157 @@
+name: Kingsmen Phase 6 Route Workbench Contract
+
+on:
+  pull_request:
+    branches: ["**"]
+    paths:
+      - "packages/backend/src/n06/**"
+      - "apps/api/src/routes/**"
+      - "apps/api/package.json"
+      - "apps/api/package-lock.json"
+      - "packages/contracts/src/n06-*.ts"
+      - "packages/db/src/n06*"
+      - "db/migrations/0004_n06_route_universe.sql"
+      - "db/migrations/0019_n06_route_rls_hardening.sql"
+      - "scripts/staging/fixtures/n06-route-rls-bootstrap.sql"
+      - "scripts/staging/test-n06-route-rls-contract.sql"
+      - "apps/web/src/app/candidate/workbench/**"
+      - "apps/web/src/app/api/candidate/workbench/**"
+      - "apps/web/src/lib/n06-candidate-session-auth.ts"
+      - "supabase/functions/n06-candidate-workbench-read/**"
+      - "apps/web/src/components/candidate/CandidateApplicationWorkbench.tsx"
+      - "scripts/proof/prove-n06-route-*.mjs"
+      - "scripts/validators/validate-n06-route-*.mjs"
+      - "scripts/staging/test-n06-*.mjs"
+      - "manifests/n06/**"
+      - "docs/n06/**"
+      - "reports/n06/**"
+      - "package.json"
+      - "package-lock.json"
+      - "apps/web/package.json"
+      - "apps/web/package-lock.json"
+      - ".github/workflows/kingsmen-phase6-workbench.yml"
+  push:
+    branches:
+      - "feat/phase6-route-application-workbench-2026-11-27"
+    paths:
+      - "packages/backend/src/n06/**"
+      - "apps/api/src/routes/**"
+      - "apps/api/package.json"
+      - "apps/api/package-lock.json"
+      - "packages/contracts/src/n06-*.ts"
+      - "packages/db/src/n06*"
+      - "db/migrations/0004_n06_route_universe.sql"
+      - "db/migrations/0019_n06_route_rls_hardening.sql"
+      - "scripts/staging/fixtures/n06-route-rls-bootstrap.sql"
+      - "scripts/staging/test-n06-route-rls-contract.sql"
+      - "apps/web/src/app/candidate/workbench/**"
+      - "apps/web/src/app/api/candidate/workbench/**"
+      - "apps/web/src/lib/n06-candidate-session-auth.ts"
+      - "supabase/functions/n06-candidate-workbench-read/**"
+      - "apps/web/src/components/candidate/CandidateApplicationWorkbench.tsx"
+      - "scripts/proof/prove-n06-route-*.mjs"
+      - "scripts/validators/validate-n06-route-*.mjs"
+      - "scripts/staging/test-n06-*.mjs"
+      - "manifests/n06/**"
+      - "docs/n06/**"
+      - "reports/n06/**"
+      - "package.json"
+      - "package-lock.json"
+      - "apps/web/package.json"
+      - "apps/web/package-lock.json"
+      - ".github/workflows/kingsmen-phase6-workbench.yml"
+
+jobs:
+  n06-proof-and-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install pinned repository dependencies
+        run: npm ci
+      - name: Run ordered N06 proof and validator chain
+        run: npm run n06:check
+      - name: Verify generated closeout matrix
+        run: |
+          node --input-type=module -e '
+          import fs from "node:fs";
+          const matrix = JSON.parse(fs.readFileSync("reports/n06/n06-closeout-evidence-matrix-latest.json", "utf8"));
+          if (matrix.allPassed !== true || matrix.productionReady !== false || matrix.handoverTo !== "N07-AIRTABLE-SYNC") {
+            console.error(JSON.stringify(matrix, null, 2));
+            process.exit(1);
+          }
+          if (!Array.isArray(matrix.rows) || matrix.rows.length !== 5 || matrix.rows.some(row => row.passed !== true || row.productionReady !== false)) process.exit(1);
+          console.log("N06 closeout matrix passed; production remains gated.");
+          '
+  n06-edge-function-typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check candidate-scoped Route Universe Edge Function
+        run: |
+          deno check --node-modules-dir=auto supabase/functions/n06-candidate-workbench-read/index.ts
+          deno test --allow-env=SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY --node-modules-dir=auto supabase/functions/n06-candidate-workbench-read/index_test.ts
+
+  n06-api-route-readiness-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install API dependencies (apps/api has no committed lockfile yet)
+        run: npm install --prefix apps/api
+      - name: Compile API modules
+        run: npm --prefix apps/api run build
+      - name: Test route readiness source-confidence boundary
+        run: node scripts/staging/test-n06-route-readiness-api-runtime.mjs
+
+  n06-route-postgres-rls-boundary:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: kingsmen-n06-ci-only
+          POSTGRES_DB: kingsmen_n06
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d kingsmen_n06"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply and verify N06 RLS hardening on a disposable PostgreSQL fixture
+        env:
+          PGPASSWORD: kingsmen-n06-ci-only
+        run: |
+          psql -h 127.0.0.1 -U postgres -d kingsmen_n06 -v ON_ERROR_STOP=1 -f scripts/staging/fixtures/n06-route-rls-bootstrap.sql
+          psql -h 127.0.0.1 -U postgres -d kingsmen_n06 -v ON_ERROR_STOP=1 -f db/migrations/0019_n06_route_rls_hardening.sql
+          psql -h 127.0.0.1 -U postgres -d kingsmen_n06 -v ON_ERROR_STOP=1 -f scripts/staging/test-n06-route-rls-contract.sql
+
+  workbench-web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install pinned web dependencies
+        run: npm ci --prefix apps/web
+      - name: Build the candidate workbench
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://ci-project.supabase.test
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-only-not-a-real-anon-key
+        run: npm --prefix apps/web run build

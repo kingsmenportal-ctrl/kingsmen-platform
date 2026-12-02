@@ -23,9 +23,15 @@ export function evaluateRouteReadiness(input: RouteReadinessInput): RouteReadine
   const nextActions: string[] = [];
   let mapFallbackRequired = false;
 
-  if (input.sourceConfidenceBand === "C" || input.sourceConfidenceBand === "D") {
+  // Only band A is safe for candidate-facing readiness. Band B is official
+  // but freshness still needs confirmation; C/D require source review.
+  if (input.sourceConfidenceBand !== "A") {
     blockers.push("SOURCE_REVIEW_REQUIRED");
-    nextActions.push("Verify source link, fee, deadline, and requirement before candidate-facing use.");
+    nextActions.push(
+      input.sourceConfidenceBand === "B"
+        ? "Refresh official source evidence and confirm current fees, deadlines, and requirements before candidate-facing use."
+        : "Verify source link, fee, deadline, and requirement before candidate-facing use."
+    );
   }
 
   if (input.routeStatus !== "VERIFIED") {
