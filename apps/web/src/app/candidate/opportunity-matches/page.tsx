@@ -96,7 +96,7 @@ export default function CandidateOpportunityMatchesPage() {
     try {
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
       const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-      const token = getAccessToken();
+      const token = (await getFreshCandidateSession())?.token ?? null;
       if (!url || !anonKey) throw new Error("Kingsmen application service is not configured.");
       if (!token) throw new Error("Sign in to Kingsmen before saving an application target.");
       const response = await fetch(`${url}/functions/v1/candidate-master-applications`, {
