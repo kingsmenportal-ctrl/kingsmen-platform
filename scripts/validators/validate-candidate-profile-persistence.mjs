@@ -26,7 +26,9 @@ const checks = [
   [page.includes("does not submit an application or verify qualifications"), "UI distinguishes profile save from submission and verification"],
   [login.includes('/auth/v1/signup') || login.includes('authRequest(`signup?redirect_to='), "registration uses Supabase Auth signup"],
   [login.includes('token?grant_type=password'), "sign-in uses Supabase Auth password-token endpoint"],
-  [login.includes("/auth/v1/recover"), "password recovery is supported"],
+  [login.includes("/auth/v1/recover"), "password recovery email can be requested"],
+  [login.includes('type === "recovery"') && login.includes('setMode("reset")'), "recovery redirect is verified and opens password reset mode"],
+  [login.includes('method: "PUT"') && login.includes("Update password"), "candidate can submit a new password using the recovery session"],
   [login.includes("sb-euhubhhnumtibbyufghm-auth-token"), "auth session is stored under the expected Supabase project key"],
   [login.includes("does not automatically link this account"), "authentication does not silently link legacy candidate identity"]
 ];
