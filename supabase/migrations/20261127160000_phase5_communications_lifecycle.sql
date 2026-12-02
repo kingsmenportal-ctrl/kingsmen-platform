@@ -76,6 +76,40 @@ alter table public.candidate_private_document_retention_requests enable row leve
 revoke all on public.candidate_private_document_retention_requests from public, anon, authenticated;
 grant all on public.candidate_private_document_retention_requests to service_role;
 
+-- Upgrade the earlier candidate_id/email_transactional preference shape without
+-- silently treating legacy settings as proof of POPIA marketing consent.
+do $preference_schema_compat$
+begin
+  if to_regclass('public.candidate_communication_preferences') is not null
+     and exists (
+       select 1 from information_schema.columns
+       where table_schema='public' and table_name='candidate_communication_preferences'
+         and column_name='candidate_id'
+     )
+     and (
+       not exists (
+         select 1 from information_schema.columns
+         where table_schema='public' and table_name='candidate_communication_preferences'
+           and column_name='candidate_ref'
+       )
+       or not exists (
+         select 1 from information_schema.columns
+         where table_schema='public' and table_name='candidate_communication_preferences'
+           and column_name='transactional_email_enabled'
+       )
+     ) then
+    if to_regclass('public.candidate_communication_preferences_legacy_20261202') is not null then
+      raise exception 'PREFERENCE_SCHEMA_COMPAT_ARCHIVE_ALREADY_EXISTS';
+    end if;
+    alter table public.candidate_communication_preferences
+      rename to candidate_communication_preferences_legacy_20261202;
+    alter table public.candidate_communication_preferences_legacy_20261202 enable row level security;
+    revoke all on table public.candidate_communication_preferences_legacy_20261202 from public, anon, authenticated;
+    grant all on table public.candidate_communication_preferences_legacy_20261202 to service_role;
+  end if;
+end
+$preference_schema_compat$;
+
 create table if not exists public.candidate_communication_preferences (
   candidate_ref text primary key,
   transactional_email_enabled boolean not null default true,
@@ -92,6 +126,34 @@ create table if not exists public.candidate_communication_preferences (
     or (suppressed_at is not null and nullif(trim(suppression_reason),'') is not null)
   )
 );
+
+do $preference_schema_backfill$
+begin
+  if to_regclass('public.candidate_communication_preferences_legacy_20261202') is not null then
+    execute $copy$
+      insert into public.candidate_communication_preferences(
+        candidate_ref, transactional_email_enabled, marketing_email_enabled,
+        sms_fallback_enabled, whatsapp_urgent_enabled, consent_source,
+        consent_updated_at, updated_at
+      )
+      select candidate_id::text,
+        coalesce(email_transactional, true),
+        false,
+        coalesce(sms_backup, false),
+        coalesce(whatsapp_urgent, false),
+        'LEGACY_SETTING_NO_PROOF',
+        coalesce(preferences_updated_at, now()),
+        coalesce(preferences_updated_at, now())
+      from public.candidate_communication_preferences_legacy_20261202
+      where candidate_id is not null
+      on conflict (candidate_ref) do nothing
+    $copy$;
+  end if;
+end
+$preference_schema_backfill$;
+
+create unique index if not exists candidate_communication_preferences_candidate_ref_uidx
+  on public.candidate_communication_preferences(candidate_ref);
 
 create table if not exists public.notification_provider_events (
   event_id text primary key,
