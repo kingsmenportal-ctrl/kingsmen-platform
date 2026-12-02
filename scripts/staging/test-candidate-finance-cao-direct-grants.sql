@@ -15,10 +15,16 @@ begin
        or has_table_privilege('anon', format('public.%I', v_table), 'INSERT')
        or has_table_privilege('anon', format('public.%I', v_table), 'UPDATE')
        or has_table_privilege('anon', format('public.%I', v_table), 'DELETE')
+       or has_table_privilege('anon', format('public.%I', v_table), 'TRUNCATE')
+       or has_table_privilege('anon', format('public.%I', v_table), 'REFERENCES')
+       or has_table_privilege('anon', format('public.%I', v_table), 'TRIGGER')
        or has_table_privilege('authenticated', format('public.%I', v_table), 'SELECT')
        or has_table_privilege('authenticated', format('public.%I', v_table), 'INSERT')
        or has_table_privilege('authenticated', format('public.%I', v_table), 'UPDATE')
-       or has_table_privilege('authenticated', format('public.%I', v_table), 'DELETE') then
+       or has_table_privilege('authenticated', format('public.%I', v_table), 'DELETE')
+       or has_table_privilege('authenticated', format('public.%I', v_table), 'TRUNCATE')
+       or has_table_privilege('authenticated', format('public.%I', v_table), 'REFERENCES')
+       or has_table_privilege('authenticated', format('public.%I', v_table), 'TRIGGER') then
       raise exception 'CLIENT_TABLE_PRIVILEGE_REMAINS: public.%', v_table;
     end if;
 
