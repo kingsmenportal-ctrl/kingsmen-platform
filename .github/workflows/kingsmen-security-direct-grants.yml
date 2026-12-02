@@ -1,0 +1,47 @@
+name: Kingsmen security direct-grant regression
+
+on:
+  pull_request:
+    branches: ["**"]
+    paths:
+      - "supabase/migrations/20261202143936_candidate_finance_cao_privilege_hardening.sql"
+      - "scripts/staging/fixtures/security-direct-grant-bootstrap.sql"
+      - "scripts/staging/test-candidate-finance-cao-direct-grants.sql"
+      - ".github/workflows/kingsmen-security-direct-grants.yml"
+  push:
+    branches:
+      - "fix/staging-finance-cao-direct-grants-2026-12-02"
+    paths:
+      - "supabase/migrations/20261202143936_candidate_finance_cao_privilege_hardening.sql"
+      - "scripts/staging/fixtures/security-direct-grant-bootstrap.sql"
+      - "scripts/staging/test-candidate-finance-cao-direct-grants.sql"
+      - ".github/workflows/kingsmen-security-direct-grants.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-security-contract:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply isolated security fixture
+        run: PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f scripts/staging/fixtures/security-direct-grant-bootstrap.sql
+      - name: Apply hardening migration to disposable database only
+        run: PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261202143936_candidate_finance_cao_privilege_hardening.sql
+      - name: Assert least-privilege boundary
+        run: PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f scripts/staging/test-candidate-finance-cao-direct-grants.sql
