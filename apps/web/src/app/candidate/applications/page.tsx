@@ -80,7 +80,7 @@ export default function CandidateApplicationsPage() {
     if (!target.application_id) return;
     setCaoBusy(true); setCaoMessage(""); setError("");
     try {
-      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\\/$/, "");
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
       const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       const token = getToken();
       if (!url || !key || !token) throw new Error("Sign in to Kingsmen and retry.");
@@ -123,7 +123,7 @@ export default function CandidateApplicationsPage() {
     }
     setCaoBusy(true); setCaoMessage(""); setError("");
     try {
-      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\\/$/, "");
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
       const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       const token = getToken();
       if (!url || !key || !token) throw new Error("Sign in to Kingsmen and retry.");
