@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { getFreshCandidateSession } from "@/lib/candidate-auth-session";
 
 type Pathway = "higher_education" | "tvet" | "seta_learnership" | "internship" | "apprenticeship" | "employment";
 type Profile = {
@@ -65,12 +66,12 @@ export default function CandidateProfilePage() {
   const [message, setMessage] = useState("");
 
   async function request(action: "load" | "save", accepted = false): Promise<ProfileResponse> {
-    const session = getSession();
-    if (!session?.access_token) throw new Error("Sign in first to open your saved profile.");
-    const { url, key } = serviceConfig();
+    const session = await getFreshCandidateSession();
+    if (!session?.token) throw new Error("Sign in first to open your saved profile.");
+    const { url, key, token } = session;
     const response = await fetch(`${url}/functions/v1/candidate-master-profile`, {
       method: "POST",
-      headers: { apikey: key, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+      headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ action, ...(action === "save" ? { profile, pathwayPreferences: pathways, consentAccepted: accepted } : {}) }),
       cache: "no-store"
     });
