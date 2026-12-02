@@ -56,7 +56,7 @@ function randomVerifier() {
 }
 async function challengeFor(verifier: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
-  return btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/, "");
+  return btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 async function exchangePkceCode(code: string, verifier: string) {
   return await authRequest("token?grant_type=pkce", { auth_code: code, code_verifier: verifier }) as AuthSession;
