@@ -27,7 +27,7 @@ const checks = [
   [applications.includes("No provider submission was sent"), "application UI distinguishes draft preparation from provider submission"],
   [opportunities.includes('action: "create_draft"'), "verified opportunity can be saved to application plan"],
   [opportunities.includes("PATHWAY_CANONICAL"), "pathways map to canonical application-engine codes"],
-  [dashboard.includes('href: "/candidate/applications"'), "candidate dashboard links to the application engine"]
+  [dashboard.includes('href: "/candidate/applications"'), "candidate dashboard links to the application engine"],
   [session.includes("grant_type=refresh_token") && session.includes("expires_at"), "candidate app session refreshes expired tokens"],
   [applications.includes("await getToken()"), "application and CAO actions await refreshed sessions"],
   [opportunities.includes("getFreshCandidateSession"), "opportunity feed and save use refreshed sessions"]
