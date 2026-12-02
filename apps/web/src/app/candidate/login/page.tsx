@@ -1,17 +1,17 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 const SESSION_KEY = "sb-euhubhhnumtibbyufghm-auth-token";
-
 type AuthSession = {
   access_token?: string;
   refresh_token?: string;
   expires_in?: number;
   token_type?: string;
-  user?: { id?: string; email?: string; email_confirmed_at?: string | null };
+  user?: { id?: string; email?: string; email_confirmed_at?: string | null; [key: string]: unknown };
   [key: string]: unknown;
 };
+type Mode = "login" | "register" | "recover" | "reset";
 
 function config() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
@@ -19,7 +19,6 @@ function config() {
   if (!url || !key) throw new Error("Kingsmen authentication is not configured for this deployment.");
   return { url, key };
 }
-
 async function authRequest(path: string, body: Record<string, unknown>) {
   const { url, key } = config();
   const response = await fetch(`${url}/auth/v1/${path}`, {
@@ -39,7 +38,6 @@ async function authRequest(path: string, body: Record<string, unknown>) {
   }
   return data;
 }
-
 function saveSession(session: AuthSession) {
   if (!session.access_token || !session.refresh_token || !session.user?.id) {
     throw new Error("Authentication did not return a complete session. Check your email confirmation and sign in again.");
@@ -48,7 +46,7 @@ function saveSession(session: AuthSession) {
 }
 
 export default function CandidateLoginPage() {
-  const [mode, setMode] = useState<"login" | "register" | "recover">("login");
+  const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -56,12 +54,51 @@ export default function CandidateLoginPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  useEffect(() => {
+    let cancelled = false;
+    async function processAuthRedirect() {
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const accessToken = hash.get("access_token");
+      const refreshToken = hash.get("refresh_token");
+      const type = hash.get("type");
+      const code = new URLSearchParams(window.location.search).get("code");
+      if (code) {
+        setMessage("A secure sign-in code was returned. Sign in with your email and password if this page does not complete automatically.");
+      }
+      if (!accessToken || !refreshToken || !type || !["signup", "recovery", "magiclink", "email"].includes(type)) return;
+      const { url, key } = config();
+      try {
+        const response = await fetch(`${url}/auth/v1/user`, {
+          headers: { apikey: key, Authorization: `Bearer ${accessToken}` },
+          cache: "no-store"
+        });
+        if (!response.ok) throw new Error("The email link is invalid or expired. Request a new link and try again.");
+        const user = await response.json();
+        const session: AuthSession = { access_token: accessToken, refresh_token: refreshToken, token_type: "bearer", user };
+        saveSession(session);
+        window.history.replaceState(null, "", window.location.pathname);
+        if (cancelled) return;
+        if (type === "recovery") {
+          setEmail(typeof user.email === "string" ? user.email : "");
+          setMode("reset");
+          setMessage("Email verified. Choose a new password below.");
+        } else {
+          window.location.assign("/candidate/profile");
+        }
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : "The email link could not be verified.");
+      }
+    }
+    void processAuthRedirect();
+    return () => { cancelled = true; };
+  }, []);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true); setError(""); setMessage("");
     try {
       const normalizedEmail = email.trim().toLowerCase();
-      if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) throw new Error("Enter a valid email address.");
+      if (mode !== "reset" && (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail))) throw new Error("Enter a valid email address.");
       if (mode !== "recover" && password.length < 8) throw new Error("Use a password with at least 8 characters.");
       if (mode === "register") {
         if (name.trim().length < 2 || name.trim().length > 120) throw new Error("Enter your full name (2–120 characters).");
@@ -81,7 +118,7 @@ export default function CandidateLoginPage() {
         saveSession(data);
         window.location.assign("/candidate/profile");
         return;
-      } else {
+      } else if (mode === "recover") {
         const { url, key } = config();
         const response = await fetch(`${url}/auth/v1/recover?redirect_to=${encodeURIComponent(`${window.location.origin}/candidate/login`)}`, {
           method: "POST",
@@ -91,6 +128,23 @@ export default function CandidateLoginPage() {
         });
         if (!response.ok) throw new Error("Password recovery could not be requested. Check the address and try again.");
         setMessage("If the address is registered, Kingsmen has requested a password-recovery email.");
+      } else {
+        const stored = window.localStorage.getItem(SESSION_KEY);
+        const session = stored ? JSON.parse(stored) as AuthSession : null;
+        if (!session?.access_token) throw new Error("The recovery session is missing or expired. Request a new recovery email.");
+        const { url, key } = config();
+        const response = await fetch(`${url}/auth/v1/user`, {
+          method: "PUT",
+          headers: { apikey: key, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ password }),
+          cache: "no-store"
+        });
+        const data = await response.json().catch(() => ({})) as Record<string, unknown>;
+        if (!response.ok) throw new Error(typeof data.message === "string" ? data.message : "Password could not be updated. Request a new recovery email.");
+        window.localStorage.removeItem(SESSION_KEY);
+        setPassword("");
+        setMode("login");
+        setMessage("Password updated. Sign in with your new password.");
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Authentication could not be completed.");
@@ -105,29 +159,29 @@ export default function CandidateLoginPage() {
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-700">Kingsmen One</p>
         <h1 className="mt-2 text-3xl font-black text-slate-950">Candidate account</h1>
         <p className="mt-3 text-sm leading-6 text-slate-600">Register or sign in to manage your reusable profile and prepare applications inside Kingsmen. Creating an account does not automatically link it to an existing candidate record or submit an application.</p>
-        <div className="mt-6 grid grid-cols-3 gap-2" aria-label="Authentication mode">
+        {mode !== "reset" ? <div className="mt-6 grid grid-cols-3 gap-2" aria-label="Authentication mode">
           {(["login", "register", "recover"] as const).map(value => (
             <button key={value} type="button" onClick={() => { setMode(value); setError(""); setMessage(""); }}
               className={`rounded-xl border px-3 py-2 text-sm font-semibold ${mode === value ? "border-slate-950 bg-slate-950 text-white" : "border-slate-300 text-slate-700"}`}>
               {value === "login" ? "Sign in" : value === "register" ? "Register" : "Recover"}
             </button>
           ))}
-        </div>
+        </div> : null}
         {error ? <div role="alert" className="mt-5 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-900">{error}</div> : null}
         {message ? <div role="status" className="mt-5 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900">{message}</div> : null}
         <form onSubmit={submit} className="mt-6 space-y-4">
           {mode === "register" ? <label className="block text-sm font-semibold text-slate-800">Full name
             <input required autoComplete="name" value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={120} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3 font-normal" />
           </label> : null}
-          <label className="block text-sm font-semibold text-slate-800">Email address
+          {mode !== "reset" ? <label className="block text-sm font-semibold text-slate-800">Email address
             <input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} maxLength={254} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3 font-normal" />
-          </label>
-          {mode !== "recover" ? <label className="block text-sm font-semibold text-slate-800">Password
-            <input required type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} minLength={8} maxLength={128} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3 font-normal" />
+          </label> : <p className="text-sm text-slate-600">Resetting password for {email || "your account"}.</p>}
+          {mode !== "recover" ? <label className="block text-sm font-semibold text-slate-800">{mode === "reset" ? "New password" : "Password"}
+            <input required type="password" autoComplete={mode === "register" || mode === "reset" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} minLength={8} maxLength={128} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3 font-normal" />
             <span className="mt-1 block text-xs font-normal text-slate-500">At least 8 characters. Use a unique password.</span>
           </label> : null}
           <button disabled={busy} type="submit" className="w-full rounded-xl bg-slate-950 px-5 py-3 font-bold text-white disabled:opacity-50">
-            {busy ? "Please wait…" : mode === "login" ? "Sign in to Kingsmen" : mode === "register" ? "Create account" : "Request recovery email"}
+            {busy ? "Please wait…" : mode === "login" ? "Sign in to Kingsmen" : mode === "register" ? "Create account" : mode === "recover" ? "Request recovery email" : "Update password"}
           </button>
         </form>
         <p className="mt-6 text-xs leading-5 text-slate-500">Identity verification and profile access are separate from authentication. If your account needs to be linked to a prior Kingsmen record, an authorised reviewer must verify that link. Never enter identity numbers or upload sensitive documents into this login form.</p>
