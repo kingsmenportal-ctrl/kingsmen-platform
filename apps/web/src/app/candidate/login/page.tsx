@@ -65,12 +65,10 @@ export default function CandidateLoginPage() {
       if (mode !== "recover" && password.length < 8) throw new Error("Use a password with at least 8 characters.");
       if (mode === "register") {
         if (name.trim().length < 2 || name.trim().length > 120) throw new Error("Enter your full name (2–120 characters).");
-        const data = await authRequest("signup", {
+        const data = await authRequest(`signup?redirect_to=${encodeURIComponent(`${window.location.origin}/candidate/login`)}`, {
           email: normalizedEmail,
           password,
-          data: { display_name: name.trim(), app: "kingsmen-candidate-portal" },
-          gotrue_meta_security: {},
-          options: { emailRedirectTo: `${window.location.origin}/candidate/login` }
+          data: { display_name: name.trim(), app: "kingsmen-candidate-portal" }
         }) as AuthSession;
         if (data.access_token && data.refresh_token) {
           saveSession(data);
