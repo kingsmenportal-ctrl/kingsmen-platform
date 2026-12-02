@@ -13,6 +13,8 @@ export interface AirtableFieldMapping {
   writeToAirtable: boolean;
   readFromAirtable: boolean;
   requiresOperatorReview: boolean;
+  /** Stable, unique identity used to reconcile ambiguous external create results. */
+  isStableIdentity?: boolean;
 }
 
 export const CORE_FIELD_MAPPINGS: Record<string, readonly AirtableFieldMapping[]> = {
@@ -20,6 +22,7 @@ export const CORE_FIELD_MAPPINGS: Record<string, readonly AirtableFieldMapping[]
     {
       postgresColumn: "id",
       airtableFieldName: "Backend Application ID",
+      isStableIdentity: true,
       fieldClass: "evidence_pointer",
       transformRule: "copy",
       writeToAirtable: true,

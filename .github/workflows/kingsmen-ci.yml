@@ -33,11 +33,11 @@ jobs:
       - name: Install root dependencies
         run: npm ci
 
-      - name: Run focused repository tests
-        run: npm test
-
       - name: Install API dependencies
         run: npm install --prefix apps/api --no-audit --no-fund
+
+      - name: Run focused repository tests
+        run: npm test
 
       - name: Build API
         run: npm run api:build
@@ -47,3 +47,6 @@ jobs:
 
       - name: Build web application
         run: npm run build --prefix apps/web
+
+      - name: Verify N07 server secrets are absent from browser assets
+        run: node scripts/staging/test-n07-browser-secret-boundary.mjs

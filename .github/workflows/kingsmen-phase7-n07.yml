@@ -1,0 +1,80 @@
+name: Kingsmen Phase 7 N07 Durable Outbox
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kingsmen-phase7-n07-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  n07-durable-outbox:
+    name: N07 adapter, migration and PostgreSQL lifecycle tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: disposable-n07-test-only
+          POSTGRES_DB: kingsmen_n07_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d kingsmen_n07_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: disposable-n07-test-only
+      PGDATABASE: kingsmen_n07_test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install API dependencies
+        run: npm install --prefix apps/api --no-audit --no-fund
+
+      - name: Run repository, adapter and source-contract tests
+        run: npm test
+
+      - name: Build backend API
+        run: npm run api:build
+
+      - name: Build disposable canonical N07 schema fixture
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/n07/outbox-fixture.sql
+
+      - name: Apply N07 hardening migration to disposable fixture only
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/0087_n07_durable_outbox_operational_hardening.sql
+
+      - name: Execute direct PostgreSQL authorization regression tests
+        run: node scripts/staging/test-n07-postgres-authorization.mjs
+
+      - name: Execute real PostgreSQL concurrent-claim test
+        run: node scripts/staging/test-n07-postgres-concurrency.mjs
+
+      - name: Execute N07 transaction, lease, replay, authorization and recovery assertions
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/n07/outbox-integration.sql
+
+      - name: Reapply N07 migration on mutated disposable database to verify idempotency
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/0087_n07_durable_outbox_operational_hardening.sql
