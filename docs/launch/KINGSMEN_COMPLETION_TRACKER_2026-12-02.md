@@ -17,7 +17,7 @@ These percentages use explicit denominators and are not a claim that all feature
 | Launch-gate inventory documented | 13/13 = 100% | All launch gates listed in the current launch manifest are accounted for. |
 | Launch gates fully closed | 0/13 = 0% | The launch manifest marks the API runtime as foundation-built, but none of the 13 gates has evidence sufficient to declare the overall release gate closed. |
 | Runtime evidence gates pending | 12/13 = 92% | Twelve gates still need staging/provider/operational evidence or approval. |
-| PRs #360–#363 independently reviewed/approved | 0 confirmed | Reviewer requests are present; no approval is inferred from a request. |
+| PR review evidence | PR #363 and #366 have scoped approvals from `ndabenhlemvelo-arch`; PR #369 has a scoped approval; PR #368 has changes requested; PR #364 has changes requested; #360–#362 and #367 remain unapproved | Approval, merge, staging proof and release closure are separate states. |
 | Public candidate journey end-to-end verified | 0% verified in available live evidence | Signup/profile/application/document/payment journeys have not been demonstrated end-to-end against staging. |
 | Public launch | BLOCKED | The repository launch manifest and live staging audit both contain unresolved gates. |
 
@@ -168,8 +168,8 @@ The current Edge Function inventory contains active candidate identity/profile/d
 
 - [PR #364 — completion tracker](https://github.com/kingsmenportal-ctrl/kingsmen-platform/pull/364): documentation change on branch `docs/kingsmen-completion-tracker-2026-12-02`, commit `6450f6aac27c4a8baadb8b84229e631f7b5cd774` at creation. Reviewer `ndabenhlemvelo-arch` has been requested; review list was empty at last check.
 - [Issue #365 — candidate E2E and deployability gates](https://github.com/kingsmenportal-ctrl/kingsmen-platform/issues/365): actionable P0–P3 checklist created.
-- PRs #360, #361, #362, #363 and #364 all have a review request for `ndabenhlemvelo-arch`; review submissions were empty at last check. This records requests only, not approval.
-- PR #364 CI status at last check: Kingsmen CI was still in progress; the branch-protection evidence workflow had failed. The failure is a repository-protection evidence blocker, not a failed application test result. Recheck before merge.
+- Reviewer requests are not approvals. Current observed review records: #363 APPROVED (scoped to finance/CAO direct-grant hardening); #366 APPROVED (read-only inventory); #369 APPROVED (application planning contract only, depends on #368); #368 CHANGES_REQUESTED (PKCE callback/session lifecycle gaps); #364 CHANGES_REQUESTED (stale review scorecard). PRs #360–#362 and #367 remain unapproved.
+- PR #364 CI last observed passed, but branch-protection evidence failed because the configured read token cannot verify the ruleset. Its review-state scorecard was updated by a requested-changes review because the original review counts were stale.
 
 ## Revised progress interpretation
 
@@ -179,3 +179,16 @@ The current Edge Function inventory contains active candidate identity/profile/d
 - **Deployability: blocked.** There is no verified current public deployment URL/commit in this audit.
 
 Next action: implement/run the read-only schema/function/policy inventory and isolated Candidate A/B contract first, then wire and verify the candidate profile E2E. Do not apply migrations or make production data writes as part of that first pass.
+
+
+## Review and implementation update — 2026-12-02 (afternoon)
+
+- PR #363: `ndabenhlemvelo-arch` recorded a scoped approval after review of the migration and direct-grant regression workflow. No merge was performed.
+- PR #366: scoped approval recorded after review of the read-only inventory query and validator. CI and Jarvis runtime were green on the observed head; branch-protection evidence failed.
+- PR #369: scoped approval recorded for candidate-scoped application planning and fail-closed verified-open opportunity checks. This is not live E2E evidence and the PR depends on #368.
+- PR #368: changes requested. The candidate login page now has an implementation update for PKCE code exchange, verifier/challenge handling for signup and recovery, session expiry persistence and refresh-token refresh when resetting a password. The updated code still needs exact-head CI and review; do not mark auth E2E passed based on source changes.
+- PR #364: changes requested because the review-state scorecard was stale. Update and rerun validation after this commit.
+- PR #360 and #361 are stacked: #361 targets the Phase 5 branch supplied by #360; #360 itself reports mergeability conflict against its candidate-journey base. Resolve that stack and verify its complete ancestor diff before merge. PR #362 targets main and changes the Airtable outbox schema; its migration was tested only in an isolated disposable database and has not been applied to Supabase staging.
+- Branch-protection evidence remains blocked by the underprivileged `KINGSMEN_BRANCH_PROTECTION_READ_TOKEN`. A repository-scoped fine-grained token with Administration: read and metadata read is needed to verify ruleset state; no bypass or ruleset weakening is authorized.
+- Staging Auth leaked-password protection, real candidate signup/verified identity linkage, Candidate A/B runtime isolation, profile save/reload/re-login, application save/resume, private Document Vault, verified-open opportunity data across six pathways, PayFast sandbox callback/replay/amount checks, durable outbox recovery on Supabase, and backup/restore remain unproven. Do not convert isolated tests or source validators into live staging evidence.
+- No PR was merged and no frontend deployment occurred in this continuation.
