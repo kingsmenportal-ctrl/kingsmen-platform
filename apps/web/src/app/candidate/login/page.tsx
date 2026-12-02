@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 const SESSION_KEY = "sb-euhubhhnumtibbyufghm-auth-token";
 type AuthSession = {
