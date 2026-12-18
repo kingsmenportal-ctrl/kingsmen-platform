@@ -1,0 +1,967 @@
+{
+  "schema": "kingsmen.opportunity-source-register.v1",
+  "title": "Kingsmen National Opportunity Source Register",
+  "jurisdiction": "ZA",
+  "prepared_at": "2026-12-18",
+  "status": "SEED_REGISTER_RESEARCHED_NOT_RUNTIME_VERIFIED",
+  "purpose": "Source-of-truth index for discovery and verification. This register is not itself a catalogue of open opportunities and never authorizes provider submissions.",
+  "product_contract": {
+    "core_pathways": [
+      "HIGHER_EDUCATION",
+      "TVET",
+      "SETA_LEARNERSHIPS",
+      "INTERNSHIPS",
+      "APPRENTICESHIPS",
+      "EMPLOYMENT"
+    ],
+    "support_categories": [
+      "BURSARY_FUNDING",
+      "ACCOMMODATION",
+      "CAREER_SUPPORT"
+    ],
+    "candidate_experience": "Kingsmen owns the candidate profile, opportunity view, preparation, evidence and status history; provider portals are evidence or authorized integration endpoints, not the intended candidate journey.",
+    "submission_statuses": [
+      "DRAFT",
+      "PREPARED",
+      "CANDIDATE_REPORTED_SUBMITTED",
+      "PROVIDER_CONFIRMED_RECEIPT",
+      "PROVIDER_DECISION"
+    ],
+    "daily_refresh_target": {
+      "interval_hours": 24,
+      "preferred_window": "03:00",
+      "timezone": "Africa/Johannesburg",
+      "required_behavior": "Fetch only permitted public pages/APIs, record checked_at and evidence, diff meaningful changes, flag stale/failed sources, and route uncertainty to manual review.",
+      "failure_behavior": "Fail closed: failed or stale refresh must not leave an opportunity presented as newly verified or open.",
+      "operational_status": "POLICY_DEFINED_SCHEDULER_NOT_YET_RUNTIME_PROVEN"
+    },
+    "submission_policy": "Listing a source does not authorize submission. Direct submission requires documented provider API/agreement, candidate-specific consent, required founder approval, and a tested integration. Otherwise use Kingsmen preparation and a transparent assisted/manual route.",
+    "privacy_policy": "Source discovery and refresh must not send candidate personal data. Apply POPIA purpose limitation and data minimization."
+  },
+  "source_records": [
+    {
+      "id": "dhet-universities",
+      "name": "DHET public universities directory",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "REGULATOR_DIRECTORY",
+      "official_url": "https://www.dhet.gov.za/SitePages/InstUniversities.aspx",
+      "application_url": "https://www.dhet.gov.za/SitePages/InstUniversities.aspx",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Directory only; resolve institution admissions route separately.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Directory only; resolve institution admissions route separately."
+    },
+    {
+      "id": "dhet-tvet",
+      "name": "DHET public TVET colleges",
+      "pathway_categories": [
+        "TVET"
+      ],
+      "source_role": "REGULATOR_DIRECTORY",
+      "official_url": "https://www.dhet.gov.za/SitePages/TVETColleges.aspx",
+      "application_url": "https://www.dhet.gov.za/SitePages/TVETColleges.aspx",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Directory only; college-specific applications.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Directory only; college-specific applications."
+    },
+    {
+      "id": "dhet-phei",
+      "name": "DHET private higher education institution register",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "REGULATOR_REGISTER",
+      "official_url": "https://www.dhet.gov.za",
+      "application_url": "https://www.dhet.gov.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Validate registration; separately check CHE and SAQA programme evidence.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Validate registration; separately check CHE and SAQA programme evidence."
+    },
+    {
+      "id": "che",
+      "name": "Council on Higher Education",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "ACCREDITATION_AUTHORITY",
+      "official_url": "https://www.che.ac.za",
+      "application_url": "https://www.che.ac.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Accreditation evidence; not an application portal.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Accreditation evidence; not an application portal."
+    },
+    {
+      "id": "saqa",
+      "name": "South African Qualifications Authority",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "QUALIFICATIONS_REGISTER",
+      "official_url": "https://allqs.saqa.org.za",
+      "application_url": "https://allqs.saqa.org.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Qualification/NQF evidence; not proof of provider accreditation or open intake.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Qualification/NQF evidence; not proof of provider accreditation or open intake."
+    },
+    {
+      "id": "qcto",
+      "name": "Quality Council for Trades and Occupations",
+      "pathway_categories": [
+        "SETA_LEARNERSHIPS"
+      ],
+      "source_role": "OCCUPATIONAL_QUALIFICATIONS_AUTHORITY",
+      "official_url": "https://www.qcto.org.za",
+      "application_url": "https://www.qcto.org.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Verify occupational qualifications and delivery context.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Verify occupational qualifications and delivery context."
+    },
+    {
+      "id": "umalusi",
+      "name": "Umalusi",
+      "pathway_categories": [
+        "TVET"
+      ],
+      "source_role": "QUALITY_ASSURANCE_AUTHORITY",
+      "official_url": "https://www.umalusi.org.za",
+      "application_url": "https://www.umalusi.org.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Quality assurance for qualifications within its mandate; not degree accreditation.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Quality assurance for qualifications within its mandate; not degree accreditation."
+    },
+    {
+      "id": "nsfas",
+      "name": "National Student Financial Aid Scheme",
+      "pathway_categories": [
+        "BURSARY_FUNDING"
+      ],
+      "source_role": "FUNDING_AUTHORITY",
+      "official_url": "https://www.nsfas.org.za",
+      "application_url": "https://www.nsfas.org.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Official funding route; no Kingsmen integration authorization recorded.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Official funding route; no Kingsmen integration authorization recorded."
+    },
+    {
+      "id": "sayouth",
+      "name": "SA Youth / Harambee",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "YOUTH_OPPORTUNITY_PLATFORM",
+      "official_url": "https://sayouth.mobi",
+      "application_url": "https://sayouth.mobi",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "PARTNER_API_REQUIRES_ACCESS_APPROVAL",
+      "integration_evidence": "Research identified a partner API; Kingsmen access and submission permission still require approval.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Research identified a partner API; Kingsmen access and submission permission still require approval."
+    },
+    {
+      "id": "essa",
+      "name": "Employment Services of South Africa",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "GOVERNMENT_EMPLOYMENT_PLATFORM",
+      "official_url": "https://essa.labour.gov.za",
+      "application_url": "https://essa.labour.gov.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Potential MoU route; no Kingsmen agreement recorded.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Potential MoU route; no Kingsmen agreement recorded."
+    },
+    {
+      "id": "gcra",
+      "name": "Gauteng City Region Academy",
+      "pathway_categories": [
+        "BURSARY_FUNDING"
+      ],
+      "source_role": "PROVINCIAL_FUNDING_SOURCE",
+      "official_url": "https://gcra.gauteng.gov.za",
+      "application_url": "https://gcra.gauteng.gov.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Gauteng priority; each bursary call requires dated evidence.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Gauteng priority; each bursary call requires dated evidence."
+    },
+    {
+      "id": "cao",
+      "name": "Central Applications Office",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "REGIONAL_APPLICATION_INTERMEDIARY",
+      "official_url": "https://www.cao.ac.za",
+      "application_url": "https://www.cao.ac.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Preserve one Kingsmen parent application with programme-choice child records.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Preserve one Kingsmen parent application with programme-choice child records."
+    },
+    {
+      "id": "cas",
+      "name": "Central Application Service / DHET",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "GOVERNMENT_APPLICATION_SUPPORT",
+      "official_url": "https://www.dhet.gov.za",
+      "application_url": "https://www.dhet.gov.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "CAS-specific current endpoint must be verified before candidate-facing use.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "CAS-specific current endpoint must be verified before candidate-facing use."
+    },
+    {
+      "id": "dpsa",
+      "name": "DPSA Public Service Vacancy Circular",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "GOVERNMENT_VACANCY_SOURCE",
+      "official_url": "https://www.dpsa.gov.za/newsroom/psvc/",
+      "application_url": "https://www.dpsa.gov.za/newsroom/psvc/",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Already listed in repo; circular is discovery, not a universal submission endpoint.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Already listed in repo; circular is discovery, not a universal submission endpoint."
+    },
+    {
+      "id": "services-seta",
+      "name": "Services SETA",
+      "pathway_categories": [
+        "SETA_LEARNERSHIPS"
+      ],
+      "source_role": "SECTOR_EDUCATION_TRAINING_AUTHORITY",
+      "official_url": "https://www.servicesseta.org.za",
+      "application_url": "https://www.servicesseta.org.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "SETA-specific notices; provider routes vary.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "SETA-specific notices; provider routes vary."
+    },
+    {
+      "id": "merseta",
+      "name": "merSETA",
+      "pathway_categories": [
+        "APPRENTICESHIPS"
+      ],
+      "source_role": "SECTOR_EDUCATION_TRAINING_AUTHORITY",
+      "official_url": "https://www.merseta.org.za",
+      "application_url": "https://www.merseta.org.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "SETA-specific notices; no unified SETA API established.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "SETA-specific notices; no unified SETA API established."
+    },
+    {
+      "id": "mqa",
+      "name": "Mining Qualifications Authority",
+      "pathway_categories": [
+        "SETA_LEARNERSHIPS"
+      ],
+      "source_role": "SECTOR_EDUCATION_TRAINING_AUTHORITY",
+      "official_url": "https://www.mqa.org.za",
+      "application_url": "https://www.mqa.org.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Initial source lead; verify current domain, calls and application route.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Initial source lead; verify current domain, calls and application route."
+    },
+    {
+      "id": "uj",
+      "name": "University of Johannesburg",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "PUBLIC_UNIVERSITY_PROVIDER",
+      "official_url": "https://www.uj.ac.za",
+      "application_url": "https://www.uj.ac.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Verify current admissions portal and programme-level opening/deadline.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Verify current admissions portal and programme-level opening/deadline."
+    },
+    {
+      "id": "up",
+      "name": "University of Pretoria",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "PUBLIC_UNIVERSITY_PROVIDER",
+      "official_url": "https://www.up.ac.za",
+      "application_url": "https://www.up.ac.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Verify current admissions portal and programme-level opening/deadline.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Verify current admissions portal and programme-level opening/deadline."
+    },
+    {
+      "id": "wits",
+      "name": "University of the Witwatersrand",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "PUBLIC_UNIVERSITY_PROVIDER",
+      "official_url": "https://www.wits.ac.za",
+      "application_url": "https://www.wits.ac.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Verify current admissions portal and programme-level opening/deadline.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Verify current admissions portal and programme-level opening/deadline."
+    },
+    {
+      "id": "unisa",
+      "name": "University of South Africa",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "PUBLIC_UNIVERSITY_PROVIDER",
+      "official_url": "https://www.unisa.ac.za",
+      "application_url": "https://www.unisa.ac.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Verify current admissions portal and programme-level opening/deadline.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Verify current admissions portal and programme-level opening/deadline."
+    },
+    {
+      "id": "westcol",
+      "name": "Western TVET College",
+      "pathway_categories": [
+        "TVET"
+      ],
+      "source_role": "PUBLIC_TVET_PROVIDER",
+      "official_url": "https://www.westcol.co.za",
+      "application_url": "https://www.westcol.co.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Mogale City/Gauteng priority; verify specific campus, programme and intake.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Mogale City/Gauteng priority; verify specific campus, programme and intake."
+    },
+    {
+      "id": "swgc",
+      "name": "South West Gauteng TVET College",
+      "pathway_categories": [
+        "TVET"
+      ],
+      "source_role": "PUBLIC_TVET_PROVIDER",
+      "official_url": "https://www.swgc.co.za",
+      "application_url": "https://www.swgc.co.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Gauteng priority; verify specific programme and intake.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Gauteng priority; verify specific programme and intake."
+    },
+    {
+      "id": "ewc",
+      "name": "Ekurhuleni West TVET College",
+      "pathway_categories": [
+        "TVET"
+      ],
+      "source_role": "PUBLIC_TVET_PROVIDER",
+      "official_url": "https://www.ewc.edu.za",
+      "application_url": "https://www.ewc.edu.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Research identified official college application route; Kingsmen integration not authorized.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Research identified official college application route; Kingsmen integration not authorized."
+    },
+    {
+      "id": "eduvos",
+      "name": "Eduvos",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "PRIVATE_HEI_PROVIDER",
+      "official_url": "https://www.eduvos.com",
+      "application_url": "https://www.eduvos.com",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Must verify DHET registration, CHE accreditation and SAQA qualification status.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Must verify DHET registration, CHE accreditation and SAQA qualification status."
+    },
+    {
+      "id": "stadio",
+      "name": "STADIO Higher Education",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "PRIVATE_HEI_PROVIDER",
+      "official_url": "https://stadio.ac.za",
+      "application_url": "https://stadio.ac.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Must verify DHET registration, CHE accreditation and SAQA qualification status.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Must verify DHET registration, CHE accreditation and SAQA qualification status."
+    },
+    {
+      "id": "shoprite",
+      "name": "Shoprite Group Careers",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "EMPLOYER_CAREERS_SOURCE",
+      "official_url": "https://www.shoprite.jobs",
+      "application_url": "https://www.shoprite.jobs",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Existing repo source; role-level requirements/deadlines must be checked.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Existing repo source; role-level requirements/deadlines must be checked."
+    },
+    {
+      "id": "pnp",
+      "name": "Pick n Pay Careers",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "EMPLOYER_CAREERS_SOURCE",
+      "official_url": "https://www.pnp.co.za/careers",
+      "application_url": "https://www.pnp.co.za/careers",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Existing repo source; role-level requirements/deadlines must be checked.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Existing repo source; role-level requirements/deadlines must be checked."
+    },
+    {
+      "id": "boxer",
+      "name": "Boxer Careers",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "EMPLOYER_CAREERS_SOURCE",
+      "official_url": "https://www.boxer.co.za/careers",
+      "application_url": "https://www.boxer.co.za/careers",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Existing repo source; role-level requirements/deadlines must be checked.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Existing repo source; role-level requirements/deadlines must be checked."
+    },
+    {
+      "id": "clicks",
+      "name": "Clicks Group Careers",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "EMPLOYER_CAREERS_SOURCE",
+      "official_url": "https://clicksgroup.simplify.hr",
+      "application_url": "https://clicksgroup.simplify.hr",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Existing repo source; ATS host does not grant Kingsmen integration permission.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Existing repo source; ATS host does not grant Kingsmen integration permission."
+    },
+    {
+      "id": "dischem",
+      "name": "Dis-Chem Careers",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "EMPLOYER_CAREERS_SOURCE",
+      "official_url": "https://dischem.simplify.hr",
+      "application_url": "https://dischem.simplify.hr",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Existing repo source; ATS host does not grant Kingsmen integration permission.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Existing repo source; ATS host does not grant Kingsmen integration permission."
+    },
+    {
+      "id": "pnet",
+      "name": "PNet South Africa",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "JOB_BOARD_DISCOVERY_SOURCE",
+      "official_url": "https://www.pnet.co.za",
+      "application_url": "https://www.pnet.co.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Discovery only; verify vacancy against employer source before recommendation.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Discovery only; verify vacancy against employer source before recommendation."
+    },
+    {
+      "id": "careers24",
+      "name": "Careers24 South Africa",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "JOB_BOARD_DISCOVERY_SOURCE",
+      "official_url": "https://www.careers24.com",
+      "application_url": "https://www.careers24.com",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Discovery only; verify vacancy against employer source before recommendation.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Discovery only; verify vacancy against employer source before recommendation."
+    },
+    {
+      "id": "mogale-city",
+      "name": "Mogale City Local Municipality",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "LOCAL_GOVERNMENT_EMPLOYER",
+      "official_url": "https://www.mogalecity.gov.za",
+      "application_url": "https://www.mogalecity.gov.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Local priority lead; current vacancy page and route need live verification.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Local priority lead; current vacancy page and route need live verification."
+    },
+    {
+      "id": "fundiconnect",
+      "name": "FundiConnect",
+      "pathway_categories": [
+        "BURSARY_FUNDING"
+      ],
+      "source_role": "FUNDING_DISCOVERY_SOURCE",
+      "official_url": "https://fundiconnect.co.za",
+      "application_url": "https://fundiconnect.co.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Discovery only; confirm funder rules at funder source.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Discovery only; confirm funder rules at funder source."
+    },
+    {
+      "id": "nsfas-accommodation",
+      "name": "NSFAS accommodation information",
+      "pathway_categories": [
+        "ACCOMMODATION"
+      ],
+      "source_role": "ACCOMMODATION_SUPPORT_SOURCE",
+      "official_url": "https://www.nsfas.org.za",
+      "application_url": "https://www.nsfas.org.za",
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Verify current accredited-provider rules; no booking/submission integration recorded.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Verify current accredited-provider rules; no booking/submission integration recorded."
+    }
+  ],
+  "provenance": {
+    "research_run_id": "01a28996-7a20-7ef1-8140-02943a8d6b48",
+    "research_report_url": "https://agent.tinyfish.ai/research/01a28996-7a20-7ef1-8140-02943a8d6b48",
+    "research_completed_at": "2026-12-18",
+    "code_baseline_commit": "cb1b98243d46c9a790030af041f78113558e3f30",
+    "limitations": [
+      "URLs have not all been live HTTP-checked in this session.",
+      "Source records are authority/discovery anchors, not opportunity records.",
+      "No record proves open status, programme accreditation, candidate eligibility, or provider receipt.",
+      "Provider-specific application endpoints and submission permissions require individual verification.",
+      "This seed is not yet exhaustive; nationwide institution-by-institution expansion remains required."
+    ]
+  }
+}
