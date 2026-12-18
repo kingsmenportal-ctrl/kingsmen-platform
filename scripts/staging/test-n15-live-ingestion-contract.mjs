@@ -9,7 +9,8 @@ const migration = fs.readFileSync(path.join(root, "db/migrations/0086_n15_live_i
 const page = fs.readFileSync(path.join(root, "apps/web/src/app/candidate/opportunity-matches/page.tsx"), "utf8");
 
 const checks = [
-  ["ingestion endpoint requires service role or active reviewer", /callerRole !== "service_role"/.test(ingestion) && /platform_reviewers/.test(ingestion) && /ACTIVE_OPPORTUNITY_REVIEWER_REQUIRED/.test(ingestion)],
+  ["ingestion endpoint requires exact server service-role secret or active reviewer", /bearer !== key/.test(ingestion) && /platform_reviewers/.test(ingestion) && /ACTIVE_OPPORTUNITY_REVIEWER_REQUIRED/.test(ingestion)],
+  ["ingestion never trusts an unverified JWT payload for service-role privilege", !/function tokenRole\(/.test(ingestion) && !/JSON\.parse\(atob\(payload/.test(ingestion) && /validated by Supabase Auth/.test(ingestion)],
   ["source fetch is HTTPS-only", /url\.protocol !== "https:"/.test(ingestion)],
   ["source fetch rejects credentials", /url\.username \|\| url\.password/.test(ingestion)],
   ["source crawling is restricted to authority host", /withinAuthority\(canonical\.hostname\.toLowerCase\(\), authorityHost\)/.test(ingestion)],
