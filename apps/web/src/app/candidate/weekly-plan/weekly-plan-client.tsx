@@ -40,10 +40,11 @@ function getConfig() {
 }
 
 async function requestJson(url: string, token: string, anonKey: string, init?: RequestInit) {
-  const response = await fetch(url, {
-    ...init, cache: "no-store",
-    headers: { apikey: anonKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init?.headers ?? {}) }
-  });
+  const headers = new Headers(init?.headers);
+  headers.set("apikey", anonKey);
+  headers.set("Authorization", `Bearer ${token}`);
+  headers.set("Content-Type", "application/json");
+  const response = await fetch(url, { ...init, cache: "no-store", headers });
   const body = response.status === 204 ? null : await response.json().catch(() => null);
   if (!response.ok) throw new Error(body && typeof body.message === "string" ? body.message : `Request failed (${response.status})`);
   return body;
