@@ -47,7 +47,7 @@
       ],
       "source_role": "REGULATOR_DIRECTORY",
       "official_url": "https://www.dhet.gov.za/SitePages/InstUniversities.aspx",
-      "application_url": "https://www.dhet.gov.za/SitePages/InstUniversities.aspx",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "NOT_AN_APPLICATION_PORTAL",
       "integration_evidence": "Directory only; resolve institution admissions route separately.",
@@ -62,7 +62,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Directory only; resolve institution admissions route separately."
+      "notes": "Directory only; resolve institution admissions route separately.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "dhet-tvet",
@@ -72,7 +73,7 @@
       ],
       "source_role": "REGULATOR_DIRECTORY",
       "official_url": "https://www.dhet.gov.za/SitePages/TVETColleges.aspx",
-      "application_url": "https://www.dhet.gov.za/SitePages/TVETColleges.aspx",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "NOT_AN_APPLICATION_PORTAL",
       "integration_evidence": "Directory only; college-specific applications.",
@@ -87,7 +88,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Directory only; college-specific applications."
+      "notes": "Directory only; college-specific applications.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "dhet-phei",
@@ -97,7 +99,7 @@
       ],
       "source_role": "REGULATOR_REGISTER",
       "official_url": "https://www.dhet.gov.za",
-      "application_url": "https://www.dhet.gov.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "NOT_AN_APPLICATION_PORTAL",
       "integration_evidence": "Validate registration; separately check CHE and SAQA programme evidence.",
@@ -112,7 +114,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Validate registration; separately check CHE and SAQA programme evidence."
+      "notes": "Validate registration; separately check CHE and SAQA programme evidence.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "che",
@@ -122,7 +125,7 @@
       ],
       "source_role": "ACCREDITATION_AUTHORITY",
       "official_url": "https://www.che.ac.za",
-      "application_url": "https://www.che.ac.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "NOT_AN_APPLICATION_PORTAL",
       "integration_evidence": "Accreditation evidence; not an application portal.",
@@ -137,7 +140,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Accreditation evidence; not an application portal."
+      "notes": "Accreditation evidence; not an application portal.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "saqa",
@@ -147,7 +151,7 @@
       ],
       "source_role": "QUALIFICATIONS_REGISTER",
       "official_url": "https://allqs.saqa.org.za",
-      "application_url": "https://allqs.saqa.org.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "NOT_AN_APPLICATION_PORTAL",
       "integration_evidence": "Qualification/NQF evidence; not proof of provider accreditation or open intake.",
@@ -162,7 +166,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Qualification/NQF evidence; not proof of provider accreditation or open intake."
+      "notes": "Qualification/NQF evidence; not proof of provider accreditation or open intake.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "qcto",
@@ -172,7 +177,7 @@
       ],
       "source_role": "OCCUPATIONAL_QUALIFICATIONS_AUTHORITY",
       "official_url": "https://www.qcto.org.za",
-      "application_url": "https://www.qcto.org.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "NOT_AN_APPLICATION_PORTAL",
       "integration_evidence": "Verify occupational qualifications and delivery context.",
@@ -187,7 +192,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Verify occupational qualifications and delivery context."
+      "notes": "Verify occupational qualifications and delivery context.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "umalusi",
@@ -197,7 +203,7 @@
       ],
       "source_role": "QUALITY_ASSURANCE_AUTHORITY",
       "official_url": "https://www.umalusi.org.za",
-      "application_url": "https://www.umalusi.org.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "NOT_AN_APPLICATION_PORTAL",
       "integration_evidence": "Quality assurance for qualifications within its mandate; not degree accreditation.",
@@ -212,7 +218,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Quality assurance for qualifications within its mandate; not degree accreditation."
+      "notes": "Quality assurance for qualifications within its mandate; not degree accreditation.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "nsfas",
@@ -222,7 +229,7 @@
       ],
       "source_role": "FUNDING_AUTHORITY",
       "official_url": "https://www.nsfas.org.za",
-      "application_url": "https://www.nsfas.org.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Official funding route; no Kingsmen integration authorization recorded.",
@@ -237,7 +244,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Official funding route; no Kingsmen integration authorization recorded."
+      "notes": "Official funding route; no Kingsmen integration authorization recorded.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "sayouth",
@@ -248,7 +256,7 @@
       ],
       "source_role": "YOUTH_OPPORTUNITY_PLATFORM",
       "official_url": "https://sayouth.mobi",
-      "application_url": "https://sayouth.mobi",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "PARTNER_API_REQUIRES_ACCESS_APPROVAL",
       "integration_evidence": "Research identified a partner API; Kingsmen access and submission permission still require approval.",
@@ -263,7 +271,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Research identified a partner API; Kingsmen access and submission permission still require approval."
+      "notes": "Research identified a partner API; Kingsmen access and submission permission still require approval.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "essa",
@@ -274,7 +283,7 @@
       ],
       "source_role": "GOVERNMENT_EMPLOYMENT_PLATFORM",
       "official_url": "https://essa.labour.gov.za",
-      "application_url": "https://essa.labour.gov.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Potential MoU route; no Kingsmen agreement recorded.",
@@ -289,7 +298,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Potential MoU route; no Kingsmen agreement recorded."
+      "notes": "Potential MoU route; no Kingsmen agreement recorded.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "gcra",
@@ -299,7 +309,7 @@
       ],
       "source_role": "PROVINCIAL_FUNDING_SOURCE",
       "official_url": "https://gcra.gauteng.gov.za",
-      "application_url": "https://gcra.gauteng.gov.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Gauteng priority; each bursary call requires dated evidence.",
@@ -314,7 +324,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Gauteng priority; each bursary call requires dated evidence."
+      "notes": "Gauteng priority; each bursary call requires dated evidence.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "cao",
@@ -324,7 +335,7 @@
       ],
       "source_role": "REGIONAL_APPLICATION_INTERMEDIARY",
       "official_url": "https://www.cao.ac.za",
-      "application_url": "https://www.cao.ac.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Preserve one Kingsmen parent application with programme-choice child records.",
@@ -339,7 +350,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Preserve one Kingsmen parent application with programme-choice child records."
+      "notes": "Preserve one Kingsmen parent application with programme-choice child records.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "cas",
@@ -349,7 +361,7 @@
       ],
       "source_role": "GOVERNMENT_APPLICATION_SUPPORT",
       "official_url": "https://www.dhet.gov.za",
-      "application_url": "https://www.dhet.gov.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "CAS-specific current endpoint must be verified before candidate-facing use.",
@@ -364,7 +376,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "CAS-specific current endpoint must be verified before candidate-facing use."
+      "notes": "CAS-specific current endpoint must be verified before candidate-facing use.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "dpsa",
@@ -375,7 +388,7 @@
       ],
       "source_role": "GOVERNMENT_VACANCY_SOURCE",
       "official_url": "https://www.dpsa.gov.za/newsroom/psvc/",
-      "application_url": "https://www.dpsa.gov.za/newsroom/psvc/",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Already listed in repo; circular is discovery, not a universal submission endpoint.",
@@ -390,7 +403,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Already listed in repo; circular is discovery, not a universal submission endpoint."
+      "notes": "Already listed in repo; circular is discovery, not a universal submission endpoint.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "services-seta",
@@ -400,7 +414,7 @@
       ],
       "source_role": "SECTOR_EDUCATION_TRAINING_AUTHORITY",
       "official_url": "https://www.servicesseta.org.za",
-      "application_url": "https://www.servicesseta.org.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "SETA-specific notices; provider routes vary.",
@@ -415,7 +429,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "SETA-specific notices; provider routes vary."
+      "notes": "SETA-specific notices; provider routes vary.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "merseta",
@@ -425,7 +440,7 @@
       ],
       "source_role": "SECTOR_EDUCATION_TRAINING_AUTHORITY",
       "official_url": "https://www.merseta.org.za",
-      "application_url": "https://www.merseta.org.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "SETA-specific notices; no unified SETA API established.",
@@ -440,7 +455,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "SETA-specific notices; no unified SETA API established."
+      "notes": "SETA-specific notices; no unified SETA API established.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "mqa",
@@ -450,7 +466,7 @@
       ],
       "source_role": "SECTOR_EDUCATION_TRAINING_AUTHORITY",
       "official_url": "https://www.mqa.org.za",
-      "application_url": "https://www.mqa.org.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Initial source lead; verify current domain, calls and application route.",
@@ -465,7 +481,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Initial source lead; verify current domain, calls and application route."
+      "notes": "Initial source lead; verify current domain, calls and application route.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "uj",
@@ -475,7 +492,7 @@
       ],
       "source_role": "PUBLIC_UNIVERSITY_PROVIDER",
       "official_url": "https://www.uj.ac.za",
-      "application_url": "https://www.uj.ac.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Verify current admissions portal and programme-level opening/deadline.",
@@ -490,7 +507,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Verify current admissions portal and programme-level opening/deadline."
+      "notes": "Verify current admissions portal and programme-level opening/deadline.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "up",
@@ -500,7 +518,7 @@
       ],
       "source_role": "PUBLIC_UNIVERSITY_PROVIDER",
       "official_url": "https://www.up.ac.za",
-      "application_url": "https://www.up.ac.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Verify current admissions portal and programme-level opening/deadline.",
@@ -515,7 +533,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Verify current admissions portal and programme-level opening/deadline."
+      "notes": "Verify current admissions portal and programme-level opening/deadline.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "wits",
@@ -525,7 +544,7 @@
       ],
       "source_role": "PUBLIC_UNIVERSITY_PROVIDER",
       "official_url": "https://www.wits.ac.za",
-      "application_url": "https://www.wits.ac.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Verify current admissions portal and programme-level opening/deadline.",
@@ -540,7 +559,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Verify current admissions portal and programme-level opening/deadline."
+      "notes": "Verify current admissions portal and programme-level opening/deadline.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "unisa",
@@ -550,7 +570,7 @@
       ],
       "source_role": "PUBLIC_UNIVERSITY_PROVIDER",
       "official_url": "https://www.unisa.ac.za",
-      "application_url": "https://www.unisa.ac.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Verify current admissions portal and programme-level opening/deadline.",
@@ -565,7 +585,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Verify current admissions portal and programme-level opening/deadline."
+      "notes": "Verify current admissions portal and programme-level opening/deadline.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "westcol",
@@ -575,7 +596,7 @@
       ],
       "source_role": "PUBLIC_TVET_PROVIDER",
       "official_url": "https://www.westcol.co.za",
-      "application_url": "https://www.westcol.co.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Mogale City/Gauteng priority; verify specific campus, programme and intake.",
@@ -590,7 +611,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Mogale City/Gauteng priority; verify specific campus, programme and intake."
+      "notes": "Mogale City/Gauteng priority; verify specific campus, programme and intake.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "swgc",
@@ -600,7 +622,7 @@
       ],
       "source_role": "PUBLIC_TVET_PROVIDER",
       "official_url": "https://www.swgc.co.za",
-      "application_url": "https://www.swgc.co.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Gauteng priority; verify specific programme and intake.",
@@ -615,7 +637,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Gauteng priority; verify specific programme and intake."
+      "notes": "Gauteng priority; verify specific programme and intake.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "ewc",
@@ -625,7 +648,7 @@
       ],
       "source_role": "PUBLIC_TVET_PROVIDER",
       "official_url": "https://www.ewc.edu.za",
-      "application_url": "https://www.ewc.edu.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Research identified official college application route; Kingsmen integration not authorized.",
@@ -640,7 +663,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Research identified official college application route; Kingsmen integration not authorized."
+      "notes": "Research identified official college application route; Kingsmen integration not authorized.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "eduvos",
@@ -650,7 +674,7 @@
       ],
       "source_role": "PRIVATE_HEI_PROVIDER",
       "official_url": "https://www.eduvos.com",
-      "application_url": "https://www.eduvos.com",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Must verify DHET registration, CHE accreditation and SAQA qualification status.",
@@ -665,7 +689,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Must verify DHET registration, CHE accreditation and SAQA qualification status."
+      "notes": "Must verify DHET registration, CHE accreditation and SAQA qualification status.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "stadio",
@@ -675,7 +700,7 @@
       ],
       "source_role": "PRIVATE_HEI_PROVIDER",
       "official_url": "https://stadio.ac.za",
-      "application_url": "https://stadio.ac.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Must verify DHET registration, CHE accreditation and SAQA qualification status.",
@@ -690,7 +715,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Must verify DHET registration, CHE accreditation and SAQA qualification status."
+      "notes": "Must verify DHET registration, CHE accreditation and SAQA qualification status.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "shoprite",
@@ -701,7 +727,7 @@
       ],
       "source_role": "EMPLOYER_CAREERS_SOURCE",
       "official_url": "https://www.shoprite.jobs",
-      "application_url": "https://www.shoprite.jobs",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Existing repo source; role-level requirements/deadlines must be checked.",
@@ -716,7 +742,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Existing repo source; role-level requirements/deadlines must be checked."
+      "notes": "Existing repo source; role-level requirements/deadlines must be checked.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "pnp",
@@ -727,7 +754,7 @@
       ],
       "source_role": "EMPLOYER_CAREERS_SOURCE",
       "official_url": "https://www.pnp.co.za/careers",
-      "application_url": "https://www.pnp.co.za/careers",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Existing repo source; role-level requirements/deadlines must be checked.",
@@ -742,7 +769,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Existing repo source; role-level requirements/deadlines must be checked."
+      "notes": "Existing repo source; role-level requirements/deadlines must be checked.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "boxer",
@@ -753,7 +781,7 @@
       ],
       "source_role": "EMPLOYER_CAREERS_SOURCE",
       "official_url": "https://www.boxer.co.za/careers",
-      "application_url": "https://www.boxer.co.za/careers",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Existing repo source; role-level requirements/deadlines must be checked.",
@@ -768,7 +796,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Existing repo source; role-level requirements/deadlines must be checked."
+      "notes": "Existing repo source; role-level requirements/deadlines must be checked.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "clicks",
@@ -779,7 +808,7 @@
       ],
       "source_role": "EMPLOYER_CAREERS_SOURCE",
       "official_url": "https://clicksgroup.simplify.hr",
-      "application_url": "https://clicksgroup.simplify.hr",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Existing repo source; ATS host does not grant Kingsmen integration permission.",
@@ -794,7 +823,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Existing repo source; ATS host does not grant Kingsmen integration permission."
+      "notes": "Existing repo source; ATS host does not grant Kingsmen integration permission.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "dischem",
@@ -805,7 +835,7 @@
       ],
       "source_role": "EMPLOYER_CAREERS_SOURCE",
       "official_url": "https://dischem.simplify.hr",
-      "application_url": "https://dischem.simplify.hr",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Existing repo source; ATS host does not grant Kingsmen integration permission.",
@@ -820,7 +850,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Existing repo source; ATS host does not grant Kingsmen integration permission."
+      "notes": "Existing repo source; ATS host does not grant Kingsmen integration permission.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "pnet",
@@ -831,7 +862,7 @@
       ],
       "source_role": "JOB_BOARD_DISCOVERY_SOURCE",
       "official_url": "https://www.pnet.co.za",
-      "application_url": "https://www.pnet.co.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Discovery only; verify vacancy against employer source before recommendation.",
@@ -846,7 +877,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Discovery only; verify vacancy against employer source before recommendation."
+      "notes": "Discovery only; verify vacancy against employer source before recommendation.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "careers24",
@@ -857,7 +889,7 @@
       ],
       "source_role": "JOB_BOARD_DISCOVERY_SOURCE",
       "official_url": "https://www.careers24.com",
-      "application_url": "https://www.careers24.com",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Discovery only; verify vacancy against employer source before recommendation.",
@@ -872,7 +904,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Discovery only; verify vacancy against employer source before recommendation."
+      "notes": "Discovery only; verify vacancy against employer source before recommendation.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "mogale-city",
@@ -883,7 +916,7 @@
       ],
       "source_role": "LOCAL_GOVERNMENT_EMPLOYER",
       "official_url": "https://www.mogalecity.gov.za",
-      "application_url": "https://www.mogalecity.gov.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Local priority lead; current vacancy page and route need live verification.",
@@ -898,7 +931,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Local priority lead; current vacancy page and route need live verification."
+      "notes": "Local priority lead; current vacancy page and route need live verification.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "fundiconnect",
@@ -908,7 +942,7 @@
       ],
       "source_role": "FUNDING_DISCOVERY_SOURCE",
       "official_url": "https://fundiconnect.co.za",
-      "application_url": "https://fundiconnect.co.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Discovery only; confirm funder rules at funder source.",
@@ -923,7 +957,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Discovery only; confirm funder rules at funder source."
+      "notes": "Discovery only; confirm funder rules at funder source.",
+      "application_url_status": "NOT_YET_VERIFIED"
     },
     {
       "id": "nsfas-accommodation",
@@ -933,7 +968,7 @@
       ],
       "source_role": "ACCOMMODATION_SUPPORT_SOURCE",
       "official_url": "https://www.nsfas.org.za",
-      "application_url": "https://www.nsfas.org.za",
+      "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
       "integration_evidence": "Verify current accredited-provider rules; no booking/submission integration recorded.",
@@ -948,7 +983,8 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Verify current accredited-provider rules; no booking/submission integration recorded."
+      "notes": "Verify current accredited-provider rules; no booking/submission integration recorded.",
+      "application_url_status": "NOT_YET_VERIFIED"
     }
   ],
   "provenance": {
@@ -961,7 +997,8 @@
       "Source records are authority/discovery anchors, not opportunity records.",
       "No record proves open status, programme accreditation, candidate eligibility, or provider receipt.",
       "Provider-specific application endpoints and submission permissions require individual verification.",
-      "This seed is not yet exhaustive; nationwide institution-by-institution expansion remains required."
+      "This seed is not yet exhaustive; nationwide institution-by-institution expansion remains required.",
+      "Application URLs are intentionally null until the exact official application endpoint is verified; the official_url is a source anchor, not an application link."
     ]
   }
 }
