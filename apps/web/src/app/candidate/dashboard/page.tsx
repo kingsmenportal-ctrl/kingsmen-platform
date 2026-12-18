@@ -9,6 +9,12 @@ const pathways = [
 
 const workspaceLinks = [
   {
+    href: "/candidate/weekly-plan",
+    title: "My Weekly Plan",
+    description: "Follow a practical weekly action plan and track saved progress across your Kingsmen journey.",
+    action: "Open weekly plan"
+  },
+  {
     href: "/candidate/workbench",
     title: "Application workbench",
     description: "Review pathway readiness and manage your application journey.",
