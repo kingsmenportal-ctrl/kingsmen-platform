@@ -6,6 +6,8 @@ const root = process.cwd();
 const ingestion = fs.readFileSync(path.join(root, "supabase/functions/n15-source-ingestion/index.ts"), "utf8");
 const candidate = fs.readFileSync(path.join(root, "supabase/functions/n15-candidate-opportunities/index.ts"), "utf8");
 const migration = fs.readFileSync(path.join(root, "db/migrations/0086_n15_live_ingestion_candidate_feed.sql"), "utf8");
+const accessPolicyMigration = fs.readFileSync(path.join(root, "db/migrations/0109_n15_source_access_policy_and_registry_seed.sql"), "utf8");
+const sourceRegister = JSON.parse(fs.readFileSync(path.join(root, "data/opportunity-source-register/south-africa-source-register.v1.json"), "utf8"));
 const page = fs.readFileSync(path.join(root, "apps/web/src/app/candidate/opportunity-matches/page.tsx"), "utf8");
 
 const checks = [
@@ -25,6 +27,15 @@ const checks = [
   ["candidate UI covers all six pathways and explicit unknown deadline state", ["HIGHER_EDUCATION","TVET","SETA_LEARNERSHIPS","INTERNSHIPS","APPRENTICESHIPS","EMPLOYMENT"].every(x => page.includes(x)) && /Not verified/.test(page)],
   ["candidate UI opens only the official opportunity link", /href=\{item\.official_link\}/.test(page) && /rel="noopener noreferrer"/.test(page)],
   ["operator ingestion UI exposes controlled manual run", /Run source ingestion/.test(fs.readFileSync(path.join(root, "apps/web/src/app/operator/opportunities/ingestion/page.tsx"), "utf8")) && /authorised platform reviewer/.test(fs.readFileSync(path.join(root, "apps/web/src/app/operator/opportunities/ingestion/page.tsx"), "utf8"))],
+  ["generic fetcher hard-blocks NSFAS and SA Youth domains", /GENERIC_AUTOMATION_BLOCKED_HOSTS/.test(ingestion) && ingestion.includes("nsfas.org.za") && ingestion.includes("sayouth.mobi") && ingestion.includes("sayouth.org.za") && /SKIPPED_SOURCE_POLICY_PROHIBITS_AUTOMATION/.test(ingestion)],
+  ["generic fetcher defaults to manual-only unless source policy is approved", ingestion.includes('authority.ingestion_mode !== "PUBLIC_HTML_LINK_DISCOVERY"') && ingestion.includes('authority.access_policy_status !== "APPROVED"')],
+  ["generic fetcher requires same-host fresh robots and access review", ingestion.includes("robots_txt_checked_at") && ingestion.includes("ROBOTS_REVIEW_MAX_AGE_MS") && ingestion.includes("ACCESS_REVIEW_MAX_AGE_MS") && ingestion.includes("robotsUrl.hostname.toLowerCase() !== base.hostname.toLowerCase()")],
+  ["access-policy migration defaults existing authorities to manual-only", /ingestion_mode text NOT NULL DEFAULT/.test(accessPolicyMigration) && accessPolicyMigration.includes("'MANUAL_ONLY'") && accessPolicyMigration.includes("'NOT_REVIEWED'")],
+  ["access-policy migration requires reviewed robots permission for HTML discovery", accessPolicyMigration.includes("ingestion_mode <> 'PUBLIC_HTML_LINK_DISCOVERY'") && accessPolicyMigration.includes("robots_allows_public_fetch IS TRUE") && accessPolicyMigration.includes("access_policy_reviewed_at IS NOT NULL")],
+  ["migration idempotently seeds source authority anchors only", accessPolicyMigration.includes("INSERT INTO public.opportunity_source_authorities") && accessPolicyMigration.includes("ON CONFLICT (authority_ref) DO UPDATE") && !/INSERT INTO public\.opportunity_(providers|programmes|deadlines|eligibility_rules|fee_records)/i.test(accessPolicyMigration)],
+  ["every source has a policy and robots state remains unknown by default", sourceRegister.source_records.length >= 37 && sourceRegister.source_records.every(x => x.access_policy && x.access_policy.mode && x.access_policy.status && x.access_policy.robots_txt_checked_at === null && x.access_policy.robots_allows_public_fetch === null)],
+  ["NSFAS is prohibited and SA Youth is partner-API-only", ["nsfas", "nsfas-accommodation"].every(id => sourceRegister.source_records.find(x => x.id === id)?.access_policy?.mode === "PROHIBITED") && sourceRegister.source_records.find(x => x.id === "sayouth")?.access_policy?.mode === "PARTNER_API_ONLY"],
+  ["DHET register entries use dated official PDFs and batch mode", ["dhet-phei", "dhet-private-fet"].every(id => { const x = sourceRegister.source_records.find(r => r.id === id); return x?.access_policy?.mode === "PDF_BATCH_ONLY" && x.official_url.toLowerCase().endsWith(".pdf") && x.application_url === null; })],
 ];
 
 let failed = 0;
