@@ -115,6 +115,8 @@ ON CONFLICT (authority_ref) DO UPDATE SET
   notes = EXCLUDED.notes,
   access_policy_basis = CASE
     WHEN EXCLUDED.access_policy_status = 'PROHIBITED' THEN EXCLUDED.access_policy_basis
+    WHEN public.opportunity_source_authorities.access_policy_status = 'PROHIBITED'
+      THEN public.opportunity_source_authorities.access_policy_basis
     WHEN public.opportunity_source_authorities.access_policy_status = 'APPROVED'
       THEN public.opportunity_source_authorities.access_policy_basis
     ELSE EXCLUDED.access_policy_basis
@@ -122,18 +124,21 @@ ON CONFLICT (authority_ref) DO UPDATE SET
   robots_txt_url = EXCLUDED.robots_txt_url,
   access_policy_status = CASE
     WHEN EXCLUDED.access_policy_status = 'PROHIBITED' THEN 'PROHIBITED'
+    WHEN public.opportunity_source_authorities.access_policy_status = 'PROHIBITED' THEN 'PROHIBITED'
     WHEN public.opportunity_source_authorities.access_policy_status = 'APPROVED'
       THEN public.opportunity_source_authorities.access_policy_status
     ELSE EXCLUDED.access_policy_status
   END,
   ingestion_mode = CASE
     WHEN EXCLUDED.access_policy_status = 'PROHIBITED' THEN 'PROHIBITED'
+    WHEN public.opportunity_source_authorities.access_policy_status = 'PROHIBITED' THEN 'PROHIBITED'
     WHEN public.opportunity_source_authorities.access_policy_status = 'APPROVED'
       THEN public.opportunity_source_authorities.ingestion_mode
     ELSE EXCLUDED.ingestion_mode
   END,
   access_policy_reviewed_at = CASE
-    WHEN EXCLUDED.access_policy_status = 'PROHIBITED' THEN NULL
+    WHEN EXCLUDED.access_policy_status = 'PROHIBITED'
+      OR public.opportunity_source_authorities.access_policy_status = 'PROHIBITED' THEN NULL
     ELSE public.opportunity_source_authorities.access_policy_reviewed_at
   END,
   robots_txt_checked_at = CASE
