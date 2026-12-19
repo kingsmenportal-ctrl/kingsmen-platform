@@ -1,0 +1,1459 @@
+{
+  "schema": "kingsmen.opportunity-source-register.v1",
+  "title": "Kingsmen National Opportunity Source Register",
+  "jurisdiction": "ZA",
+  "prepared_at": "2026-12-19",
+  "status": "RESEARCHED_SOURCE_REGISTER_WITH_ACCESS_POLICY_GATES_NOT_RUNTIME_VERIFIED",
+  "purpose": "Source-of-truth index for discovery and verification. This register is not itself a catalogue of open opportunities and never authorizes provider submissions.",
+  "product_contract": {
+    "core_pathways": [
+      "HIGHER_EDUCATION",
+      "TVET",
+      "SETA_LEARNERSHIPS",
+      "INTERNSHIPS",
+      "APPRENTICESHIPS",
+      "EMPLOYMENT"
+    ],
+    "support_categories": [
+      "BURSARY_FUNDING",
+      "ACCOMMODATION",
+      "CAREER_SUPPORT"
+    ],
+    "candidate_experience": "Kingsmen owns the candidate profile, opportunity view, preparation, evidence and status history; provider portals are evidence or authorized integration endpoints, not the intended candidate journey.",
+    "submission_statuses": [
+      "DRAFT",
+      "PREPARED",
+      "CANDIDATE_REPORTED_SUBMITTED",
+      "PROVIDER_CONFIRMED_RECEIPT",
+      "PROVIDER_DECISION"
+    ],
+    "daily_refresh_target": {
+      "interval_hours": 24,
+      "preferred_window": "03:00",
+      "timezone": "Africa/Johannesburg",
+      "required_behavior": "Fetch only permitted public pages/APIs, record checked_at and evidence, diff meaningful changes, flag stale/failed sources, and route uncertainty to manual review.",
+      "failure_behavior": "Fail closed: failed or stale refresh must not leave an opportunity presented as newly verified or open.",
+      "operational_status": "SCHEDULER_NOT_IMPLEMENTED_OR_RUNTIME_PROVEN"
+    },
+    "submission_policy": "Listing a source does not authorize submission. Direct submission requires documented provider API/agreement, candidate-specific consent, required founder approval, and a tested integration. Otherwise use Kingsmen preparation and a transparent assisted/manual route.",
+    "privacy_policy": "Source discovery and refresh must not send candidate personal data. Apply POPIA purpose limitation and data minimization."
+  },
+  "source_records": [
+    {
+      "id": "dhet-universities",
+      "name": "DHET public universities directory",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "REGULATOR_DIRECTORY",
+      "official_url": "https://www.dhet.gov.za/SitePages/InstUniversities.aspx",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Directory only; resolve institution admissions route separately.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Directory only; resolve institution admissions route separately.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.dhet.gov.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED",
+        "robots_path_notes": "robots.txt returned User-agent: * with an empty Disallow value. This only describes robots rules; access terms still need human review."
+      }
+    },
+    {
+      "id": "dhet-tvet",
+      "name": "DHET public TVET colleges",
+      "pathway_categories": [
+        "TVET"
+      ],
+      "source_role": "REGULATOR_DIRECTORY",
+      "official_url": "https://www.dhet.gov.za/SitePages/TVETColleges.aspx",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Directory only; college-specific applications.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Directory only; college-specific applications.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.dhet.gov.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED",
+        "robots_path_notes": "robots.txt returned User-agent: * with an empty Disallow value. This only describes robots rules; access terms still need human review."
+      }
+    },
+    {
+      "id": "dhet-phei",
+      "name": "DHET private higher education institution register",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "REGULATOR_REGISTER",
+      "official_url": "https://www.dhet.gov.za/Registers_DocLib/Annexure%20A%20Register%20%20Private%20Higher%20Education%20Institutions%2006%20July%202026.pdf",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Validate registration; separately check CHE and SAQA programme evidence.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 168,
+      "refresh_method": "Check the DHET DocRegisters index weekly for a newer dated PDF; do not download or parse until site-specific access review is approved.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Official DHET PHEI register PDF dated 06 July 2026. Registration validation only; registered qualifications must be checked and the correct quality-assurance framework selected. Research identified, not runtime verified.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "PDF_BATCH_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Official downloadable register discovered in research; site-specific robots.txt and access terms have not yet been reviewed. PDF download/parse remains disabled until that review is recorded.",
+        "robots_txt_url": "https://www.dhet.gov.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED",
+        "robots_path_notes": "robots.txt returned User-agent: * with an empty Disallow value. This only describes robots rules; access terms still need human review."
+      },
+      "register_index_url": "https://dhet.gov.za/SitePages/DocRegisters.aspx"
+    },
+    {
+      "id": "dhet-private-fet",
+      "name": "DHET private colleges register (private FET / TVET)",
+      "pathway_categories": [
+        "TVET"
+      ],
+      "source_role": "REGULATOR_REGISTER",
+      "official_url": "https://www.dhet.gov.za/Registers_DocLib/Register%20of%20Private%20Colleges%20%2030%20November%202026.pdf",
+      "application_url": null,
+      "application_method": "This register validates registration scope only. Verify current college, programme accreditation, intake, eligibility, deadline and application route separately; it is not an application portal.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Official DHET private-colleges PDF dated 30 November 2026; Section A lists cancelled registrations and Section B active registrations. Occupational qualifications may require separate QCTO/SETA accreditation evidence.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; URL points to the specific researched PDF version, not a live opportunity.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 168,
+      "refresh_method": "Check the DHET DocRegisters index weekly for a newer monthly PDF; do not download or parse until site-specific access review is approved.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require active registration evidence and correct programme quality-assurance evidence before recommending a provider.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Specific PDF version only; monitor the DHET register index for later dated PDF releases.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "PDF_BATCH_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Official downloadable register discovered in research; site-specific robots.txt and access terms have not yet been reviewed. PDF download/parse remains disabled until that review is recorded.",
+        "robots_txt_url": "https://www.dhet.gov.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED",
+        "robots_path_notes": "robots.txt returned User-agent: * with an empty Disallow value. This only describes robots rules; access terms still need human review."
+      },
+      "register_index_url": "https://dhet.gov.za/SitePages/DocRegisters.aspx"
+    },
+    {
+      "id": "che",
+      "name": "Council on Higher Education",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "ACCREDITATION_AUTHORITY",
+      "official_url": "https://www.che.ac.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Accreditation evidence; not an application portal.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Accreditation evidence; not an application portal.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.che.ac.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_RESTRICTED_PATHS",
+        "robots_path_notes": "Root path is not disallowed. robots.txt disallows /admin/, /search/, /user/login, /user/register, /user/password, and other listed paths. Public root only; no automated approval implied."
+      }
+    },
+    {
+      "id": "saqa",
+      "name": "South African Qualifications Authority",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "QUALIFICATIONS_REGISTER",
+      "official_url": "https://allqs.saqa.org.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Qualification/NQF evidence; not proof of provider accreditation or open intake.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Qualification/NQF evidence; not proof of provider accreditation or open intake.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://allqs.saqa.org.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "NOT_FOUND",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404; access permission remains unknown. Research report says no automated ALLQS integration absent SAQA engagement."
+      }
+    },
+    {
+      "id": "qcto",
+      "name": "Quality Council for Trades and Occupations",
+      "pathway_categories": [
+        "SETA_LEARNERSHIPS"
+      ],
+      "source_role": "OCCUPATIONAL_QUALIFICATIONS_AUTHORITY",
+      "official_url": "https://www.qcto.org.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Verify occupational qualifications and delivery context.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Verify occupational qualifications and delivery context.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.qcto.org.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "NOT_FOUND",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404; access permission remains unknown. Airtable embed terms/access remain unconfirmed."
+      }
+    },
+    {
+      "id": "umalusi",
+      "name": "Umalusi",
+      "pathway_categories": [
+        "TVET"
+      ],
+      "source_role": "QUALITY_ASSURANCE_AUTHORITY",
+      "official_url": "https://www.umalusi.org.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Quality assurance for qualifications within its mandate; not degree accreditation.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Quality assurance for qualifications within its mandate; not degree accreditation.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.umalusi.org.za/robots.txt",
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "NOT_CHECKED",
+        "robots_path_notes": "Not checked in this research pass. Fail closed until checked."
+      }
+    },
+    {
+      "id": "nsfas",
+      "name": "National Student Financial Aid Scheme",
+      "pathway_categories": [
+        "BURSARY_FUNDING"
+      ],
+      "source_role": "FUNDING_AUTHORITY",
+      "official_url": "https://nsfas.org.za/content/how-to-apply.html",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Official funding route; no Kingsmen integration authorization recorded.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Official how-to-apply page. The 2027 window was researched as closed on 31 October 2026; confirm current official status before candidate display. Automated scraping/crawling/deep-linking prohibited absent express written consent.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "PROHIBITED",
+        "status": "PROHIBITED",
+        "basis": "NSFAS Standard Terms and Conditions prohibit automated collection/monitoring without express written consent. Use official static navigation only; do not crawl, scrape, deep-link, prefill, or submit. Source evidence: https://profprod.nsfas.org.za/documents/legal/NSFAS%20Standard%20Terms%20and%20Conditions.pdf",
+        "robots_txt_url": "https://nsfas.org.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "NOT_FOUND_TERMS_BLOCK_AUTOMATION",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404. Independent NSFAS Standard Terms prohibit automated collection/monitoring without express written consent; automation remains hard-blocked regardless of robots result."
+      }
+    },
+    {
+      "id": "sayouth",
+      "name": "SA Youth / Harambee",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "YOUTH_OPPORTUNITY_PLATFORM",
+      "official_url": "https://sayouth.mobi",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "PARTNER_API_REQUIRES_ACCESS_APPROVAL",
+      "integration_evidence": "Research identified a partner API; Kingsmen access and submission permission still require approval.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Research identified a partner API; Kingsmen access and submission permission still require approval.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "PARTNER_API_ONLY",
+        "status": "AGREEMENT_REQUIRED",
+        "basis": "SA Youth terms require use of the partner API; scraping outside that API is prohibited. Kingsmen partner authorization/key and consent workflow are not recorded, so no integration may run. API docs: https://developers.sayouth.org.za/Home/ApiDocs?version=2.0",
+        "robots_txt_url": "https://sayouth.mobi/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "cache_limit_hours": 24,
+        "profile_data_refresh_requires_active_member": true,
+        "candidate_data_consent_required": true,
+        "robots_check_status": "NOT_FOUND_PARTNER_API_ONLY",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404. SA Youth content must be obtained through its authorized partner API; generic web crawling remains blocked."
+      },
+      "integration_reference_url": "https://developers.sayouth.org.za/Home/ApiDocs?version=2.0"
+    },
+    {
+      "id": "essa",
+      "name": "Employment Services of South Africa",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "GOVERNMENT_EMPLOYMENT_PLATFORM",
+      "official_url": "https://essa.labour.gov.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Potential MoU route; no Kingsmen agreement recorded.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Potential MoU route; no Kingsmen agreement recorded.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "AGREEMENT_REQUIRED",
+        "basis": "No documented public API was evidenced; institutional agreement required before automated ingestion. The displayed URL is a navigation anchor only.",
+        "robots_txt_url": "https://essa.labour.gov.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "FETCH_ERROR",
+        "robots_path_notes": "robots.txt fetch failed at the public-web retrieval layer; no permission inferred. ESSA API/partner access remains unverified."
+      }
+    },
+    {
+      "id": "gcra",
+      "name": "Gauteng City Region Academy",
+      "pathway_categories": [
+        "BURSARY_FUNDING"
+      ],
+      "source_role": "PROVINCIAL_FUNDING_SOURCE",
+      "official_url": "https://gcrabursary.gauteng.gov.za/Home/About",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Gauteng priority; each bursary call requires dated evidence.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Official GCRA bursary portal; research found no announced 2027 opening as of 18 December 2026. Treat as not-yet-open until primary evidence says otherwise.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://gcrabursary.gauteng.gov.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": false,
+        "reviewed_at": null,
+        "robots_check_status": "BLOCKED_ALL_PATHS",
+        "robots_path_notes": "robots.txt states User-Agent: * Disallow: /. No automated fetch."
+      }
+    },
+    {
+      "id": "cao",
+      "name": "Central Applications Office",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "REGIONAL_APPLICATION_INTERMEDIARY",
+      "official_url": "https://www.cao.ac.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Preserve one Kingsmen parent application with programme-choice child records.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Preserve one Kingsmen parent application with programme-choice child records.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.cao.ac.za/robots.txt",
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "NOT_CHECKED",
+        "robots_path_notes": "Not checked in this research pass. Fail closed until checked."
+      }
+    },
+    {
+      "id": "cas",
+      "name": "Central Application Service / DHET",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "GOVERNMENT_APPLICATION_SUPPORT",
+      "official_url": "https://www.dhet.gov.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "CAS-specific current endpoint must be verified before candidate-facing use.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "CAS-specific current endpoint must be verified before candidate-facing use.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.dhet.gov.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED",
+        "robots_path_notes": "robots.txt returned User-agent: * with an empty Disallow value. This only describes robots rules; access terms still need human review."
+      }
+    },
+    {
+      "id": "dpsa",
+      "name": "DPSA Public Service Vacancy Circular",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "GOVERNMENT_VACANCY_SOURCE",
+      "official_url": "https://www.dpsa.gov.za/newsroom/psvc/",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Already listed in repo; circular is discovery, not a universal submission endpoint.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Already listed in repo; circular is discovery, not a universal submission endpoint.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.dpsa.gov.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "NOT_FOUND",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404; access permission unknown."
+      }
+    },
+    {
+      "id": "services-seta",
+      "name": "Services SETA",
+      "pathway_categories": [
+        "SETA_LEARNERSHIPS"
+      ],
+      "source_role": "SECTOR_EDUCATION_TRAINING_AUTHORITY",
+      "official_url": "https://www.servicesseta.org.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "SETA-specific notices; provider routes vary.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "SETA-specific notices; provider routes vary.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.servicesseta.org.za/robots.txt",
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "NOT_CHECKED",
+        "robots_path_notes": "Not checked in this research pass. Fail closed until checked."
+      }
+    },
+    {
+      "id": "merseta",
+      "name": "merSETA",
+      "pathway_categories": [
+        "APPRENTICESHIPS"
+      ],
+      "source_role": "SECTOR_EDUCATION_TRAINING_AUTHORITY",
+      "official_url": "https://www.merseta.org.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "SETA-specific notices; no unified SETA API established.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "SETA-specific notices; no unified SETA API established.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.merseta.org.za/robots.txt",
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "NOT_CHECKED",
+        "robots_path_notes": "Not checked in this research pass. Fail closed until checked."
+      }
+    },
+    {
+      "id": "mqa",
+      "name": "Mining Qualifications Authority",
+      "pathway_categories": [
+        "SETA_LEARNERSHIPS"
+      ],
+      "source_role": "SECTOR_EDUCATION_TRAINING_AUTHORITY",
+      "official_url": "https://www.mqa.org.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Initial source lead; verify current domain, calls and application route.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Initial source lead; verify current domain, calls and application route.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.mqa.org.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "FETCH_ERROR",
+        "robots_path_notes": "robots.txt retrieval failed at the public-web retrieval layer; access permission unknown."
+      }
+    },
+    {
+      "id": "uj",
+      "name": "University of Johannesburg",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "PUBLIC_UNIVERSITY_PROVIDER",
+      "official_url": "https://www.uj.ac.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Verify current admissions portal and programme-level opening/deadline.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Verify current admissions portal and programme-level opening/deadline.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.uj.ac.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_CONTENT_SIGNAL_REVIEW",
+        "robots_path_notes": "robots.txt says Allow: /, but Content-Signal gives search=yes, ai-train=no, use=reference and does not grant ai-input. Keep source manual-only until source usage/terms have been reviewed."
+      }
+    },
+    {
+      "id": "up",
+      "name": "University of Pretoria",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "PUBLIC_UNIVERSITY_PROVIDER",
+      "official_url": "https://www.up.ac.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Verify current admissions portal and programme-level opening/deadline.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Verify current admissions portal and programme-level opening/deadline.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.up.ac.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_RESTRICTED_PATHS",
+        "robots_path_notes": "Root path is not disallowed. robots.txt blocks /admin/, /search/, /user/login, /user/register and other listed paths; do not treat this as broad permission."
+      }
+    },
+    {
+      "id": "wits",
+      "name": "University of the Witwatersrand",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "PUBLIC_UNIVERSITY_PROVIDER",
+      "official_url": "https://www.wits.ac.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Verify current admissions portal and programme-level opening/deadline.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Verify current admissions portal and programme-level opening/deadline.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.wits.ac.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_RESTRICTED_PATHS",
+        "robots_path_notes": "Retrieved robots text disallows /admintest/; output format was unusual, so terms/access review remains necessary."
+      }
+    },
+    {
+      "id": "unisa",
+      "name": "University of South Africa",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "PUBLIC_UNIVERSITY_PROVIDER",
+      "official_url": "https://www.unisa.ac.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Verify current admissions portal and programme-level opening/deadline.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Verify current admissions portal and programme-level opening/deadline.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.unisa.ac.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "NOT_FOUND",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404; access permission unknown."
+      }
+    },
+    {
+      "id": "westcol",
+      "name": "Western TVET College",
+      "pathway_categories": [
+        "TVET"
+      ],
+      "source_role": "PUBLIC_TVET_PROVIDER",
+      "official_url": "https://www.westcol.co.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Mogale City/Gauteng priority; verify specific campus, programme and intake.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Mogale City/Gauteng priority; verify specific campus, programme and intake.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.westcol.co.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_CANONICAL_REDIRECT",
+        "robots_path_notes": "robots.txt request redirected to westcol.co.za and disallows /wp-admin/ while allowing wp-admin/admin-ajax.php. Source homepage also needs canonical redirect handling before any fetch.",
+        "robots_final_url": "https://westcol.co.za/robots.txt"
+      }
+    },
+    {
+      "id": "swgc",
+      "name": "South West Gauteng TVET College",
+      "pathway_categories": [
+        "TVET"
+      ],
+      "source_role": "PUBLIC_TVET_PROVIDER",
+      "official_url": "https://www.swgc.co.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Gauteng priority; verify specific programme and intake.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Gauteng priority; verify specific programme and intake.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.swgc.co.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_RESTRICTED_PATHS",
+        "robots_path_notes": "robots.txt disallows /wp-admin/ and allows admin-ajax only; public root is not disallowed. Terms review remains outstanding."
+      }
+    },
+    {
+      "id": "ewc",
+      "name": "Ekurhuleni West TVET College",
+      "pathway_categories": [
+        "TVET"
+      ],
+      "source_role": "PUBLIC_TVET_PROVIDER",
+      "official_url": "https://www.ewc.edu.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Research identified official college application route; Kingsmen integration not authorized.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Research identified official college application route; Kingsmen integration not authorized.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.ewc.edu.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "NOT_FOUND",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404; access permission unknown."
+      }
+    },
+    {
+      "id": "eduvos",
+      "name": "Eduvos",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "PRIVATE_HEI_PROVIDER",
+      "official_url": "https://www.eduvos.com",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Must verify DHET registration, CHE accreditation and SAQA qualification status.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Must verify DHET registration, CHE accreditation and SAQA qualification status.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.eduvos.com/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED",
+        "robots_path_notes": "robots.txt includes Allow: /; site terms/use permissions still require review before any Kingsmen automation."
+      }
+    },
+    {
+      "id": "stadio",
+      "name": "STADIO Higher Education",
+      "pathway_categories": [
+        "HIGHER_EDUCATION"
+      ],
+      "source_role": "PRIVATE_HEI_PROVIDER",
+      "official_url": "https://stadio.ac.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Must verify DHET registration, CHE accreditation and SAQA qualification status.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Must verify DHET registration, CHE accreditation and SAQA qualification status.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://stadio.ac.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_RESTRICTED_PATHS",
+        "robots_path_notes": "Root path is not disallowed; robots.txt blocks admin, search, user login/register and other listed paths. Terms review remains outstanding."
+      }
+    },
+    {
+      "id": "shoprite",
+      "name": "Shoprite Group Careers",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "EMPLOYER_CAREERS_SOURCE",
+      "official_url": "https://www.shoprite.jobs",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Existing repo source; role-level requirements/deadlines must be checked.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Existing repo source; role-level requirements/deadlines must be checked.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.shoprite.jobs/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_CANONICAL_REDIRECT",
+        "robots_path_notes": "robots.txt request redirected to apply.shoprite.jobs and has an empty Disallow. Source homepage redirect must be reviewed before fetching.",
+        "robots_final_url": "https://apply.shoprite.jobs/robots.txt"
+      }
+    },
+    {
+      "id": "pnp",
+      "name": "Pick n Pay Careers",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "EMPLOYER_CAREERS_SOURCE",
+      "official_url": "https://www.pnp.co.za/careers",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Existing repo source; role-level requirements/deadlines must be checked.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Existing repo source; role-level requirements/deadlines must be checked.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.pnp.co.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": false,
+        "reviewed_at": null,
+        "robots_check_status": "RATE_AND_TIME_CONSTRAINTS",
+        "robots_path_notes": "robots.txt indicates one page per 10 seconds, Crawl-delay 10, and visit-time 0400-0845 UTC. Current generic fetcher does not enforce that schedule/rate policy, so automation is not allowed by this implementation."
+      }
+    },
+    {
+      "id": "boxer",
+      "name": "Boxer Careers",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "EMPLOYER_CAREERS_SOURCE",
+      "official_url": "https://www.boxer.co.za/careers",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Existing repo source; role-level requirements/deadlines must be checked.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Existing repo source; role-level requirements/deadlines must be checked.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.boxer.co.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "FETCH_ERROR",
+        "robots_path_notes": "robots.txt retrieval returned empty content; access permission unknown."
+      }
+    },
+    {
+      "id": "clicks",
+      "name": "Clicks Group Careers",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "EMPLOYER_CAREERS_SOURCE",
+      "official_url": "https://clicksgroup.simplify.hr",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Existing repo source; ATS host does not grant Kingsmen integration permission.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Existing repo source; ATS host does not grant Kingsmen integration permission.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://clicksgroup.simplify.hr/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "FETCH_ERROR",
+        "robots_path_notes": "robots.txt retrieval could not validate the supplied URL; access permission unknown."
+      }
+    },
+    {
+      "id": "dischem",
+      "name": "Dis-Chem Careers",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "EMPLOYER_CAREERS_SOURCE",
+      "official_url": "https://dischem.simplify.hr",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Existing repo source; ATS host does not grant Kingsmen integration permission.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Existing repo source; ATS host does not grant Kingsmen integration permission.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://dischem.simplify.hr/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_RESTRICTED_PATHS",
+        "robots_path_notes": "robots.txt disallows /Vacancy/Apply/*; don't fetch those paths. Keep source manual-only until terms/path rules are reviewed."
+      }
+    },
+    {
+      "id": "pnet",
+      "name": "PNet South Africa",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "JOB_BOARD_DISCOVERY_SOURCE",
+      "official_url": "https://www.pnet.co.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Discovery only; verify vacancy against employer source before recommendation.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Discovery only; verify vacancy against employer source before recommendation.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.pnet.co.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": false,
+        "reviewed_at": null,
+        "robots_check_status": "LISTING_PATHS_DISALLOWED",
+        "robots_path_notes": "robots.txt disallows major job listing paths (including /jobs/full-time/, /jobs/part-time/, /jobs/work-from-home/), plus apply/search/admin routes. No automated job-listing fetch."
+      }
+    },
+    {
+      "id": "careers24",
+      "name": "Careers24 South Africa",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "JOB_BOARD_DISCOVERY_SOURCE",
+      "official_url": "https://www.careers24.com",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Discovery only; verify vacancy against employer source before recommendation.",
+      "verification_status": "EXISTING_REPO_SOURCE_RESEARCH_IDENTIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Discovery only; verify vacancy against employer source before recommendation.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.careers24.com/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "NO_WILDCARD_GROUP",
+        "robots_path_notes": "robots.txt retrieved with explicit restrictions for named user-agents but no wildcard group. This is not a terms grant; source remains manual-only pending review."
+      }
+    },
+    {
+      "id": "mogale-city",
+      "name": "Mogale City Local Municipality",
+      "pathway_categories": [
+        "EMPLOYMENT",
+        "INTERNSHIPS"
+      ],
+      "source_role": "LOCAL_GOVERNMENT_EMPLOYER",
+      "official_url": "https://www.mogalecity.gov.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Local priority lead; current vacancy page and route need live verification.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "GAUTENG_PRIORITY",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Local priority lead; current vacancy page and route need live verification.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://www.mogalecity.gov.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_CANONICAL_REDIRECT",
+        "robots_path_notes": "robots.txt request redirected to mogalecity.gov.za and states User-agent: * Allow: /. Terms review remains outstanding.",
+        "robots_final_url": "https://mogalecity.gov.za/robots.txt"
+      }
+    },
+    {
+      "id": "fundiconnect",
+      "name": "FundiConnect",
+      "pathway_categories": [
+        "BURSARY_FUNDING"
+      ],
+      "source_role": "FUNDING_DISCOVERY_SOURCE",
+      "official_url": "https://fundiconnect.co.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Discovery only; confirm funder rules at funder source.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Discovery only; confirm funder rules at funder source.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": "https://fundiconnect.co.za/robots.txt",
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "NOT_CHECKED",
+        "robots_path_notes": "Not checked in this research pass. Fail closed until checked."
+      }
+    },
+    {
+      "id": "nsfas-accommodation",
+      "name": "NSFAS accommodation information",
+      "pathway_categories": [
+        "ACCOMMODATION"
+      ],
+      "source_role": "ACCOMMODATION_SUPPORT_SOURCE",
+      "official_url": "https://www.nsfas.org.za",
+      "application_url": null,
+      "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
+      "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
+      "integration_evidence": "Verify current accredited-provider rules; no booking/submission integration recorded.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; this entry is a source lead, not a live opportunity record.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 24,
+      "refresh_method": "Daily permitted reachability/content check; record timestamp and evidence; review material changes and source failures.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Verify current accredited-provider rules; no booking/submission integration recorded.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "PROHIBITED",
+        "status": "PROHIBITED",
+        "basis": "NSFAS Standard Terms and Conditions prohibit automated collection/monitoring without express written consent. Use official static navigation only; do not crawl, scrape, deep-link, prefill, or submit. Source evidence: https://profprod.nsfas.org.za/documents/legal/NSFAS%20Standard%20Terms%20and%20Conditions.pdf",
+        "robots_txt_url": "https://www.nsfas.org.za/robots.txt",
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "robots_check_status": "NOT_FOUND_TERMS_BLOCK_AUTOMATION",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404. Independent NSFAS Standard Terms prohibit automated collection/monitoring without express written consent; automation remains hard-blocked regardless of robots result."
+      }
+    }
+  ],
+  "provenance": {
+    "research_run_id": "01a28996-7a20-7ef1-8140-02943a8d6b48",
+    "research_report_url": "https://agent.tinyfish.ai/research/01a28996-7a20-7ef1-8140-02943a8d6b48",
+    "research_completed_at": "2026-12-18",
+    "code_baseline_commit": "cb1b98243d46c9a790030af041f78113558e3f30",
+    "limitations": [
+      "Source records are authority/discovery anchors, not opportunity records.",
+      "No record proves open status, programme accreditation, candidate eligibility, or provider receipt.",
+      "Provider-specific application endpoints and submission permissions require individual verification.",
+      "This seed is not yet exhaustive; nationwide institution-by-institution expansion remains required.",
+      "Application URLs are intentionally null until the exact official application endpoint is verified; the official_url is a source anchor, not an application link.",
+      "The register is research data, not a live opportunity catalogue.",
+      "No automated source fetch is enabled until site-specific access policy and robots status are reviewed and approved.",
+      "NSFAS automation is prohibited absent express written consent; SA Youth must use its partner API, never generic scraping.",
+      "DHET register PDFs are specific dated versions and must be discovered/diffed only after access review."
+    ],
+    "robots_access_review": {
+      "checked_at": "2026-12-19T16:41:03.642Z",
+      "evidence_window": "2026-12-19",
+      "method": "Read-only public GET of each exact source-host /robots.txt. HTTP 404/empty/proxy/invalid-url are recorded as unknown, never interpreted as permission.",
+      "limitations": [
+        "robots.txt is not a substitute for website terms, authorization, partner agreements, or legal review.",
+        "All sources remain MANUAL_ONLY / NOT_REVIEWED except hard blocks and specialized modes already declared in access_policy.",
+        "The current generic fetcher does not implement arbitrary robots path matching or source-specific rate/time constraints; sources with such constraints are not approved for automatic fetching."
+      ]
+    }
+  }
+}

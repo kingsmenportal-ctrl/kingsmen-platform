@@ -10,17 +10,13 @@ const cors = {
 const MAX_HTML_BYTES = 512_000;
 const MAX_LINKS_PER_SOURCE = 25;
 const FRESHNESS_HOURS = 24;
+const ROBOTS_REVIEW_MAX_AGE_MS = 7 * 24 * 3600_000;
+const ACCESS_REVIEW_MAX_AGE_MS = 30 * 24 * 3600_000;
+const GENERIC_AUTOMATION_BLOCKED_HOSTS = ["nsfas.org.za", "sayouth.mobi", "sayouth.org.za", "sayouth.co.za", "sayouthopportunities.co.za"];
 const KEYWORDS = /opportunit|vacanc|career|job|learnership|internship|apprentice|bursar|funding|admission|apply|programme|program|scholarship|tvet|university|college/i;
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: cors });
-}
-function tokenRole(req: Request): string {
-  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  try {
-    const payload = token.split(".")[1];
-    return JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/"))).role ?? "";
-  } catch { return ""; }
 }
 function canonicalHttps(input: string): URL | null {
   try {
@@ -33,6 +29,37 @@ function canonicalHttps(input: string): URL | null {
 }
 function withinAuthority(host: string, authority: string): boolean {
   return host === authority || host.endsWith("." + authority);
+}
+function sourcePolicySkipReason(authority: any, base: URL, now = new Date()): string | null {
+  const host = base.hostname.toLowerCase().replace(/\\.$/, "");
+  if (GENERIC_AUTOMATION_BLOCKED_HOSTS.some(domain => withinAuthority(host, domain))) {
+    return host.endsWith("nsfas.org.za")
+      ? "SKIPPED_SOURCE_POLICY_PROHIBITS_AUTOMATION"
+      : "SKIPPED_PARTNER_API_OR_AUTHORIZED_CHANNEL_REQUIRED";
+  }
+  if (authority.ingestion_mode === "PROHIBITED" || authority.access_policy_status === "PROHIBITED") {
+    return "SKIPPED_SOURCE_POLICY_PROHIBITS_AUTOMATION";
+  }
+  if (authority.ingestion_mode === "PARTNER_API_ONLY") return "SKIPPED_PARTNER_API_REQUIRED";
+  if (authority.ingestion_mode === "PDF_BATCH_ONLY") return "SKIPPED_SPECIALIZED_PDF_INGESTION_REQUIRED";
+  if (authority.ingestion_mode !== "PUBLIC_HTML_LINK_DISCOVERY") return "SKIPPED_MANUAL_ONLY";
+  if (authority.access_policy_status !== "APPROVED") return "SKIPPED_ACCESS_REVIEW_REQUIRED";
+  if (authority.robots_allows_public_fetch !== true || !authority.robots_txt_checked_at || !authority.access_policy_reviewed_at) {
+    return "SKIPPED_ROBOTS_OR_ACCESS_REVIEW_MISSING";
+  }
+  const robotsUrl = canonicalHttps(authority.robots_txt_url ?? "");
+  if (!robotsUrl || robotsUrl.hostname.toLowerCase() !== base.hostname.toLowerCase() || robotsUrl.pathname !== "/robots.txt") {
+    return "SKIPPED_ROBOTS_REVIEW_HOST_MISMATCH";
+  }
+  const robotsAt = Date.parse(authority.robots_txt_checked_at);
+  const policyAt = Date.parse(authority.access_policy_reviewed_at);
+  if (!Number.isFinite(robotsAt) || now.getTime() - robotsAt > ROBOTS_REVIEW_MAX_AGE_MS || robotsAt > now.getTime()) {
+    return "SKIPPED_ROBOTS_REVIEW_STALE";
+  }
+  if (!Number.isFinite(policyAt) || now.getTime() - policyAt > ACCESS_REVIEW_MAX_AGE_MS || policyAt > now.getTime()) {
+    return "SKIPPED_ACCESS_REVIEW_STALE";
+  }
+  return null;
 }
 function inferSector(text: string, authorityType = ""): string {
   const value = (text + " " + authorityType).toLowerCase();
@@ -93,6 +120,8 @@ function extractLinks(html: string, pageUrl: URL, authorityHost: string) {
 async function inspectAuthority(authority: any, supabase: any) {
   const base = canonicalHttps(authority.base_url);
   if (!authority.active || !base) return { authority_ref: authority.authority_ref, status: "SKIPPED_INVALID_OR_INACTIVE", created: 0, skipped: 0 };
+  const policySkip = sourcePolicySkipReason(authority, base);
+  if (policySkip) return { authority_ref: authority.authority_ref, status: policySkip, created: 0, skipped: 0 };
   const authorityHost = base.hostname.toLowerCase();
   const checkedAt = new Date();
   try {
@@ -169,8 +198,10 @@ Deno.serve(async (req: Request) => {
   if (!url || !key || !anonKey) return json({ status: "CONFIGURATION_ERROR", reason: "SUPABASE_SERVICE_CONFIGURATION_MISSING" }, 500);
 
   const bearer = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  const callerRole = tokenRole(req);
-  if (callerRole !== "service_role") {
+  // Never trust an unverified JWT payload for privilege escalation. Only the exact
+  // server-held service-role secret may bypass the reviewer lookup; all other
+  // bearer tokens must be validated by Supabase Auth and mapped to an active reviewer.
+  if (bearer !== key) {
     const authClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: userData, error: authError } = await authClient.auth.getUser(bearer);
     if (authError || !userData.user) return json({ status: "UNAUTHENTICATED" }, 401);
@@ -190,7 +221,7 @@ Deno.serve(async (req: Request) => {
   });
   if (runError) return json({ status: "DATABASE_ERROR", reason: "INGESTION_RUN_CREATE_FAILED" }, 500);
   const { data: authorities, error: authorityError } = await supabase.from("opportunity_source_authorities")
-    .select("authority_ref,authority_name,authority_type,base_url,active,sector_scope")
+    .select("authority_ref,authority_name,authority_type,base_url,active,sector_scope,ingestion_mode,access_policy_status,access_policy_basis,access_policy_reviewed_at,robots_txt_url,robots_txt_checked_at,robots_allows_public_fetch")
     .eq("active", true).order("authority_ref").limit(100);
   if (authorityError) {
     await supabase.from("n15_ingestion_runs").update({ status: "FAILED", finished_at: new Date().toISOString(), summary: { error: "AUTHORITY_READ_FAILED" } }).eq("run_ref", runRef);
@@ -202,14 +233,21 @@ Deno.serve(async (req: Request) => {
     results.push(...await Promise.all(batch.map((authority: any) => inspectAuthority(authority, supabase))));
   }
   const sourcesSucceeded = results.filter(x => ["FETCHED", "FETCHED_NO_CANDIDATE_LINKS"].includes(x.status)).length;
+  const policySkips = results.filter(x => String(x.status).startsWith("SKIPPED_")).length;
+  const attempted = results.length - policySkips;
   const created = results.reduce((n, x) => n + (x.created ?? 0), 0);
   const updated = results.reduce((n, x) => n + (x.updated ?? 0), 0);
   const skipped = results.reduce((n, x) => n + (x.skipped ?? 0), 0);
-  const status = sourcesSucceeded === results.length ? "COMPLETED" : sourcesSucceeded > 0 ? "PARTIAL" : "FAILED";
+  const status = attempted === 0 || sourcesSucceeded === attempted
+    ? "COMPLETED"
+    : sourcesSucceeded > 0 ? "PARTIAL" : "FAILED";
   const summary = {
-    run_ref: runRef, status, sources_checked: results.length, sources_succeeded: sourcesSucceeded,
+    run_ref: runRef, status, sources_checked: results.length, sources_attempted: attempted,
+    sources_skipped_by_policy: policySkips, sources_succeeded: sourcesSucceeded,
     observations_created: created, observations_updated: updated, observations_skipped: skipped,
-    review_required: created + updated, published_opportunities_created: 0, results
+    review_required: created + updated, published_opportunities_created: 0,
+    policy_note: attempted === 0 ? "No source was fetched because none has a current approved access policy; this is a safe no-op, not a source-health assertion." : "Only sources with a current approved access review and robots.txt permission are fetched.",
+    results
   };
   const { error: finishError } = await supabase.from("n15_ingestion_runs").update({
     status, sources_checked: results.length, sources_succeeded: sourcesSucceeded,
