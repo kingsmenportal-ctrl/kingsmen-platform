@@ -39,6 +39,17 @@ BEGIN
   END IF;
 END $$;
 
+ALTER TABLE public.opportunity_source_authorities ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS opportunity_source_authorities_all ON public.opportunity_source_authorities;
+DROP POLICY IF EXISTS opportunity_source_authorities_service_role_all ON public.opportunity_source_authorities;
+CREATE POLICY opportunity_source_authorities_service_role_all
+  ON public.opportunity_source_authorities FOR ALL TO service_role
+  USING (true) WITH CHECK (true);
+REVOKE ALL ON TABLE public.opportunity_source_authorities FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.opportunity_source_authorities TO service_role;
+
+-- Source access decisions are security-sensitive policy metadata; callers must use
+-- the authorized operator Edge Function rather than self-approving a source row.
 CREATE INDEX IF NOT EXISTS opportunity_source_authorities_access_gate_idx
   ON public.opportunity_source_authorities(active, ingestion_mode, access_policy_status);
 
