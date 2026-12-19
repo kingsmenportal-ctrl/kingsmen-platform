@@ -69,9 +69,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.dhet.gov.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED",
+        "robots_path_notes": "robots.txt returned User-agent: * with an empty Disallow value. This only describes robots rules; access terms still need human review."
       }
     },
     {
@@ -104,9 +106,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.dhet.gov.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED",
+        "robots_path_notes": "robots.txt returned User-agent: * with an empty Disallow value. This only describes robots rules; access terms still need human review."
       }
     },
     {
@@ -139,9 +143,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Official downloadable register discovered in research; site-specific robots.txt and access terms have not yet been reviewed. PDF download/parse remains disabled until that review is recorded.",
         "robots_txt_url": "https://www.dhet.gov.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED",
+        "robots_path_notes": "robots.txt returned User-agent: * with an empty Disallow value. This only describes robots rules; access terms still need human review."
       },
       "register_index_url": "https://dhet.gov.za/SitePages/DocRegisters.aspx"
     },
@@ -175,9 +181,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Official downloadable register discovered in research; site-specific robots.txt and access terms have not yet been reviewed. PDF download/parse remains disabled until that review is recorded.",
         "robots_txt_url": "https://www.dhet.gov.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED",
+        "robots_path_notes": "robots.txt returned User-agent: * with an empty Disallow value. This only describes robots rules; access terms still need human review."
       },
       "register_index_url": "https://dhet.gov.za/SitePages/DocRegisters.aspx"
     },
@@ -211,9 +219,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.che.ac.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_RESTRICTED_PATHS",
+        "robots_path_notes": "Root path is not disallowed. robots.txt disallows /admin/, /search/, /user/login, /user/register, /user/password, and other listed paths. Public root only; no automated approval implied."
       }
     },
     {
@@ -246,9 +256,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://allqs.saqa.org.za/robots.txt",
-        "robots_txt_checked_at": null,
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "NOT_FOUND",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404; access permission remains unknown. Research report says no automated ALLQS integration absent SAQA engagement."
       }
     },
     {
@@ -281,9 +293,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.qcto.org.za/robots.txt",
-        "robots_txt_checked_at": null,
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "NOT_FOUND",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404; access permission remains unknown. Airtable embed terms/access remain unconfirmed."
       }
     },
     {
@@ -318,7 +332,9 @@
         "robots_txt_url": "https://www.umalusi.org.za/robots.txt",
         "robots_txt_checked_at": null,
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "NOT_CHECKED",
+        "robots_path_notes": "Not checked in this research pass. Fail closed until checked."
       }
     },
     {
@@ -351,9 +367,11 @@
         "status": "PROHIBITED",
         "basis": "NSFAS Standard Terms and Conditions prohibit automated collection/monitoring without express written consent. Use official static navigation only; do not crawl, scrape, deep-link, prefill, or submit. Source evidence: https://profprod.nsfas.org.za/documents/legal/NSFAS%20Standard%20Terms%20and%20Conditions.pdf",
         "robots_txt_url": "https://nsfas.org.za/robots.txt",
-        "robots_txt_checked_at": null,
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "NOT_FOUND_TERMS_BLOCK_AUTOMATION",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404. Independent NSFAS Standard Terms prohibit automated collection/monitoring without express written consent; automation remains hard-blocked regardless of robots result."
       }
     },
     {
@@ -387,12 +405,14 @@
         "status": "AGREEMENT_REQUIRED",
         "basis": "SA Youth terms require use of the partner API; scraping outside that API is prohibited. Kingsmen partner authorization/key and consent workflow are not recorded, so no integration may run. API docs: https://developers.sayouth.org.za/Home/ApiDocs?version=2.0",
         "robots_txt_url": "https://sayouth.mobi/robots.txt",
-        "robots_txt_checked_at": null,
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
         "robots_allows_public_fetch": null,
         "reviewed_at": null,
         "cache_limit_hours": 24,
         "profile_data_refresh_requires_active_member": true,
-        "candidate_data_consent_required": true
+        "candidate_data_consent_required": true,
+        "robots_check_status": "NOT_FOUND_PARTNER_API_ONLY",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404. SA Youth content must be obtained through its authorized partner API; generic web crawling remains blocked."
       },
       "integration_reference_url": "https://developers.sayouth.org.za/Home/ApiDocs?version=2.0"
     },
@@ -427,9 +447,11 @@
         "status": "AGREEMENT_REQUIRED",
         "basis": "No documented public API was evidenced; institutional agreement required before automated ingestion. The displayed URL is a navigation anchor only.",
         "robots_txt_url": "https://essa.labour.gov.za/robots.txt",
-        "robots_txt_checked_at": null,
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "FETCH_ERROR",
+        "robots_path_notes": "robots.txt fetch failed at the public-web retrieval layer; no permission inferred. ESSA API/partner access remains unverified."
       }
     },
     {
@@ -462,9 +484,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://gcrabursary.gauteng.gov.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": false,
+        "reviewed_at": null,
+        "robots_check_status": "BLOCKED_ALL_PATHS",
+        "robots_path_notes": "robots.txt states User-Agent: * Disallow: /. No automated fetch."
       }
     },
     {
@@ -499,7 +523,9 @@
         "robots_txt_url": "https://www.cao.ac.za/robots.txt",
         "robots_txt_checked_at": null,
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "NOT_CHECKED",
+        "robots_path_notes": "Not checked in this research pass. Fail closed until checked."
       }
     },
     {
@@ -532,9 +558,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.dhet.gov.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED",
+        "robots_path_notes": "robots.txt returned User-agent: * with an empty Disallow value. This only describes robots rules; access terms still need human review."
       }
     },
     {
@@ -568,9 +596,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.dpsa.gov.za/robots.txt",
-        "robots_txt_checked_at": null,
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "NOT_FOUND",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404; access permission unknown."
       }
     },
     {
@@ -605,7 +635,9 @@
         "robots_txt_url": "https://www.servicesseta.org.za/robots.txt",
         "robots_txt_checked_at": null,
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "NOT_CHECKED",
+        "robots_path_notes": "Not checked in this research pass. Fail closed until checked."
       }
     },
     {
@@ -640,7 +672,9 @@
         "robots_txt_url": "https://www.merseta.org.za/robots.txt",
         "robots_txt_checked_at": null,
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "NOT_CHECKED",
+        "robots_path_notes": "Not checked in this research pass. Fail closed until checked."
       }
     },
     {
@@ -673,9 +707,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.mqa.org.za/robots.txt",
-        "robots_txt_checked_at": null,
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "FETCH_ERROR",
+        "robots_path_notes": "robots.txt retrieval failed at the public-web retrieval layer; access permission unknown."
       }
     },
     {
@@ -708,9 +744,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.uj.ac.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_CONTENT_SIGNAL_REVIEW",
+        "robots_path_notes": "robots.txt says Allow: /, but Content-Signal gives search=yes, ai-train=no, use=reference and does not grant ai-input. Keep source manual-only until source usage/terms have been reviewed."
       }
     },
     {
@@ -743,9 +781,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.up.ac.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_RESTRICTED_PATHS",
+        "robots_path_notes": "Root path is not disallowed. robots.txt blocks /admin/, /search/, /user/login, /user/register and other listed paths; do not treat this as broad permission."
       }
     },
     {
@@ -778,9 +818,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.wits.ac.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_RESTRICTED_PATHS",
+        "robots_path_notes": "Retrieved robots text disallows /admintest/; output format was unusual, so terms/access review remains necessary."
       }
     },
     {
@@ -813,9 +855,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.unisa.ac.za/robots.txt",
-        "robots_txt_checked_at": null,
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "NOT_FOUND",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404; access permission unknown."
       }
     },
     {
@@ -848,9 +892,12 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.westcol.co.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_CANONICAL_REDIRECT",
+        "robots_path_notes": "robots.txt request redirected to westcol.co.za and disallows /wp-admin/ while allowing wp-admin/admin-ajax.php. Source homepage also needs canonical redirect handling before any fetch.",
+        "robots_final_url": "https://westcol.co.za/robots.txt"
       }
     },
     {
@@ -883,9 +930,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.swgc.co.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_RESTRICTED_PATHS",
+        "robots_path_notes": "robots.txt disallows /wp-admin/ and allows admin-ajax only; public root is not disallowed. Terms review remains outstanding."
       }
     },
     {
@@ -918,9 +967,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.ewc.edu.za/robots.txt",
-        "robots_txt_checked_at": null,
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "NOT_FOUND",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404; access permission unknown."
       }
     },
     {
@@ -953,9 +1004,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.eduvos.com/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED",
+        "robots_path_notes": "robots.txt includes Allow: /; site terms/use permissions still require review before any Kingsmen automation."
       }
     },
     {
@@ -988,9 +1041,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://stadio.ac.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_RESTRICTED_PATHS",
+        "robots_path_notes": "Root path is not disallowed; robots.txt blocks admin, search, user login/register and other listed paths. Terms review remains outstanding."
       }
     },
     {
@@ -1024,9 +1079,12 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.shoprite.jobs/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_CANONICAL_REDIRECT",
+        "robots_path_notes": "robots.txt request redirected to apply.shoprite.jobs and has an empty Disallow. Source homepage redirect must be reviewed before fetching.",
+        "robots_final_url": "https://apply.shoprite.jobs/robots.txt"
       }
     },
     {
@@ -1060,9 +1118,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.pnp.co.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": false,
+        "reviewed_at": null,
+        "robots_check_status": "RATE_AND_TIME_CONSTRAINTS",
+        "robots_path_notes": "robots.txt indicates one page per 10 seconds, Crawl-delay 10, and visit-time 0400-0845 UTC. Current generic fetcher does not enforce that schedule/rate policy, so automation is not allowed by this implementation."
       }
     },
     {
@@ -1096,9 +1156,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.boxer.co.za/robots.txt",
-        "robots_txt_checked_at": null,
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "FETCH_ERROR",
+        "robots_path_notes": "robots.txt retrieval returned empty content; access permission unknown."
       }
     },
     {
@@ -1132,9 +1194,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://clicksgroup.simplify.hr/robots.txt",
-        "robots_txt_checked_at": null,
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "FETCH_ERROR",
+        "robots_path_notes": "robots.txt retrieval could not validate the supplied URL; access permission unknown."
       }
     },
     {
@@ -1168,9 +1232,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://dischem.simplify.hr/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_RESTRICTED_PATHS",
+        "robots_path_notes": "robots.txt disallows /Vacancy/Apply/*; don't fetch those paths. Keep source manual-only until terms/path rules are reviewed."
       }
     },
     {
@@ -1204,9 +1270,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.pnet.co.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": false,
+        "reviewed_at": null,
+        "robots_check_status": "LISTING_PATHS_DISALLOWED",
+        "robots_path_notes": "robots.txt disallows major job listing paths (including /jobs/full-time/, /jobs/part-time/, /jobs/work-from-home/), plus apply/search/admin routes. No automated job-listing fetch."
       }
     },
     {
@@ -1240,9 +1308,11 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.careers24.com/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "NO_WILDCARD_GROUP",
+        "robots_path_notes": "robots.txt retrieved with explicit restrictions for named user-agents but no wildcard group. This is not a terms grant; source remains manual-only pending review."
       }
     },
     {
@@ -1276,9 +1346,12 @@
         "status": "NOT_REVIEWED",
         "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
         "robots_txt_url": "https://www.mogalecity.gov.za/robots.txt",
-        "robots_txt_checked_at": null,
-        "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
+        "robots_allows_public_fetch": true,
+        "reviewed_at": null,
+        "robots_check_status": "ALLOWED_WITH_CANONICAL_REDIRECT",
+        "robots_path_notes": "robots.txt request redirected to mogalecity.gov.za and states User-agent: * Allow: /. Terms review remains outstanding.",
+        "robots_final_url": "https://mogalecity.gov.za/robots.txt"
       }
     },
     {
@@ -1313,7 +1386,9 @@
         "robots_txt_url": "https://fundiconnect.co.za/robots.txt",
         "robots_txt_checked_at": null,
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "NOT_CHECKED",
+        "robots_path_notes": "Not checked in this research pass. Fail closed until checked."
       }
     },
     {
@@ -1346,9 +1421,11 @@
         "status": "PROHIBITED",
         "basis": "NSFAS Standard Terms and Conditions prohibit automated collection/monitoring without express written consent. Use official static navigation only; do not crawl, scrape, deep-link, prefill, or submit. Source evidence: https://profprod.nsfas.org.za/documents/legal/NSFAS%20Standard%20Terms%20and%20Conditions.pdf",
         "robots_txt_url": "https://www.nsfas.org.za/robots.txt",
-        "robots_txt_checked_at": null,
+        "robots_txt_checked_at": "2026-12-19T16:41:03.642Z",
         "robots_allows_public_fetch": null,
-        "reviewed_at": null
+        "reviewed_at": null,
+        "robots_check_status": "NOT_FOUND_TERMS_BLOCK_AUTOMATION",
+        "robots_path_notes": "robots.txt retrieval returned HTTP 404. Independent NSFAS Standard Terms prohibit automated collection/monitoring without express written consent; automation remains hard-blocked regardless of robots result."
       }
     }
   ],
@@ -1367,6 +1444,16 @@
       "No automated source fetch is enabled until site-specific access policy and robots status are reviewed and approved.",
       "NSFAS automation is prohibited absent express written consent; SA Youth must use its partner API, never generic scraping.",
       "DHET register PDFs are specific dated versions and must be discovered/diffed only after access review."
-    ]
+    ],
+    "robots_access_review": {
+      "checked_at": "2026-12-19T16:41:03.642Z",
+      "evidence_window": "2026-12-19",
+      "method": "Read-only public GET of each exact source-host /robots.txt. HTTP 404/empty/proxy/invalid-url are recorded as unknown, never interpreted as permission.",
+      "limitations": [
+        "robots.txt is not a substitute for website terms, authorization, partner agreements, or legal review.",
+        "All sources remain MANUAL_ONLY / NOT_REVIEWED except hard blocks and specialized modes already declared in access_policy.",
+        "The current generic fetcher does not implement arbitrary robots path matching or source-specific rate/time constraints; sources with such constraints are not approved for automatic fetching."
+      ]
+    }
   }
 }
