@@ -2,8 +2,8 @@
   "schema": "kingsmen.opportunity-source-register.v1",
   "title": "Kingsmen National Opportunity Source Register",
   "jurisdiction": "ZA",
-  "prepared_at": "2026-12-18",
-  "status": "SEED_REGISTER_RESEARCHED_NOT_RUNTIME_VERIFIED",
+  "prepared_at": "2026-12-19",
+  "status": "RESEARCHED_SOURCE_REGISTER_WITH_ACCESS_POLICY_GATES_NOT_RUNTIME_VERIFIED",
   "purpose": "Source-of-truth index for discovery and verification. This register is not itself a catalogue of open opportunities and never authorizes provider submissions.",
   "product_contract": {
     "core_pathways": [
@@ -33,7 +33,7 @@
       "timezone": "Africa/Johannesburg",
       "required_behavior": "Fetch only permitted public pages/APIs, record checked_at and evidence, diff meaningful changes, flag stale/failed sources, and route uncertainty to manual review.",
       "failure_behavior": "Fail closed: failed or stale refresh must not leave an opportunity presented as newly verified or open.",
-      "operational_status": "POLICY_DEFINED_SCHEDULER_NOT_YET_RUNTIME_PROVEN"
+      "operational_status": "SCHEDULER_NOT_IMPLEMENTED_OR_RUNTIME_PROVEN"
     },
     "submission_policy": "Listing a source does not authorize submission. Direct submission requires documented provider API/agreement, candidate-specific consent, required founder approval, and a tested integration. Otherwise use Kingsmen preparation and a transparent assisted/manual route.",
     "privacy_policy": "Source discovery and refresh must not send candidate personal data. Apply POPIA purpose limitation and data minimization."
@@ -63,7 +63,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Directory only; resolve institution admissions route separately.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "dhet-tvet",
@@ -89,7 +98,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Directory only; college-specific applications.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "dhet-phei",
@@ -98,7 +116,7 @@
         "HIGHER_EDUCATION"
       ],
       "source_role": "REGULATOR_REGISTER",
-      "official_url": "https://www.dhet.gov.za",
+      "official_url": "https://www.dhet.gov.za/Registers_DocLib/Annexure%20A%20Register%20%20Private%20Higher%20Education%20Institutions%2006%20July%202026.pdf",
       "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "NOT_AN_APPLICATION_PORTAL",
@@ -114,8 +132,52 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Validate registration; separately check CHE and SAQA programme evidence.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "notes": "Official DHET PHEI register PDF dated 06 July 2026. Registration validation only; registered qualifications must be checked and the correct quality-assurance framework selected. Research identified, not runtime verified.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "PDF_BATCH_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Official downloadable register discovered in research; site-specific robots.txt and access terms have not yet been reviewed. PDF download/parse remains disabled until that review is recorded.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "id": "dhet-private-fet",
+      "name": "DHET private colleges register (private FET / TVET)",
+      "pathway_categories": [
+        "TVET"
+      ],
+      "source_role": "REGULATOR_REGISTER",
+      "official_url": "https://www.dhet.gov.za/Registers_DocLib/Register%20of%20Private%20Colleges%20%2030%20November%202026.pdf",
+      "application_url": null,
+      "application_method": "This register validates registration scope only. Verify current college, programme accreditation, intake, eligibility, deadline and application route separately; it is not an application portal.",
+      "submission_mode": "NOT_AN_APPLICATION_PORTAL",
+      "integration_evidence": "Official DHET private-colleges PDF dated 30 November 2026; Section A lists cancelled registrations and Section B active registrations. Occupational qualifications may require separate QCTO/SETA accreditation evidence.",
+      "verification_status": "RESEARCH_IDENTIFIED_NOT_RUNTIME_VERIFIED",
+      "evidence_basis": "TinyFish national source research completed 2026-12-18; URL points to the specific researched PDF version, not a live opportunity.",
+      "checked_at": "2026-12-18",
+      "refresh_interval_hours": 720,
+      "refresh_method": "Check DHET DocRegisters page for a newer register, then download/diff-parse only after site access review; retain publication date and file hash.",
+      "regional_scope": "NATIONAL",
+      "candidate_safe_rules": [
+        "Do not infer that an opportunity is open from this source record.",
+        "Require active registration evidence and correct programme quality-assurance evidence before recommending a provider.",
+        "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
+      ],
+      "notes": "Specific PDF version only; monitor the DHET register index for later dated PDF releases.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "PDF_BATCH_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Official downloadable register discovered in research; site-specific robots.txt and access terms have not yet been reviewed. PDF download/parse remains disabled until that review is recorded.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "che",
@@ -141,7 +203,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Accreditation evidence; not an application portal.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "saqa",
@@ -167,7 +238,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Qualification/NQF evidence; not proof of provider accreditation or open intake.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "qcto",
@@ -193,7 +273,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Verify occupational qualifications and delivery context.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "umalusi",
@@ -219,7 +308,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Quality assurance for qualifications within its mandate; not degree accreditation.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "nsfas",
@@ -228,7 +326,7 @@
         "BURSARY_FUNDING"
       ],
       "source_role": "FUNDING_AUTHORITY",
-      "official_url": "https://www.nsfas.org.za",
+      "official_url": "https://nsfas.org.za/content/how-to-apply.html",
       "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
@@ -244,8 +342,17 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Official funding route; no Kingsmen integration authorization recorded.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "notes": "Official how-to-apply page. The 2027 window was researched as closed on 31 October 2026; confirm current official status before candidate display. Automated scraping/crawling/deep-linking prohibited absent express written consent.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "PROHIBITED",
+        "status": "PROHIBITED",
+        "basis": "NSFAS Standard Terms and Conditions prohibit automated collection/monitoring without express written consent. Use official static navigation only; do not crawl, scrape, deep-link, prefill, or submit. Source evidence: https://profprod.nsfas.org.za/documents/legal/NSFAS%20Standard%20Terms%20and%20Conditions.pdf",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "sayouth",
@@ -272,7 +379,20 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Research identified a partner API; Kingsmen access and submission permission still require approval.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "PARTNER_API_ONLY",
+        "status": "AGREEMENT_REQUIRED",
+        "basis": "SA Youth terms require use of the partner API; scraping outside that API is prohibited. Kingsmen partner authorization/key and consent workflow are not recorded, so no integration may run. API docs: https://developers.sayouth.org.za/Home/ApiDocs?version=2.0",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null,
+        "cache_limit_hours": 24,
+        "profile_data_refresh_requires_active_member": true,
+        "candidate_data_consent_required": true
+      },
+      "integration_reference_url": "https://developers.sayouth.org.za/Home/ApiDocs?version=2.0"
     },
     {
       "id": "essa",
@@ -299,7 +419,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Potential MoU route; no Kingsmen agreement recorded.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "AGREEMENT_REQUIRED",
+        "basis": "No documented public API was evidenced; institutional agreement required before automated ingestion. The displayed URL is a navigation anchor only.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "gcra",
@@ -308,7 +437,7 @@
         "BURSARY_FUNDING"
       ],
       "source_role": "PROVINCIAL_FUNDING_SOURCE",
-      "official_url": "https://gcra.gauteng.gov.za",
+      "official_url": "https://gcrabursary.gauteng.gov.za/Home/About",
       "application_url": null,
       "application_method": "Verify the source-specific application route, current eligibility requirements and deadline; Kingsmen can prepare and track within its own journey.",
       "submission_mode": "ASSISTED_ONLY_UNLESS_WRITTEN_AUTHORIZATION",
@@ -324,8 +453,17 @@
         "Require official source evidence, explicit eligibility rules, a verified deadline or explicit no-deadline basis, and freshness before status OPEN.",
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
-      "notes": "Gauteng priority; each bursary call requires dated evidence.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "notes": "Official GCRA bursary portal; research found no announced 2027 opening as of 18 December 2026. Treat as not-yet-open until primary evidence says otherwise.",
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "cao",
@@ -351,7 +489,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Preserve one Kingsmen parent application with programme-choice child records.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "cas",
@@ -377,7 +524,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "CAS-specific current endpoint must be verified before candidate-facing use.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "dpsa",
@@ -404,7 +560,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Already listed in repo; circular is discovery, not a universal submission endpoint.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "services-seta",
@@ -430,7 +595,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "SETA-specific notices; provider routes vary.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "merseta",
@@ -456,7 +630,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "SETA-specific notices; no unified SETA API established.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "mqa",
@@ -482,7 +665,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Initial source lead; verify current domain, calls and application route.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "uj",
@@ -508,7 +700,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Verify current admissions portal and programme-level opening/deadline.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "up",
@@ -534,7 +735,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Verify current admissions portal and programme-level opening/deadline.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "wits",
@@ -560,7 +770,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Verify current admissions portal and programme-level opening/deadline.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "unisa",
@@ -586,7 +805,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Verify current admissions portal and programme-level opening/deadline.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "westcol",
@@ -612,7 +840,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Mogale City/Gauteng priority; verify specific campus, programme and intake.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "swgc",
@@ -638,7 +875,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Gauteng priority; verify specific programme and intake.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "ewc",
@@ -664,7 +910,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Research identified official college application route; Kingsmen integration not authorized.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "eduvos",
@@ -690,7 +945,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Must verify DHET registration, CHE accreditation and SAQA qualification status.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "stadio",
@@ -716,7 +980,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Must verify DHET registration, CHE accreditation and SAQA qualification status.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "shoprite",
@@ -743,7 +1016,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Existing repo source; role-level requirements/deadlines must be checked.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "pnp",
@@ -770,7 +1052,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Existing repo source; role-level requirements/deadlines must be checked.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "boxer",
@@ -797,7 +1088,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Existing repo source; role-level requirements/deadlines must be checked.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "clicks",
@@ -824,7 +1124,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Existing repo source; ATS host does not grant Kingsmen integration permission.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "dischem",
@@ -851,7 +1160,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Existing repo source; ATS host does not grant Kingsmen integration permission.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "pnet",
@@ -878,7 +1196,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Discovery only; verify vacancy against employer source before recommendation.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "careers24",
@@ -905,7 +1232,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Discovery only; verify vacancy against employer source before recommendation.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "mogale-city",
@@ -932,7 +1268,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Local priority lead; current vacancy page and route need live verification.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "fundiconnect",
@@ -958,7 +1303,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Discovery only; confirm funder rules at funder source.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "MANUAL_ONLY",
+        "status": "NOT_REVIEWED",
+        "basis": "Site-specific terms and robots.txt have not been reviewed and recorded. No automated fetch is authorized until a human records and approves the access review.",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     },
     {
       "id": "nsfas-accommodation",
@@ -984,7 +1338,16 @@
         "Never submit externally unless provider authorization, candidate-specific consent and required founder approval are recorded."
       ],
       "notes": "Verify current accredited-provider rules; no booking/submission integration recorded.",
-      "application_url_status": "NOT_YET_VERIFIED"
+      "application_url_status": "NOT_YET_VERIFIED",
+      "access_policy": {
+        "mode": "PROHIBITED",
+        "status": "PROHIBITED",
+        "basis": "NSFAS Standard Terms and Conditions prohibit automated collection/monitoring without express written consent. Use official static navigation only; do not crawl, scrape, deep-link, prefill, or submit. Source evidence: https://profprod.nsfas.org.za/documents/legal/NSFAS%20Standard%20Terms%20and%20Conditions.pdf",
+        "robots_txt_url": null,
+        "robots_txt_checked_at": null,
+        "robots_allows_public_fetch": null,
+        "reviewed_at": null
+      }
     }
   ],
   "provenance": {
@@ -993,12 +1356,15 @@
     "research_completed_at": "2026-12-18",
     "code_baseline_commit": "cb1b98243d46c9a790030af041f78113558e3f30",
     "limitations": [
-      "URLs have not all been live HTTP-checked in this session.",
       "Source records are authority/discovery anchors, not opportunity records.",
       "No record proves open status, programme accreditation, candidate eligibility, or provider receipt.",
       "Provider-specific application endpoints and submission permissions require individual verification.",
       "This seed is not yet exhaustive; nationwide institution-by-institution expansion remains required.",
-      "Application URLs are intentionally null until the exact official application endpoint is verified; the official_url is a source anchor, not an application link."
+      "Application URLs are intentionally null until the exact official application endpoint is verified; the official_url is a source anchor, not an application link.",
+      "The register is research data, not a live opportunity catalogue.",
+      "No automated source fetch is enabled until site-specific access policy and robots status are reviewed and approved.",
+      "NSFAS automation is prohibited absent express written consent; SA Youth must use its partner API, never generic scraping.",
+      "DHET register PDFs are specific dated versions and must be discovered/diffed only after access review."
     ]
   }
 }
