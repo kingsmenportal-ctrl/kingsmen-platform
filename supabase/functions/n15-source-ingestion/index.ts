@@ -12,7 +12,7 @@ const MAX_LINKS_PER_SOURCE = 25;
 const FRESHNESS_HOURS = 24;
 const ROBOTS_REVIEW_MAX_AGE_MS = 7 * 24 * 3600_000;
 const ACCESS_REVIEW_MAX_AGE_MS = 30 * 24 * 3600_000;
-const GENERIC_AUTOMATION_BLOCKED_HOSTS = ["nsfas.org.za", "sayouth.mobi", "sayouth.org.za"];
+const GENERIC_AUTOMATION_BLOCKED_HOSTS = ["nsfas.org.za", "sayouth.mobi", "sayouth.org.za", "sayouth.co.za", "sayouthopportunities.co.za"];
 const KEYWORDS = /opportunit|vacanc|career|job|learnership|internship|apprentice|bursar|funding|admission|apply|programme|program|scholarship|tvet|university|college/i;
 
 function json(body: unknown, status = 200) {
