@@ -15,7 +15,7 @@ type DocumentRecord = {
   checksumRecorded?:boolean; sha256_hex?:string; uploadedAt?:string|null; uploaded_at?:string|null;
   application_id?:string|null; preparation_item_id?:string|null;
 };
-type DocResponse = { ok?:boolean; ready?:boolean; error?:string; status?:string; code?:string;
+type DocResponse = { ok?:boolean; ready?:boolean; error?:string; detail?:string; status?:string; code?:string;
   documents?:DocumentRecord[]; document?:DocumentRecord; signedUploadUrl?:string; signedUploadToken?:string;
   signed_download_url?:string; signedReadUrl?:string; message?:string; documentId?:string };
 function token():string|null {
