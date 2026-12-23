@@ -36,7 +36,7 @@ Deno.serve(async(req:Request)=>{
  if(payload.action!=="mark_read")return reply(400,{error:"Supported action is mark_read."},origin);
  const id=typeof payload.message_id==="string"?payload.message_id:"";
  if(!UUID.test(id))return reply(400,{error:"Message reference is invalid."},origin);
- const {data,messageError}=await service.from("candidate_messages").update({read_at:new Date().toISOString(),delivery_status:"READ"}).eq("id",id).eq("candidate_id",link.candidate_id).in("direction",["OUTBOUND","SYSTEM"]).in("delivery_status",["SENT","DELIVERED","READ"]).select("id,read_at,delivery_status").maybeSingle();
+ const {data,error:messageError}=await service.from("candidate_messages").update({read_at:new Date().toISOString(),delivery_status:"READ"}).eq("id",id).eq("candidate_id",link.candidate_id).in("direction",["OUTBOUND","SYSTEM"]).in("delivery_status",["SENT","DELIVERED","READ"]).select("id,read_at,delivery_status").maybeSingle();
  if(messageError){console.error("candidate inbox mark-read failed",messageError.code??"unknown");return reply(503,{error:"The message read status could not be saved."},origin);}
  if(!data)return reply(404,{error:"That message is not available to this account or is not yet delivered."},origin);
  return reply(200,{ok:true,message:data},origin);
