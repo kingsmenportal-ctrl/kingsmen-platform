@@ -194,8 +194,7 @@ values
    'Official notice checked 2026-12-23 states the vacancy list covers promotional educator posts and applications close Thursday 14 January 2027 at 15:00; the notice refers applicants to the detailed district vacancy list.',
    'OFFICIAL_VERIFIED', 'VERIFIED', now(), '2027-01-14 15:00:00+02', now()+interval '24 hours', now(),
    array['https://mpeducation.mpg.gov.za/PF/Vacancies/2026/Notice%20NOVEMBER%202026%20OPEN%20VACANCY%20LIST%20NOTICE.pdf'],
-   'The exact posts and role-level eligibility are not contained in this notice and must be reconciled before candidate-facing recommendation.');
-
+   'The exact posts and role-level eligibility are not contained in this notice and must be reconciled before candidate-facing recommendation.')
 on conflict (observation_ref) do update set
   authority_ref=excluded.authority_ref, source_url=excluded.source_url, source_title=excluded.source_title,
   sector=excluded.sector, observed_claim=excluded.observed_claim, source_confidence=excluded.source_confidence,
