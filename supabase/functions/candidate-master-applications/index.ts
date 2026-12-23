@@ -463,6 +463,20 @@ Deno.serve(async (req: Request) => {
           return reply(400, { ok: false, code: "CAO_CHOICE_FIELDS_INVALID", error: "Enter a choice number from 1 to 6, institution and programme names, an optional programme code, and an optional HTTPS source link." }, origin);
         }
         const slot = Number(choiceNumber);
+        const { data: duplicate, error: duplicateError } = await admin
+          .from("cao_choice_items")
+          .select("id,choice_number")
+          .eq("candidate_application_id", applicationId)
+          .eq("candidate_id", identity.candidate.id)
+          .neq("choice_number", slot)
+          .ilike("institution_name", institutionName)
+          .ilike("programme_name", programmeName)
+          .limit(1)
+          .maybeSingle();
+        if (duplicateError) throw new Error("CAO_CHOICE_DUPLICATE_LOOKUP_FAILED");
+        if (duplicate) {
+          return reply(409, { ok: false, code: "CAO_CHOICE_DUPLICATE", error: "That institution and programme already appear as another choice under this parent application." }, origin);
+        }
         const { data: existing, error: existingError } = await admin
           .from("cao_choice_items")
           .select("id,cao_choice_ref,choice_number,choice_status")
