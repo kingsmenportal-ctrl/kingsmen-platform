@@ -5,7 +5,7 @@ import { dirname } from 'node:path';
 import { evaluateMainBranchProtection } from './main-branch-protection-policy.mjs';
 
 const repository = process.env.GITHUB_REPOSITORY;
-const token = process.env.KINGSMEN_GITHUB_ADMIN_READ_TOKEN ?? process.env.GITHUB_TOKEN;
+const token = process.env.KINGSMEN_GITHUB_ADMIN_READ_TOKEN;
 const apiUrl = process.env.GITHUB_API_URL ?? 'https://api.github.com';
 const rulesetName = 'main-branch-protection';
 const branch = 'main';
@@ -74,10 +74,10 @@ async function api(path) {
   });
 }
 
-if (!repository || !token) {
+if (!repository || !token || !token.trim()) {
   const report = await finish(
     'BLOCKED_MISSING_GITHUB_CONTEXT_OR_TOKEN',
-    blockedChecks('GITHUB_REPOSITORY and the workflow-provided GITHUB_TOKEN are required.')
+    blockedChecks('GITHUB_REPOSITORY and the owner-managed KINGSMEN_GITHUB_ADMIN_READ_TOKEN are required.')
   );
   console.log(JSON.stringify(report, null, 2));
   process.exit(1);
@@ -96,7 +96,7 @@ if (!listResponse.ok) {
   const status = listResponse.status === 401 || listResponse.status === 403
     ? 'UNVERIFIED_PERMISSION_DENIED'
     : 'BLOCKED_GITHUB_API_ERROR';
-  const report = await finish(status, blockedChecks('The workflow token could not read repository rulesets. Verify the Actions administration:read token permission.'), {
+  const report = await finish(status, blockedChecks('The workflow token could not read repository rulesets. The owner-managed token has the repository Administration: read permission.'), {
     httpStatus: listResponse.status
   });
   console.log(JSON.stringify(report, null, 2));
@@ -134,7 +134,7 @@ if (!detailResponse.ok) {
   const status = detailResponse.status === 401 || detailResponse.status === 403
     ? 'UNVERIFIED_PERMISSION_DENIED'
     : 'BLOCKED_RULESET_DETAILS_UNAVAILABLE';
-  const report = await finish(status, blockedChecks('The workflow token could not read the full main ruleset. Verify the Actions administration:read token permission.'), {
+  const report = await finish(status, blockedChecks('The workflow token could not read the full main ruleset. The owner-managed token has the repository Administration: read permission.'), {
     httpStatus: detailResponse.status,
     rulesetId: candidate.id
   });
