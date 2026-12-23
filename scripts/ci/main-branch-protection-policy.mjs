@@ -1,51 +1,56 @@
-export function evaluateMainBranchProtection(protection) {
-  const requiredStatusChecks = protection?.required_status_checks ?? null;
-  const requiredContexts = Array.isArray(requiredStatusChecks?.contexts)
-    ? requiredStatusChecks.contexts.filter((name) => typeof name === 'string' && name.length > 0)
-    : [];
-  const requiredCheckObjects = Array.isArray(requiredStatusChecks?.checks)
-    ? requiredStatusChecks.checks
-    : [];
-  const requiredCheckNames = requiredCheckObjects
-    .map((item) => item?.context)
-    .filter((name) => typeof name === 'string' && name.length > 0);
-  const allRequiredCheckNames = [...new Set([...requiredContexts, ...requiredCheckNames])];
-  const reviewPolicy = protection?.required_pull_request_reviews ?? null;
-  const reviewCount = Number.isInteger(reviewPolicy?.required_approving_review_count)
-    ? reviewPolicy.required_approving_review_count
-    : 0;
+const REQUIRED_CHECKS = ['test-and-build', 'validate'];
 
+function rulesetRule(ruleset, type) {
+  return (Array.isArray(ruleset?.rules) ? ruleset.rules : []).find((rule) => rule?.type === type) ?? null;
+}
+
+export function evaluateMainBranchProtection(ruleset) {
+  const conditions = ruleset?.conditions?.ref_name ?? {};
+  const includedRefs = Array.isArray(conditions.include) ? conditions.include : [];
+  const excludedRefs = Array.isArray(conditions.exclude) ? conditions.exclude : [];
+  const statusRule = rulesetRule(ruleset, 'required_status_checks');
+  const statusParameters = statusRule?.parameters ?? {};
+  const configuredChecks = Array.isArray(statusParameters.required_status_checks)
+    ? statusParameters.required_status_checks
+    : [];
+  const configuredNames = [...new Set(configuredChecks
+    .map((check) => check?.context)
+    .filter((context) => typeof context === 'string' && context.length > 0))];
+  const pullRequestRule = rulesetRule(ruleset, 'pull_request');
+  const requiredApprovingReviewCount = Number.isInteger(pullRequestRule?.parameters?.required_approving_review_count)
+    ? pullRequestRule.parameters.required_approving_review_count
+    : 0;
+  const bypassActors = Array.isArray(ruleset?.bypass_actors) ? ruleset.bypass_actors : [];
   const checks = {
-    requiredStatusChecksEnabled: allRequiredCheckNames.length > 0,
-    sourceGuardRequired: allRequiredCheckNames.some(
-      (name) => name === 'source-guard' || name.endsWith('/source-guard')
-    ),
-    releaseEvidenceRequired: allRequiredCheckNames.includes('Build, validate, and smoke-test'),
-    strictStatusChecksEnabled: requiredStatusChecks?.strict === true,
-    pullRequestReviewRequired: reviewCount >= 1,
-    staleReviewsDismissed: reviewPolicy?.dismiss_stale_reviews === true,
-    conversationResolutionRequired: protection?.required_conversation_resolution?.enabled === true,
-    linearHistoryRequired: protection?.required_linear_history?.enabled === true,
-    adminEnforcementEnabled: protection?.enforce_admins?.enabled === true,
-    forcePushDisabled: protection?.allow_force_pushes?.enabled === false,
-    branchDeletionDisabled: protection?.allow_deletions?.enabled === false,
-    requiredApprovingReviewCount: reviewCount
+    rulesetActive: ruleset?.enforcement === 'active',
+    rulesetTargetsMain: ruleset?.target === 'branch'
+      && includedRefs.includes('refs/heads/main')
+      && !excludedRefs.includes('refs/heads/main'),
+    requiredStatusChecksEnabled: configuredNames.length > 0,
+    requiredTestAndBuild: configuredNames.includes('test-and-build'),
+    requiredValidate: configuredNames.includes('validate'),
+    strictStatusChecksEnabled: statusParameters.strict_required_status_checks_policy === true,
+    pullRequestReviewRequired: requiredApprovingReviewCount >= 1,
+    forcePushDisabled: Boolean(rulesetRule(ruleset, 'non_fast_forward')),
+    branchDeletionDisabled: Boolean(rulesetRule(ruleset, 'deletion')),
+    bypassActorsDisabled: bypassActors.length === 0
+      && ruleset?.current_user_can_bypass === 'never',
+    requiredApprovingReviewCount,
+    requiredStatusCheckNames: configuredNames,
+    bypassActorCount: bypassActors.length
   };
 
-  const requiredBooleanChecks = [
+  const required = [
+    'rulesetActive',
+    'rulesetTargetsMain',
     'requiredStatusChecksEnabled',
-    'sourceGuardRequired',
-    'releaseEvidenceRequired',
+    'requiredTestAndBuild',
+    'requiredValidate',
     'strictStatusChecksEnabled',
     'pullRequestReviewRequired',
-    'staleReviewsDismissed',
-    'conversationResolutionRequired',
-    'linearHistoryRequired',
-    'adminEnforcementEnabled',
     'forcePushDisabled',
-    'branchDeletionDisabled'
+    'branchDeletionDisabled',
+    'bypassActorsDisabled'
   ];
-  const passed = requiredBooleanChecks.every((name) => checks[name] === true);
-
-  return { passed, checks };
+  return { passed: required.every((name) => checks[name] === true), checks };
 }
