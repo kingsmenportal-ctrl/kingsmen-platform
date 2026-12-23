@@ -83,12 +83,14 @@ export default function CandidateOpportunityMatchesPage() {
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       const token = getAccessToken();
+      const authRaw = window.localStorage.getItem("sb-euhubhhnumtibbyufghm-auth-token");
+      const userId = authRaw ? JSON.parse(authRaw)?.user?.id : null;
       if (!url || !anonKey) throw new Error("Saving is not configured for this deployment.");
-      if (!token) throw new Error("Sign in before saving an opportunity.");
+      if (!token || !userId) throw new Error("Sign in before saving an opportunity.");
       const response = await fetch(`${url.replace(/\\/$/, "")}/rest/v1/candidate_saved_opportunities?on_conflict=user_id,match_ref`, {
         method: "POST",
         headers: { apikey: anonKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify({ match_ref: item.match_ref, opportunity_snapshot: item })
+        body: JSON.stringify({ user_id: userId, match_ref: item.match_ref, opportunity_snapshot: item })
       });
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));
