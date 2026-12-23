@@ -15,6 +15,7 @@ const institutions: Institution[] = [
   { name: "Sefako Makgatho Health Sciences University", province: "Gauteng", type: "University", url: "https://www.smu.ac.za/" },
   { name: "Sol Plaatje University", province: "Northern Cape", type: "University", url: "https://www.spu.ac.za/" },
   { name: "Stellenbosch University", province: "Western Cape", type: "University", url: "https://www.sun.ac.za/" },
+  { name: "Tshwane University of Technology", province: "Gauteng", type: "University of technology", url: "https://www.tut.ac.za/" },
   { name: "University of Cape Town", province: "Western Cape", type: "University", url: "https://www.uct.ac.za/" },
   { name: "University of Fort Hare", province: "Eastern Cape", type: "University", url: "https://www.ufh.ac.za/" },
   { name: "University of Johannesburg", province: "Gauteng", type: "University", url: "https://www.uj.ac.za/" },
@@ -56,7 +57,7 @@ export default function CandidateInstitutionsPage() {
       <header className="rounded-3xl bg-slate-950 p-6 text-white sm:p-8">
         <p className="text-xs font-bold uppercase tracking-[0.22em] text-amber-300">KINGSMEN · INSTITUTION FINDER</p>
         <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Find an institution</h1>
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-200">Search a starter list of South African public universities and open official regulator registers for broader coverage. This page is a usable starting point, not yet the complete national institution catalogue; Kingsmen has not verified current programme intakes, fees, eligibility or application deadlines here.</p>
+        <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-200">Search a starter list of South African public universities and open official regulator registers for broader coverage. The university entries are a navigation aid, not a complete institution catalogue; Kingsmen has not verified current programme intakes, fees, eligibility or application deadlines here.</p>
         <div className="mt-5 flex flex-wrap gap-2">
           <a href="/candidate/dashboard" className="rounded-xl border border-slate-500 px-4 py-3 text-sm font-bold text-white">Candidate dashboard</a>
           <a href="/candidate/opportunity-matches" className="rounded-xl bg-amber-300 px-4 py-3 text-sm font-bold text-slate-950">Verified opportunity matches</a>
