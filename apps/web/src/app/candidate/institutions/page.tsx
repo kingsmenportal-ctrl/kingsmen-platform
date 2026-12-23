@@ -8,9 +8,12 @@ type VerifiedProvider = {
   name: string;
   type: string;
   province: string | null;
-  officialUrl: string;
+  officialUrl: string | null;
   confidenceBand: string;
   verificationStatus: string;
+  directoryOnly: boolean;
+  recommendationEligible: boolean;
+  accreditationCheckRequired: boolean;
   recordUpdatedAt: string | null;
 };
 type DirectoryRecord = {
@@ -18,8 +21,11 @@ type DirectoryRecord = {
   name: string;
   province: string;
   type: string;
-  url: string;
+  url: string | null;
   source: "KINGS_MEN_REGISTER" | "STARTER_REFERENCE";
+  verificationStatus: string;
+  directoryOnly: boolean;
+  accreditationCheckRequired: boolean;
   recordUpdatedAt?: string | null;
 };
 
@@ -97,7 +103,7 @@ export default function CandidateInstitutionsPage() {
         cache: "no-store"
       });
       const body = await response.json().catch(() => ({}));
-      if (!response.ok || body.ok !== true || body.schema !== "kingsmen.public-provider-catalogue.v1") {
+      if (!response.ok || body.ok !== true || body.schema !== "kingsmen.provider-directory.v2") {
         throw new Error(body.error || "The Kingsmen provider register is unavailable (" + response.status + ").");
       }
       setVerifiedProviders(Array.isArray(body.providers) ? body.providers : []);
@@ -114,12 +120,15 @@ export default function CandidateInstitutionsPage() {
   const records = useMemo<DirectoryRecord[]>(() => {
     const combined: DirectoryRecord[] = [
       ...verifiedProviders.map((item) => ({
-        key: "verified:" + item.providerKey,
+        key: "register:" + item.providerKey,
         name: item.name,
         province: item.province || "Not recorded",
         type: providerTypeLabels[item.type] || item.type.replaceAll("_", " "),
         url: item.officialUrl,
         source: "KINGS_MEN_REGISTER" as const,
+        verificationStatus: item.verificationStatus,
+        directoryOnly: item.directoryOnly,
+        accreditationCheckRequired: item.accreditationCheckRequired,
         recordUpdatedAt: item.recordUpdatedAt
       })),
       ...institutions.map((item) => ({
@@ -128,7 +137,10 @@ export default function CandidateInstitutionsPage() {
         province: item.province,
         type: item.type,
         url: item.url,
-        source: "STARTER_REFERENCE" as const
+        source: "STARTER_REFERENCE" as const,
+        verificationStatus: "STARTER_REFERENCE",
+        directoryOnly: true,
+        accreditationCheckRequired: false
       }))
     ];
     const unique = new Map<string, DirectoryRecord>();
@@ -156,7 +168,7 @@ export default function CandidateInstitutionsPage() {
         <p className="text-xs font-bold uppercase tracking-[0.22em] text-amber-300">KINGSMEN · INSTITUTION FINDER</p>
         <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Find an institution or provider</h1>
         <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-200">
-          This finder combines records that are explicitly marked public-safe and verified in Kingsmen's provider register with a clearly labelled starter list of South African public universities. It is a provider directory, not a claim that any programme is open. Current intake, eligibility, deadline, fees and source freshness must be checked per opportunity.
+          This finder combines the Kingsmen provider register with clearly labelled starter references. Every record shows whether it is verified or directory-only and requires review. It is not a claim that a programme is open. Current intake, eligibility, deadlines, fees and source freshness must be checked per opportunity.
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           <a href="/candidate/dashboard" className="rounded-xl border border-slate-500 px-4 py-3 text-sm font-bold text-white">Candidate dashboard</a>
@@ -166,7 +178,7 @@ export default function CandidateInstitutionsPage() {
       </header>
 
       <section className="grid gap-3 sm:grid-cols-3">
-        <article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-600">Kingsmen verified provider records</p><p className="mt-1 text-3xl font-black">{catalogueLoading ? "—" : registeredCount}</p><p className="mt-2 text-xs text-slate-500">Public-safe provider records only.</p></article>
+        <article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-600">Kingsmen provider directory records</p><p className="mt-1 text-3xl font-black">{catalogueLoading ? "—" : registeredCount}</p><p className="mt-2 text-xs text-slate-500">Verified and review-required records are explicitly distinguished.</p></article>
         <article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-600">University starter references</p><p className="mt-1 text-3xl font-black">{starterCount}</p><p className="mt-2 text-xs text-slate-500">Navigation references, not programme verification.</p></article>
         <article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-600">Displayed directory records</p><p className="mt-1 text-3xl font-black">{filtered.length}</p><p className="mt-2 text-xs text-slate-500">Filtered by name, province or provider type.</p></article>
       </section>
@@ -192,15 +204,17 @@ export default function CandidateInstitutionsPage() {
           </label>
         </div>
         <p className="text-sm text-slate-600" aria-live="polite">Showing {filtered.length} of {records.length} directory records.</p>
-        {catalogueLoading && <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">Loading the Kingsmen verified provider register…</p>}
+        {catalogueLoading && <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">Loading the Kingsmen provider directory…</p>}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item) => <article key={item.key} className="flex flex-col rounded-xl border border-slate-200 p-4">
             <p className="text-xs font-bold uppercase tracking-wide text-amber-700">{item.type}</p>
             <h2 className="mt-2 font-bold text-slate-950">{item.name}</h2>
             <p className="mt-1 text-sm text-slate-600">{item.province}</p>
-            <p className="mt-3 text-xs leading-5 text-slate-500">{item.source === "KINGS_MEN_REGISTER" ? "Kingsmen record: verified and marked public-safe. This record's update time is not freshness proof for a programme intake." : "Starter reference. Confirm current institution registration on the official regulator register."}</p>
+            <p className="mt-3 text-xs leading-5 text-slate-500">{item.source === "STARTER_REFERENCE" ? "Starter reference; verify institution status on the official regulator register." : item.directoryOnly ? "Directory-only record: current registration, programme scope and official source need review. Do not treat this as a recommendation." : "Verified and marked public-safe in the Kingsmen register. The record update time is not freshness proof for a programme intake."}
+            {item.accreditationCheckRequired && <p className="mt-1 text-xs font-semibold text-amber-800">Provider/programme accreditation review required before recommendation.</p>}</p>
+            {item.verificationStatus !== "STARTER_REFERENCE" && <p className="mt-1 text-xs text-slate-500">Register status: {item.verificationStatus.replaceAll("_", " ")}</p>}
             {item.recordUpdatedAt && item.source === "KINGS_MEN_REGISTER" && <p className="mt-1 text-xs text-slate-500">Registry record updated: {new Date(item.recordUpdatedAt).toLocaleString()}</p>}
-            <a className="mt-4 inline-flex min-h-10 items-center self-start rounded-lg bg-slate-950 px-3 py-2 text-sm font-semibold text-white" href={item.url} target="_blank" rel="noopener noreferrer">Open official source ↗</a>
+            {item.url && <a className="mt-4 inline-flex min-h-10 items-center self-start rounded-lg bg-slate-950 px-3 py-2 text-sm font-semibold text-white" href={item.url} target="_blank" rel="noopener noreferrer">Open official source ↗</a>}
           </article>)}
           {filtered.length === 0 && <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-700 sm:col-span-2 lg:col-span-3">No register or starter record matches those filters. Clear the search or use the official registers below.</p>}
         </div>
