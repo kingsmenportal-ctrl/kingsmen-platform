@@ -5,7 +5,7 @@ import { dirname } from 'node:path';
 import { evaluateMainBranchProtection } from './main-branch-protection-policy.mjs';
 
 const repository = process.env.GITHUB_REPOSITORY;
-const token = process.env.GITHUB_TOKEN;
+const token = process.env.KINGSMEN_GITHUB_ADMIN_READ_TOKEN ?? process.env.GITHUB_TOKEN;
 const apiUrl = process.env.GITHUB_API_URL ?? 'https://api.github.com';
 const rulesetName = 'main-branch-protection';
 const branch = 'main';
