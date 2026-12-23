@@ -87,3 +87,41 @@ drop trigger if exists candidate_profiles_updated_at on public.candidate_profile
 create trigger candidate_profiles_updated_at before update on public.candidate_profiles for each row execute function public.set_candidate_persistence_updated_at();
 drop trigger if exists candidate_application_drafts_updated_at on public.candidate_application_drafts;
 create trigger candidate_application_drafts_updated_at before update on public.candidate_application_drafts for each row execute function public.set_candidate_persistence_updated_at();
+
+
+-- Private Document Vault: authenticated users may access only their own objects.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('candidate-documents', 'candidate-documents', false, 10485760, array['application/pdf','image/jpeg','image/png'])
+on conflict (id) do update set public = false, file_size_limit = 10485760,
+  allowed_mime_types = array['application/pdf','image/jpeg','image/png'];
+
+create table if not exists public.candidate_documents (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete cascade,
+ storage_path text not null unique,
+ original_filename text not null,
+ content_type text not null check (content_type in ('application/pdf','image/jpeg','image/png')),
+ size_bytes bigint not null check (size_bytes > 0 and size_bytes <= 10485760),
+ sha256 text not null check (sha256 ~ '^[a-f0-9]{64}$'),
+ review_status text not null default 'uploaded' check (review_status in ('uploaded','pending_review','verified','rejected')),
+ created_at timestamptz not null default now()
+);
+alter table public.candidate_documents enable row level security;
+drop policy if exists candidate_documents_self_select on public.candidate_documents;
+create policy candidate_documents_self_select on public.candidate_documents for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists candidate_documents_self_insert on public.candidate_documents;
+create policy candidate_documents_self_insert on public.candidate_documents for insert to authenticated with check (user_id = (select auth.uid()) and storage_path like user_id::text || '/%');
+drop policy if exists candidate_documents_self_delete on public.candidate_documents;
+create policy candidate_documents_self_delete on public.candidate_documents for delete to authenticated using (user_id = (select auth.uid()));
+grant select, insert, delete on public.candidate_documents to authenticated;
+revoke all on public.candidate_documents from anon;
+
+drop policy if exists candidate_documents_storage_select on storage.objects;
+create policy candidate_documents_storage_select on storage.objects for select to authenticated
+ using (bucket_id = 'candidate-documents' and (storage.foldername(name))[1] = (select auth.uid())::text);
+drop policy if exists candidate_documents_storage_insert on storage.objects;
+create policy candidate_documents_storage_insert on storage.objects for insert to authenticated
+ with check (bucket_id = 'candidate-documents' and (storage.foldername(name))[1] = (select auth.uid())::text);
+drop policy if exists candidate_documents_storage_delete on storage.objects;
+create policy candidate_documents_storage_delete on storage.objects for delete to authenticated
+ using (bucket_id = 'candidate-documents' and (storage.foldername(name))[1] = (select auth.uid())::text);
