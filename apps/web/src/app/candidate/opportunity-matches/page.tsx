@@ -95,10 +95,10 @@ export default function CandidateOpportunityMatchesPage() {
       const body = await response.json().catch(() => ({}));
       if (!response.ok || body.ok !== true) {
         const code = typeof body.code === "string" ? body.code : "";
-        const message = typeof body.error === "string" ? body.error : typeof body.message === "string" ? body.message : \`Save failed (\${response.status}).\`;
-        throw new Error(code ? \`\${message} [\${code}]\` : message);
+        const message = typeof body.error === "string" ? body.error : typeof body.message === "string" ? body.message : "Save failed (" + response.status + ").";
+        throw new Error(code ? message + " [" + code + "]" : message);
       }
-      setSaveMessage(typeof body.message === "string" ? body.message : \`Saved “\${item.title}” to your Kingsmen application workspace.\`);
+      setSaveMessage(typeof body.message === "string" ? body.message : "Saved item to your Kingsmen application workspace: " + item.title);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save this opportunity.");
     } finally {
