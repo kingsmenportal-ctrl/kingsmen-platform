@@ -24,7 +24,7 @@ function json(status: number, body: Record<string, unknown>) {
 }
 
 Deno.serve(async (request: Request) => {
-  if (request.method === "OPTIONS") return json(204, {});
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "apikey, content-type, x-client-info", "Access-Control-Max-Age": "600", "Vary": "Origin" } });
   if (request.method !== "GET") return json(405, { ok: false, error: "Method not allowed." });
   if (!URL || !SERVICE) return json(503, {
     ok: false, code: "CATALOGUE_NOT_CONFIGURED",
