@@ -220,7 +220,7 @@ begin
       and o.observation_status='VERIFIED' and o.source_confidence='OFFICIAL_VERIFIED'
       and o.last_checked_at >= now()-interval '24 hours' and o.stale_after > now()
       and r.review_required=false and r.source_confidence='OFFICIAL_VERIFIED'
-      and cardinality(r.evidence_refs)>0 and cardinality(r.rule_text)>0
+      and cardinality(r.evidence_refs)>0 and length(btrim(r.rule_text))>0
   ) then
     raise exception 'N15 West Wits source, deadline, freshness or eligibility safety postcondition failed';
   end if;
