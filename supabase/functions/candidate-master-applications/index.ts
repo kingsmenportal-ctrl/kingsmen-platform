@@ -431,6 +431,14 @@ Deno.serve(async (req: Request) => {
         return reply(409, { ok: false, code: caoParent.code, error: caoParent.message }, origin);
       }
 
+      if (action !== "list_cao_choices" && caoParent.application.status !== "DRAFT") {
+        return reply(409, {
+          ok: false,
+          code: "CAO_PARENT_NOT_EDITABLE",
+          error: "CAO choices can only be changed while the parent application remains a draft. Refresh the application status before continuing."
+        }, origin);
+      }
+
       if (action === "list_cao_choices") {
         const { data: choices, error: choiceError } = await admin
           .from("cao_choice_items")
