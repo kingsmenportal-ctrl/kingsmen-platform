@@ -26,7 +26,7 @@ const required = [
   'bypassActorsDisabled',
   'UNVERIFIED_PERMISSION_DENIED',
   'BLOCKED_MAIN_RULESET_NOT_FOUND',
-  'administration:read token permission',
+  'owner-managed token has the repository Administration: read permission',
   'reviewed: false',
   'redacted: true',
   'sha256',
@@ -58,12 +58,13 @@ const testRequirements = [
 ];
 
 const workflowRequirements = [
-  ['workflow runs on pull requests targeting main', workflow.includes('pull_request:') && workflow.includes('branches: [main]')],
+  ['workflow does not execute on pull-request code', !workflow.includes('pull_request:')],
   ['workflow runs on pushes to main', workflow.includes('push:') && workflow.includes('branches: [main]')],
   ['manual workflow dispatch remains available', workflow.includes('workflow_dispatch:')],
-  ['workflow grants the rulesets endpoint read permission', workflow.includes('administration: read')],
-  ['workflow uses the built-in GitHub Actions token', workflow.includes('GITHUB_TOKEN: ${{ github.token }}')],
-  ['workflow does not depend on the stale dedicated token secret', !workflow.includes('KINGSMEN_BRANCH_PROTECTION_READ_TOKEN')],
+  ['workflow does not request unsupported GITHUB_TOKEN administration permission', workflow.includes('permissions:\n  contents: read') && !workflow.includes('administration: read')],
+  ['workflow injects the owner-managed admin-read token', workflow.includes('KINGSMEN_GITHUB_ADMIN_READ_TOKEN: ${{ secrets.KINGSMEN_GITHUB_ADMIN_READ_TOKEN }}')],
+  ['workflow does not expose the built-in token to the capture script', !workflow.includes('GITHUB_TOKEN: ${{ github.token }}')],
+  ['workflow keeps the dedicated token out of pull-request runs', !workflow.includes('pull_request:') && workflow.includes('KINGSMEN_GITHUB_ADMIN_READ_TOKEN')],
   ['workflow invokes the read-only evidence capture script', workflow.includes('run: node scripts/ci/capture-main-branch-protection.mjs')],
   ['evidence artifact is attempted when verification blocks', workflow.includes('if: always()')],
   ['capture script does not issue protection write requests', !['PUT', 'POST', 'PATCH', 'DELETE'].some((method) => source.includes(`method: '${method}'`) || source.includes(`method: "${method}"`))]
