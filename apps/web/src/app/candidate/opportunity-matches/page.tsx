@@ -43,6 +43,8 @@ export default function CandidateOpportunityMatchesPage() {
   const [pathway, setPathway] = useState("ALL");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [saveMessage, setSaveMessage] = useState("");
+  const [savingRef, setSavingRef] = useState<string | null>(null);
 
   async function loadMatches() {
     setLoading(true);
@@ -75,6 +77,29 @@ export default function CandidateOpportunityMatchesPage() {
     }
   }
 
+  async function saveOpportunity(item: Opportunity) {
+    setError(""); setSaveMessage(""); setSavingRef(item.match_ref);
+    try {
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      const token = getAccessToken();
+      if (!url || !anonKey) throw new Error("Saving is not configured for this deployment.");
+      if (!token) throw new Error("Sign in before saving an opportunity.");
+      const response = await fetch(`${url.replace(/\\/$/, "")}/rest/v1/candidate_saved_opportunities`, {
+        method: "POST",
+        headers: { apikey: anonKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ match_ref: item.match_ref, opportunity_snapshot: item })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.message || `Save failed (${response.status}).`);
+      }
+      setSaveMessage(`Saved “${item.title}”. Find it in Saved opportunities.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save this opportunity.");
+    } finally { setSavingRef(null); }
+  }
+
   const opportunities = useMemo(() => (feed?.opportunities ?? []).filter(item =>
     pathway === "ALL" || item.pathways.includes(pathway)
   ), [feed, pathway]);
@@ -96,6 +121,7 @@ export default function CandidateOpportunityMatchesPage() {
         </div>
       </header>
 
+      {saveMessage && <section role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{saveMessage} <a className="font-bold underline" href="/candidate/saved-opportunities">View saved items</a></section>}
       {error && <section role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">{error}</section>}
       {feed?.status === "IDENTITY_REVIEW_REQUIRED" && (
         <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5">
@@ -139,8 +165,14 @@ export default function CandidateOpportunityMatchesPage() {
                     <div><dt className="inline font-semibold text-slate-800">Deadline: </dt><dd className="inline text-slate-600">{item.deadline.closes_at ? new Date(item.deadline.closes_at).toLocaleString() : item.deadline.message || "Not verified — check the official page."}</dd></div>
                     <div><dt className="inline font-semibold text-slate-800">Eligibility: </dt><dd className="inline text-slate-600">Requires candidate-specific review; not guaranteed.</dd></div>
                   </dl>
-                  <a href={item.official_link} target="_blank" rel="noopener noreferrer"
-                    className="mt-5 inline-flex rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white">Open official opportunity ↗</a>
+                  <div className="mt-5 flex flex-wrap gap-3">
+                    <a href={item.official_link} target="_blank" rel="noopener noreferrer"
+                      className="inline-flex rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white">Open official opportunity ↗</a>
+                    <button type="button" onClick={() => void saveOpportunity(item)} disabled={savingRef === item.match_ref}
+                      className="inline-flex rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold text-slate-900 disabled:opacity-50">
+                      {savingRef === item.match_ref ? "Saving…" : "Save opportunity"}
+                    </button>
+                  </div>
                 </article>
               ))}
             </section>
