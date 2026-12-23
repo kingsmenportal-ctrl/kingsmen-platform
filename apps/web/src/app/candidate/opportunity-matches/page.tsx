@@ -109,7 +109,7 @@ export default function CandidateOpportunityMatchesPage() {
       const token = getAccessToken();
       if (!url || !anonKey) throw new Error("Kingsmen's public opportunity service is not configured for this deployment.");
       if (!token) throw new Error("Sign in to browse current verified openings. Public catalogue data is available only to authenticated portal users.");
-      const response = await fetch(`${url.replace(/\\/$/, "")}/functions/v1/n15-public-opportunity-catalog`, {
+      const response = await fetch(`${url.replace(/\/$/, "")}/functions/v1/n15-public-opportunity-catalog`, {
         method: "GET",
         headers: { apikey: anonKey, Authorization: `Bearer ${token}` },
         cache: "no-store"
