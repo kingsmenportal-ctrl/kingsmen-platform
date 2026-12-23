@@ -39,6 +39,12 @@ const workspaceLinks = [
     action: "View evidence"
   },
   {
+    href: "/candidate/identity-review",
+    title: "Identity verification review",
+    description: "Request manual account-link review, submit private evidence and track the reviewer decision.",
+    action: "Review identity status"
+  },
+  {
     href: "/candidate/messages",
     title: "Message centre",
     description: "Review communication guidance and tracked updates.",
