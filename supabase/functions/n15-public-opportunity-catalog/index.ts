@@ -30,7 +30,7 @@ function json(body: unknown, status = 200, origin: string | null = null) {
   return new Response(JSON.stringify(body), { status, headers: headers(origin) });
 }
 const pathwayMap: Record<string, string> = {
-  UNIVERSITY: "HIGHER_EDUCATION", CAO: "HIGHER_EDUCATION", TVET: "TVET",
+  UNIVERSITY: "HIGHER_EDUCATION", BURSARY: "HIGHER_EDUCATION", CAO: "HIGHER_EDUCATION", TVET: "TVET",
   SETA: "SETA_LEARNERSHIPS", LEARNERSHIP: "SETA_LEARNERSHIPS",
   INTERNSHIP: "INTERNSHIPS", APPRENTICESHIP: "APPRENTICESHIPS",
   EMPLOYER: "EMPLOYMENT", EMPLOYMENT: "EMPLOYMENT"
