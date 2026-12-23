@@ -1,8 +1,8 @@
 name: Kingsmen Main Branch Protection Evidence
 
-# Repository Administration read access is an owner-managed audit credential.
-# Do not make this audit an unprivileged pull-request check; required merge gates remain
-# the CI validate + test-and-build checks and the repository's own mandatory review rules.
+# Repository Administration read access is supplied only through an owner-managed,
+# read-only token. This audit does not run on untrusted pull-request code; required merge
+# gates remain the CI validate + test-and-build checks and the repository's own review rules.
 on:
   push:
     branches: [main]
@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: read
-  administration: read
 
 jobs:
   verify-protection:
@@ -30,7 +29,6 @@ jobs:
       - name: Verify the active main-branch repository ruleset
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ github.token }}
           KINGSMEN_GITHUB_ADMIN_READ_TOKEN: ${{ secrets.KINGSMEN_GITHUB_ADMIN_READ_TOKEN }}
           GITHUB_API_URL: ${{ github.api_url }}
         run: node scripts/ci/capture-main-branch-protection.mjs
