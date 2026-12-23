@@ -211,7 +211,30 @@ export default function CandidateApplicationsPage(){
         <p className="mt-2 text-xs text-slate-500">Source confidence: {target.source_confidence.replaceAll("_"," ")}. This value records the saved target, not a fresh availability check.</p>
         {target.source_reference&&<p className="mt-2 break-words text-xs text-slate-500">{target.source_reference}</p>}
         {target.provider_application_url&&/^https:\/\//i.test(target.provider_application_url)&&<a href={target.provider_application_url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold">Recheck official source ↗</a>}
-        {parent?<div className="mt-4 rounded-xl bg-slate-50 p-3"><p className="text-sm font-bold">{parent.application_ref}</p><p className="mt-1 text-xs text-slate-600">Parent application: {parent.status.replaceAll("_"," ")} · Readiness: {parent.readiness_status.replaceAll("_"," ")}</p><p className="mt-2 text-xs text-slate-600">These are Kingsmen preparation states, not provider confirmation.</p></div>:<button type="button" onClick={()=>void prepareTarget(target)} disabled={busy} className="mt-4 rounded-lg bg-slate-950 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Prepare parent application</button>}
+        {parent?<div className="mt-4 space-y-4 rounded-xl bg-slate-50 p-3">
+          <div><p className="text-sm font-bold">{parent.application_ref}</p><p className="mt-1 text-xs text-slate-600">Parent application: {parent.status.replaceAll("_"," ")} · Readiness: {parent.readiness_status.replaceAll("_"," ")}</p><p className="mt-2 text-xs text-slate-600">These are Kingsmen preparation states, not provider confirmation.</p></div>
+          {parent.pathway_type==="HIGHER_EDUCATION"&&caoStates[parent.id]?.allowed&&<section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+            <div><h4 className="font-bold">CAO programme choices</h4><p className="mt-1 text-xs leading-5 text-slate-600">One parent application, up to six child choices. Candidate-entered choices remain drafts; a link does not prove eligibility or current availability, and nothing is submitted to CAO here.</p></div>
+            {caoStates[parent.id]?.error&&<p role="alert" className="text-sm text-red-700">{caoStates[parent.id]?.error}</p>}
+            {CAO_SLOTS.map(slot=>{
+              const existing=caoStates[parent.id]?.choices.find(choice=>choice.choice_number===slot);
+              const draft=caoDrafts[caoDraftKey(parent.id,slot)]||toCaoEdit(existing);
+              const locked=Boolean(existing&&existing.choice_status!=="DRAFT");
+              return <div key={slot} className="space-y-3 rounded-xl border border-slate-200 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2"><h5 className="text-sm font-bold">Choice {slot}{existing?" · "+existing.choice_status.replaceAll("_"," "):" · empty slot"}</h5>{existing&&<span className="text-xs text-slate-500">Confidence {existing.source_confidence_band} · draft status {existing.choice_status}</span>}</div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="grid gap-1 text-xs font-semibold">Institution<input value={draft.institutionName} maxLength={200} disabled={locked||busy} onChange={e=>updateCaoDraft(parent.id,slot,"institutionName",e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" placeholder="Institution name"/></label>
+                  <label className="grid gap-1 text-xs font-semibold">Programme / qualification<input value={draft.programmeName} maxLength={200} disabled={locked||busy} onChange={e=>updateCaoDraft(parent.id,slot,"programmeName",e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" placeholder="Programme name"/></label>
+                  <label className="grid gap-1 text-xs font-semibold">CAO programme code (optional)<input value={draft.caoProgrammeCode} maxLength={60} disabled={locked||busy} onChange={e=>updateCaoDraft(parent.id,slot,"caoProgrammeCode",e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" placeholder="Official code, if known"/></label>
+                  <label className="grid gap-1 text-xs font-semibold">Official programme source (optional)<input type="url" value={draft.sourceUrl} maxLength={2048} disabled={locked||busy} onChange={e=>updateCaoDraft(parent.id,slot,"sourceUrl",e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" placeholder="https://…"/></label>
+                </div>
+                <div className="flex flex-wrap gap-2">{!locked&&<button type="button" onClick={()=>void saveCaoChoice(parent.id,slot)} disabled={busy||draft.institutionName.trim().length<2||draft.programmeName.trim().length<2} className="rounded-lg bg-slate-950 px-3 py-2 text-xs font-bold text-white disabled:opacity-40">{existing?"Save choice draft":"Add choice draft"}</button>}{existing&&existing.choice_status==="DRAFT"&&<button type="button" onClick={()=>void deleteCaoChoice(parent.id,existing)} disabled={busy} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold disabled:opacity-40">Remove draft</button>}</div>
+              </div>;
+            })}
+            <p className="text-xs leading-5 text-slate-500">CAO submission is not available from this editor. Before any external submission, the candidate must confirm the final order and an authorised workflow must supply provider-specific submission and receipt evidence.</p>
+          </section>}
+          {parent.pathway_type==="HIGHER_EDUCATION"&&caoStates[parent.id]?.loading&&<p className="text-xs text-slate-500">Checking whether this verified parent uses the CAO route…</p>}
+        </div>:<button type="button" onClick={()=>void prepareTarget(target)} disabled={busy} className="mt-4 rounded-lg bg-slate-950 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Prepare parent application</button>}
       </article>;})}</div>
     </section>
     <section className="space-y-4">
