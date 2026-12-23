@@ -85,7 +85,7 @@ export default function CandidateOpportunityMatchesPage() {
       const token = getAccessToken();
       if (!url || !anonKey) throw new Error("Saving is not configured for this deployment.");
       if (!token) throw new Error("Sign in before saving an opportunity.");
-      const response = await fetch(`${url.replace(/\\/$/, "")}/rest/v1/candidate_saved_opportunities`, {
+      const response = await fetch(`${url.replace(/\\/$/, "")}/rest/v1/candidate_saved_opportunities?on_conflict=user_id,match_ref`, {
         method: "POST",
         headers: { apikey: anonKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
         body: JSON.stringify({ match_ref: item.match_ref, opportunity_snapshot: item })
