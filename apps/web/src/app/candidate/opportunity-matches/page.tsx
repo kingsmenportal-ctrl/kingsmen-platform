@@ -89,7 +89,7 @@ export default function CandidateOpportunityMatchesPage() {
       if (!token) throw new Error("Sign in before saving an opportunity.");
       const response = await fetch(url.replace(/\/+$/, "") + "/functions/v1/candidate-save-verified-opportunity", {
         method: "POST",
-        headers: { apikey: anonKey, Authorization: \`Bearer \${token}\`, "Content-Type": "application/json" },
+        headers: { apikey: anonKey, Authorization: "Bearer " + token, "Content-Type": "application/json" },
         body: JSON.stringify({ action: "save", match_ref: item.match_ref, pathway_type: item.pathways[0] })
       });
       const body = await response.json().catch(() => ({}));
