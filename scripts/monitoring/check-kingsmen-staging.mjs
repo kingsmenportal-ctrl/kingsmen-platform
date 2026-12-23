@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
-const portalUrl = process.env.KINGSMEN_PORTAL_URL ?? "https://kingsmen-portal-staging.netlify.app";
-const supabaseUrl = process.env.KINGSMEN_SUPABASE_URL ?? "https://euhubhhnumtibbyufghm.supabase.co";
+const portalUrl = process.env.KINGSMEN_PORTAL_URL || "https://kingsmen-portal-staging.netlify.app";
+const supabaseUrl = process.env.KINGSMEN_SUPABASE_URL || "https://euhubhhnumtibbyufghm.supabase.co";
 const sha = process.env.GITHUB_SHA ?? "manual-run";
 const reportPath = resolve(process.cwd(), "reports/monitoring/kingsmen-staging-latest.json");
 const report = {
