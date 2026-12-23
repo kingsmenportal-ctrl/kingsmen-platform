@@ -21,6 +21,36 @@ const workspaceLinks = [
     action: "Open drafts"
   },
   {
+    href: "/candidate/institutions",
+    title: "Institution Finder",
+    description: "Explore the starter institution catalogue and official regulator registers; verify each current programme before applying.",
+    action: "Find institutions"
+  },
+  {
+    href: "/candidate/finance",
+    title: "Plans and payments",
+    description: "Review Kingsmen service plans and, when configured, start secure PayFast sandbox checkout.",
+    action: "View plans"
+  },
+  {
+    href: "/candidate/outcomes",
+    title: "Application evidence and outcomes",
+    description: "Review application timelines, verified provider receipts and evidence-backed outcomes.",
+    action: "View evidence"
+  },
+  {
+    href: "/candidate/messages",
+    title: "Message centre",
+    description: "Review communication guidance and tracked updates.",
+    action: "Open messages"
+  },
+  {
+    href: "/candidate/support",
+    title: "Support centre",
+    description: "Find help for portal blockers, deadline risk and manual assistance.",
+    action: "Get support"
+  },
+  {
     href: "/candidate/workbench",
     title: "Application workbench",
     description: "Review pathway readiness and manage your application journey.",
