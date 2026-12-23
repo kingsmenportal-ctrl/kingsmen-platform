@@ -28,6 +28,24 @@ type ResponseBody = {
   masterTargets?:Target[]; parentApplications?:ParentApplication[]; masterEvents?:Record<string,unknown>[];
   applicationEvents?:Record<string,unknown>[]; tracker?:Tracker; item?:ChecklistItem; application?:Record<string,unknown>;
 };
+type CaoChoice = {
+  id: string; cao_choice_ref: string; candidate_application_id: string; choice_number: number;
+  institution_name: string; programme_name: string; cao_programme_code: string | null;
+  source_url: string | null; source_confidence_band: string; choice_status: string;
+  created_at: string; updated_at: string;
+};
+type MasterResponse = {
+  ok?: boolean; allowed?: boolean; code?: string; error?: string; message?: string;
+  application?: Record<string, unknown>; choices?: CaoChoice[]; choice?: CaoChoice;
+};
+type CaoEdit = { institutionName: string; programmeName: string; caoProgrammeCode: string; sourceUrl: string };
+type CaoState = { allowed: boolean; choices: CaoChoice[]; message?: string; loading?: boolean; error?: string };
+const CAO_SLOTS = [1, 2, 3, 4, 5, 6] as const;
+function caoDraftKey(applicationId: string, slot: number) { return applicationId + ":" + slot; }
+function toCaoEdit(choice?: CaoChoice): CaoEdit {
+  return { institutionName: choice?.institution_name || "", programmeName: choice?.programme_name || "",
+    caoProgrammeCode: choice?.cao_programme_code || "", sourceUrl: choice?.source_url || "" };
+}
 type Edit = {status:string;note:string;evidence:string};
 type ItemEdit = {status:string;note:string;evidence:string};
 function token():string|null {
@@ -40,6 +58,8 @@ export default function CandidateApplicationsPage(){
   const [items,setItems]=useState<ChecklistItem[]>([]);
   const [targets,setTargets]=useState<Target[]>([]);
   const [parentApplications,setParentApplications]=useState<ParentApplication[]>([]);
+  const [caoStates,setCaoStates]=useState<Record<string,CaoState>>({});
+  const [caoDrafts,setCaoDrafts]=useState<Record<string,CaoEdit>>({});
   const [trackerEdits,setTrackerEdits]=useState<Record<string,Edit>>({});
   const [itemEdits,setItemEdits]=useState<Record<string,ItemEdit>>({});
   const [newItemTracker,setNewItemTracker]=useState<string>("");
@@ -63,6 +83,38 @@ export default function CandidateApplicationsPage(){
     return body;
   },[]);
 
+  const callMaster=useCallback(async(action:string,payload:Record<string,unknown>={})=>{
+    const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,t=token();
+    if(!url||!key)throw new Error("The Kingsmen parent-application service is not configured.");
+    if(!t)throw new Error("Sign in to prepare a parent application or manage CAO choices.");
+    const r=await fetch(url.replace(/\/+$/,"")+"/functions/v1/candidate-master-applications",{
+      method:"POST",headers:{apikey:key,Authorization:"Bearer "+t,"Content-Type":"application/json"},
+      body:JSON.stringify({action,...payload}),cache:"no-store"
+    });
+    const body:MasterResponse=await r.json().catch(()=>({}));
+    if(!r.ok||body.ok!==true)throw new Error([body.error||"Parent application request failed ("+r.status+").",body.code?"["+body.code+"]":""].filter(Boolean).join(" "));
+    return body;
+  },[]);
+
+  const refreshCaoChoices=useCallback(async(applicationId:string)=>{
+    setCaoStates(current=>({...current,[applicationId]:{...(current[applicationId]||{allowed:false,choices:[]}),loading:true,error:undefined}}));
+    try{
+      const body=await callMaster("list_cao_choices",{applicationId});
+      const state:CaoState={allowed:body.allowed===true,choices:Array.isArray(body.choices)?body.choices:[],message:body.message,loading:false};
+      setCaoStates(current=>({...current,[applicationId]:state}));
+      setCaoDrafts(current=>{
+        const next={...current};
+        for(const choice of state.choices)next[caoDraftKey(applicationId,choice.choice_number)]=toCaoEdit(choice);
+        return next;
+      });
+      return state;
+    }catch(e){
+      const message=e instanceof Error?e.message:"CAO choices could not be loaded.";
+      setCaoStates(current=>({...current,[applicationId]:{allowed:false,choices:[],loading:false,error:message}}));
+      return null;
+    }
+  },[callMaster]);
+
   const load=useCallback(async()=>{
     setLoading(true);setError("");
     try{
@@ -75,9 +127,11 @@ export default function CandidateApplicationsPage(){
       setTrackerEdits(Object.fromEntries(loadedTrackers.map(t=>[t.id,{status:t.status,note:t.candidate_note||"",evidence:t.evidence_reference||""}])));
       setItemEdits(Object.fromEntries(loadedItems.map(i=>[i.id,{status:i.status,note:i.candidate_note||"",evidence:i.evidence_reference||""}])));
       if(body.message)setNotice(body.message);
+      const caoParents=(Array.isArray(body.parentApplications)?body.parentApplications:[]).filter(app=>app.pathway_type==="HIGHER_EDUCATION");
+      void Promise.all(caoParents.map(app=>refreshCaoChoices(app.id)));
     }catch(e){setError(e instanceof Error?e.message:"Could not load application records.");}
     finally{setLoading(false);}
-  },[call]);
+  },[call,refreshCaoChoices]);
   useEffect(()=>{void load();},[load]);
 
   async function saveTracker(id:string){
@@ -105,8 +159,37 @@ export default function CandidateApplicationsPage(){
   }
   async function prepareTarget(target:Target){
     setBusy(true);setError("");setNotice("");
-    try{const body=await call("prepare_master_application",{target_key:target.target_key});setNotice(body.message||"Parent application preparation record saved. Nothing was submitted to the provider.");await load();}
+    try{const body=await callMaster("prepare_target",{targetKey:target.target_key});setNotice(body.message||"Kingsmen parent application draft prepared from a current, verified target. Nothing was submitted to the provider.");await load();}
     catch(e){setError(e instanceof Error?e.message:"The parent application could not be prepared.");}
+    finally{setBusy(false);}
+  }
+
+  function updateCaoDraft(applicationId:string,slot:number,field:keyof CaoEdit,value:string){
+    const key=caoDraftKey(applicationId,slot);
+    setCaoDrafts(current=>({...current,[key]:{...(current[key]||toCaoEdit()),[field]:value}}));
+  }
+
+  async function saveCaoChoice(applicationId:string,slot:number){
+    const edit=caoDrafts[caoDraftKey(applicationId,slot)]||toCaoEdit();
+    if(edit.institutionName.trim().length<2||edit.programmeName.trim().length<2){setError("Enter both an institution and a programme for each CAO choice.");return;}
+    if(edit.sourceUrl.trim()&&!/^https:\/\//i.test(edit.sourceUrl.trim())){setError("The optional programme source must be an HTTPS URL.");return;}
+    setBusy(true);setError("");setNotice("");
+    try{
+      const body=await callMaster("save_cao_choice",{applicationId,choiceNumber:slot,institutionName:edit.institutionName.trim(),programmeName:edit.programmeName.trim(),caoProgrammeCode:edit.caoProgrammeCode.trim(),sourceUrl:edit.sourceUrl.trim()||null});
+      setNotice(body.message||"CAO choice saved as a draft child of this parent application. Nothing was submitted to CAO.");
+      await refreshCaoChoices(applicationId);
+    }catch(e){setError(e instanceof Error?e.message:"CAO choice could not be saved.");}
+    finally{setBusy(false);}
+  }
+
+  async function deleteCaoChoice(applicationId:string,choice:CaoChoice){
+    if(choice.choice_status!=="DRAFT"){setError("Only draft CAO choices may be removed from this portal.");return;}
+    setBusy(true);setError("");setNotice("");
+    try{
+      const body=await callMaster("delete_cao_choice",{applicationId,choiceId:choice.id});
+      setNotice(body.message||"Draft CAO choice removed. The parent application was preserved.");
+      await refreshCaoChoices(applicationId);
+    }catch(e){setError(e instanceof Error?e.message:"CAO choice could not be removed.");}
     finally{setBusy(false);}
   }
 
