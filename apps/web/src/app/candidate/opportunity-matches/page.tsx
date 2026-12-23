@@ -78,30 +78,33 @@ export default function CandidateOpportunityMatchesPage() {
   }
 
   async function saveOpportunity(item: Opportunity) {
-    setError(""); setSaveMessage(""); setSavingRef(item.match_ref);
+    setError("");
+    setSaveMessage("");
+    setSavingRef(item.match_ref);
     try {
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       const token = getAccessToken();
-      const authRaw = window.localStorage.getItem("sb-euhubhhnumtibbyufghm-auth-token");
-      const userId = authRaw ? JSON.parse(authRaw)?.user?.id : null;
       if (!url || !anonKey) throw new Error("Saving is not configured for this deployment.");
-      if (!token || !userId) throw new Error("Sign in before saving an opportunity.");
-      const response = await fetch(`${url.replace(/\\/$/, "")}/rest/v1/candidate_saved_opportunities?on_conflict=user_id,match_ref`, {
+      if (!token) throw new Error("Sign in before saving an opportunity.");
+      const response = await fetch(url.replace(/\/+$/, "") + "/functions/v1/candidate-save-verified-opportunity", {
         method: "POST",
-        headers: { apikey: anonKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify({ user_id: userId, match_ref: item.match_ref, opportunity_snapshot: item })
+        headers: { apikey: anonKey, Authorization: \`Bearer \${token}\`, "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "save", match_ref: item.match_ref, pathway_type: item.pathways[0] })
       });
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error(body.message || `Save failed (${response.status}).`);
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok || body.ok !== true) {
+        const code = typeof body.code === "string" ? body.code : "";
+        const message = typeof body.error === "string" ? body.error : typeof body.message === "string" ? body.message : \`Save failed (\${response.status}).\`;
+        throw new Error(code ? \`\${message} [\${code}]\` : message);
       }
-      setSaveMessage(`Saved “${item.title}”. Find it in Saved opportunities.`);
+      setSaveMessage(typeof body.message === "string" ? body.message : \`Saved “\${item.title}” to your Kingsmen application workspace.\`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save this opportunity.");
-    } finally { setSavingRef(null); }
+    } finally {
+      setSavingRef(null);
+    }
   }
-
   const opportunities = useMemo(() => (feed?.opportunities ?? []).filter(item =>
     pathway === "ALL" || item.pathways.includes(pathway)
   ), [feed, pathway]);
