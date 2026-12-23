@@ -1,16 +1,155 @@
 "use client";
-import {useCallback,useEffect,useState} from "react";
-const pathways=[["higher_education","Higher Education"],["tvet","TVET"],["seta_learnership","SETA programmes & learnerships"],["internship","Internships"],["apprenticeship","Apprenticeships"],["employment","Employment"]] as const;
-type Draft={id:string;pathway:string;title:string;provider_name:string|null;status:string;updated_at:string};
-function token():string|null{try{const raw=localStorage.getItem("sb-euhubhhnumtibbyufghm-auth-token"),v=raw?JSON.parse(raw):null;return typeof v?.access_token==="string"?v.access_token:null;}catch{return null;}}
+import { useCallback, useEffect, useState } from "react";
+
+const TRACKER_STATUSES = [
+  ["SAVED","Saved"],["PREPARING","Preparing"],["READY_TO_APPLY","Ready to apply"],
+  ["SUBMITTED_CANDIDATE_REPORTED","Submitted — candidate reported"]
+] as const;
+const ITEM_STATUSES = [
+  ["NOT_STARTED","Not started"],["IN_PROGRESS","In progress"],
+  ["READY_CANDIDATE_REPORTED","Ready — candidate reported"]
+] as const;
+type Tracker = {
+  id:string; status:string; candidate_note:string; evidence_reference:string; created_at:string; updated_at:string;
+  candidate_workspace_saved_opportunities?: {id:string;title:string;organisation:string;official_url:string;pathway:string;closing_date:string|null}|null;
+};
+type ChecklistItem = {
+  id:string; tracker_id:string; item_type:string; title:string; candidate_note:string; official_source_url:string;
+  evidence_reference:string; status:string; required_by_candidate:boolean; due_date:string|null;
+};
+type Target = {
+  id:string; target_key:string; pathway_type:string; provider_name:string; programme_or_role:string;
+  provider_application_url:string; source_reference:string; source_confidence:string; planning_status:string;
+  application_id:string|null; created_at:string; updated_at:string;
+};
+type ParentApplication = {id:string;application_ref:string;pathway_type:string;status:string;readiness_status:string;readiness_snapshot:Record<string,unknown>|null;created_at:string;updated_at:string};
+type ResponseBody = {
+  ready?:boolean; error?:string; code?:string; message?:string; trackers?:Tracker[]; items?:ChecklistItem[];
+  masterTargets?:Target[]; parentApplications?:ParentApplication[]; masterEvents?:Record<string,unknown>[];
+  applicationEvents?:Record<string,unknown>[]; tracker?:Tracker; item?:ChecklistItem; application?:Record<string,unknown>;
+};
+type Edit = {status:string;note:string;evidence:string};
+type ItemEdit = {status:string;note:string;evidence:string};
+function token():string|null {
+  try{const raw=localStorage.getItem("sb-euhubhhnumtibbyufghm-auth-token");const v=raw?JSON.parse(raw):null;return typeof v?.access_token==="string"?v.access_token:null;}
+  catch{return null;}
+}
+function pathLabel(value:string){return ({HIGHER_EDUCATION:"Higher Education",TVET:"TVET",SETA:"SETA programmes & learnerships",SETA_LEARNERSHIP:"SETA programmes & learnerships",INTERNSHIP:"Internships",APPRENTICESHIP:"Apprenticeships",EMPLOYMENT:"Employment",higher_education:"Higher Education",tvet:"TVET",seta_learnership:"SETA programmes & learnerships",internship:"Internships",apprenticeship:"Apprenticeships",employment:"Employment"} as Record<string,string>)[value]||value.replaceAll("_"," ");}
 export default function CandidateApplicationsPage(){
- const [items,setItems]=useState<Draft[]>([]),[pathway,setPathway]=useState("higher_education"),[title,setTitle]=useState(""),[provider,setProvider]=useState(""),[loading,setLoading]=useState(false),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const load=useCallback(async()=>{setLoading(true);setError("");try{const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,t=token();if(!url||!key)throw new Error("Application storage is not configured.");if(!t)throw new Error("Sign in to access application drafts.");const r=await fetch(url.replace(/\/$/,"")+"/rest/v1/candidate_application_drafts?select=id,pathway,title,provider_name,status,updated_at&order=updated_at.desc",{headers:{apikey:key,Authorization:"Bearer "+t},cache:"no-store"});const b=await r.json().catch(()=>[]);if(!r.ok)throw new Error(b.message||"Could not load application drafts.");setItems(Array.isArray(b)?b:[]);}catch(e){setError(e instanceof Error?e.message:"Could not load drafts.");}finally{setLoading(false);}},[]);
- useEffect(()=>{void load();},[load]);
- async function create(e:React.FormEvent){e.preventDefault();setSaving(true);setError("");setNotice("");try{const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,t=token();const raw=localStorage.getItem("sb-euhubhhnumtibbyufghm-auth-token"),userId=raw?JSON.parse(raw)?.user?.id:null;if(!url||!key||!t||!userId)throw new Error("Sign in and ensure application storage is configured.");if(!title.trim())throw new Error("Enter a draft title.");const r=await fetch(url.replace(/\/$/,"")+"/rest/v1/candidate_application_drafts",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+t,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({user_id:userId,pathway,title:title.trim(),provider_name:provider.trim()||null,draft_data:{}})});const b=await r.json().catch(()=>[]);if(!r.ok)throw new Error(b.message||"Draft save failed ("+r.status+").");setItems(cur=>[...(Array.isArray(b)?b:[]),...cur]);setTitle("");setProvider("");setNotice("Application draft saved. It has not been submitted to the provider.");}catch(e){setError(e instanceof Error?e.message:"Draft could not be saved.");}finally{setSaving(false);}}
- return <main className="mx-auto max-w-5xl space-y-6 px-4 py-8"><header className="rounded-3xl bg-slate-950 p-6 text-white"><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Kingsmen · Application workspace</p><h1 className="mt-2 text-3xl font-black">My application drafts</h1><p className="mt-3 max-w-3xl text-sm leading-6 text-slate-200">Create and return to drafts across all six pathways. Draft creation is not provider submission; provider receipt and decisions require separate evidence.</p></header>
- {error&&<p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}{notice&&<p role="status" className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-900">{notice}</p>}
- <form onSubmit={create} className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-3"><label className="grid gap-2 text-sm font-semibold">Pathway<select value={pathway} onChange={e=>setPathway(e.target.value)} className="rounded-xl border border-slate-300 px-3 py-3">{pathways.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><label className="grid gap-2 text-sm font-semibold">Draft title<input value={title} onChange={e=>setTitle(e.target.value)} required placeholder="e.g. University application 2027" className="rounded-xl border border-slate-300 px-3 py-3 font-normal"/></label><label className="grid gap-2 text-sm font-semibold">Institution / employer (optional)<input value={provider} onChange={e=>setProvider(e.target.value)} className="rounded-xl border border-slate-300 px-3 py-3 font-normal"/></label><div className="sm:col-span-3"><button disabled={saving} className="rounded-xl bg-slate-950 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{saving?"Saving draft…":"Create application draft"}</button></div></form>
- <section className="space-y-3"><div className="flex items-center justify-between"><h2 className="text-xl font-bold">Saved drafts</h2><button onClick={()=>void load()} disabled={loading} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold">{loading?"Refreshing…":"Refresh"}</button></div>{!loading&&!items.length&&!error&&<p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">No drafts saved yet.</p>}{items.map(item=><article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-bold">{item.title}</h3><p className="mt-1 text-sm text-slate-600">{pathways.find(x=>x[0]===item.pathway)?.[1]||item.pathway}{item.provider_name?" · "+item.provider_name:""}</p><p className="mt-2 text-xs text-slate-500">Updated {new Date(item.updated_at).toLocaleString()}</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold uppercase">{item.status.replaceAll("_"," ")}</span></div></article>)}</section>
- <p className="text-xs leading-5 text-slate-500">This initial layer persists draft records and pathway metadata. Full field-by-field forms, CAO child-choice editing, document attachments, and provider handoff remain separate implementation work.</p></main>;
+  const [trackers,setTrackers]=useState<Tracker[]>([]);
+  const [items,setItems]=useState<ChecklistItem[]>([]);
+  const [targets,setTargets]=useState<Target[]>([]);
+  const [parentApplications,setParentApplications]=useState<ParentApplication[]>([]);
+  const [trackerEdits,setTrackerEdits]=useState<Record<string,Edit>>({});
+  const [itemEdits,setItemEdits]=useState<Record<string,ItemEdit>>({});
+  const [newItemTracker,setNewItemTracker]=useState<string>("");
+  const [newItemTitle,setNewItemTitle]=useState("");
+  const [newItemType,setNewItemType]=useState("TASK");
+  const [loading,setLoading]=useState(true);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [notice,setNotice]=useState("");
+
+  const call=useCallback(async(action:string,payload:Record<string,unknown>={})=>{
+    const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,t=token();
+    if(!url||!key)throw new Error("The Kingsmen application service is not configured for this deployment.");
+    if(!t)throw new Error("Sign in to access your application workspace.");
+    const r=await fetch(url.replace(/\/+$/,"")+"/functions/v1/candidate-application-preparation",{
+      method:"POST",headers:{apikey:key,Authorization:"Bearer "+t,"Content-Type":"application/json"},
+      body:JSON.stringify({action,...payload}),cache:"no-store"
+    });
+    const body:ResponseBody=await r.json().catch(()=>({}));
+    if(!r.ok||body.ready===false)throw new Error([body.error||"Application request failed ("+r.status+").",body.code?"["+body.code+"]":""].filter(Boolean).join(" "));
+    return body;
+  },[]);
+
+  const load=useCallback(async()=>{
+    setLoading(true);setError("");
+    try{
+      const body=await call("load");
+      const loadedTrackers=Array.isArray(body.trackers)?body.trackers:[];
+      const loadedItems=Array.isArray(body.items)?body.items:[];
+      setTrackers(loadedTrackers);setItems(loadedItems);
+      setTargets(Array.isArray(body.masterTargets)?body.masterTargets:[]);
+      setParentApplications(Array.isArray(body.parentApplications)?body.parentApplications:[]);
+      setTrackerEdits(Object.fromEntries(loadedTrackers.map(t=>[t.id,{status:t.status,note:t.candidate_note||"",evidence:t.evidence_reference||""}])));
+      setItemEdits(Object.fromEntries(loadedItems.map(i=>[i.id,{status:i.status,note:i.candidate_note||"",evidence:i.evidence_reference||""}])));
+      if(body.message)setNotice(body.message);
+    }catch(e){setError(e instanceof Error?e.message:"Could not load application records.");}
+    finally{setLoading(false);}
+  },[call]);
+  useEffect(()=>{void load();},[load]);
+
+  async function saveTracker(id:string){
+    const edit=trackerEdits[id];if(!edit)return;
+    if(edit.status==="SUBMITTED_CANDIDATE_REPORTED"&&!edit.evidence.trim()){setError("Add your submission evidence reference before recording a candidate-reported submission.");return;}
+    setBusy(true);setError("");setNotice("");
+    try{const body=await call("update_tracker",{tracker_id:id,status:edit.status,candidate_note:edit.note,evidence_reference:edit.evidence});setNotice(body.message||"Application tracker updated.");await load();}
+    catch(e){setError(e instanceof Error?e.message:"Could not save tracker status.");}
+    finally{setBusy(false);}
+  }
+  async function saveItem(id:string){
+    const edit=itemEdits[id];if(!edit)return;
+    if(edit.status==="READY_CANDIDATE_REPORTED"&&!edit.evidence.trim()){setError("Add an evidence reference before marking this checklist item candidate-reported ready.");return;}
+    setBusy(true);setError("");setNotice("");
+    try{const body=await call("update_item",{item_id:id,status:edit.status,candidate_note:edit.note,evidence_reference:edit.evidence});setNotice(body.message||"Checklist progress saved.");await load();}
+    catch(e){setError(e instanceof Error?e.message:"Could not save checklist progress.");}
+    finally{setBusy(false);}
+  }
+  async function addItem(e:React.FormEvent){
+    e.preventDefault();if(!newItemTracker||newItemTitle.trim().length<2){setError("Choose an application tracker and provide a checklist title.");return;}
+    setBusy(true);setError("");setNotice("");
+    try{await call("add_item",{tracker_id:newItemTracker,item_type:newItemType,title:newItemTitle.trim(),candidate_note:"",official_source_url:""});setNewItemTitle("");setNotice("Checklist item added to your tracker.");await load();}
+    catch(e){setError(e instanceof Error?e.message:"Could not add checklist item.");}
+    finally{setBusy(false);}
+  }
+  async function prepareTarget(target:Target){
+    setBusy(true);setError("");setNotice("");
+    try{const body=await call("prepare_master_application",{target_key:target.target_key});setNotice(body.message||"Parent application preparation record saved. Nothing was submitted to the provider.");await load();}
+    catch(e){setError(e instanceof Error?e.message:"The parent application could not be prepared.");}
+    finally{setBusy(false);}
+  }
+
+  return <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
+    <header className="rounded-3xl bg-slate-950 p-6 text-white sm:p-8">
+      <p className="text-xs font-bold uppercase tracking-widest text-amber-300">Kingsmen · Application lifecycle</p>
+      <h1 className="mt-2 text-3xl font-black">Applications and preparation tracker</h1>
+      <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-200">Continue saved routes, prepare pathway-specific checklists, and record your own progress. Kingsmen preserves parent applications and an evidence timeline. Provider submission, receipt and outcome remain distinct facts.</p>
+      <div className="mt-5 flex flex-wrap gap-3"><a href="/candidate/opportunity-matches" className="rounded-xl bg-amber-300 px-4 py-3 text-sm font-bold text-slate-950">Find verified opportunities</a><a href="/candidate/profile" className="rounded-xl border border-slate-500 px-4 py-3 text-sm font-semibold text-white">Open my profile</a><a href="/candidate/documents" className="rounded-xl border border-slate-500 px-4 py-3 text-sm font-semibold text-white">Open Document Vault</a></div>
+    </header>
+    {error&&<p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
+    {notice&&<p role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800">{notice}</p>}
+    <section className="space-y-3">
+      <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold">Parent application targets</h2><button type="button" onClick={()=>void load()} disabled={loading||busy} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold">{loading?"Loading…":"Refresh"}</button></div>
+      {!loading&&targets.length===0&&<p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">No verified opportunity targets are saved for this candidate yet. Start from the verified opportunity feed to create a target and parent application draft.</p>}
+      <div className="grid gap-4 md:grid-cols-2">{targets.map(target=>{const parent=parentApplications.find(p=>p.id===target.application_id);return <article key={target.id} className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="flex flex-wrap gap-2"><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold">{pathLabel(target.pathway_type)}</span><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold">{target.planning_status.replaceAll("_"," ")}</span></div>
+        <h3 className="mt-3 text-lg font-bold">{target.programme_or_role}</h3><p className="mt-1 text-sm text-slate-600">{target.provider_name}</p>
+        <p className="mt-2 text-xs text-slate-500">Source confidence: {target.source_confidence.replaceAll("_"," ")}. This value records the saved target, not a fresh availability check.</p>
+        {target.source_reference&&<p className="mt-2 break-words text-xs text-slate-500">{target.source_reference}</p>}
+        {target.provider_application_url&&/^https:\/\//i.test(target.provider_application_url)&&<a href={target.provider_application_url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold">Recheck official source ↗</a>}
+        {parent?<div className="mt-4 rounded-xl bg-slate-50 p-3"><p className="text-sm font-bold">{parent.application_ref}</p><p className="mt-1 text-xs text-slate-600">Parent application: {parent.status.replaceAll("_"," ")} · Readiness: {parent.readiness_status.replaceAll("_"," ")}</p><p className="mt-2 text-xs text-slate-600">These are Kingsmen preparation states, not provider confirmation.</p></div>:<button type="button" onClick={()=>void prepareTarget(target)} disabled={busy} className="mt-4 rounded-lg bg-slate-950 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Prepare parent application</button>}
+      </article>;})}</div>
+    </section>
+    <section className="space-y-4">
+      <h2 className="text-xl font-bold">Preparation trackers</h2>
+      {!loading&&trackers.length===0&&<p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">Trackers appear when a verified saved opportunity is connected to the preparation engine.</p>}
+      {trackers.map(tracker=>{const opportunity=tracker.candidate_workspace_saved_opportunities;const edit=trackerEdits[tracker.id]||{status:tracker.status,note:tracker.candidate_note||"",evidence:tracker.evidence_reference||""};const checklist=items.filter(item=>item.tracker_id===tracker.id);return <article key={tracker.id} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="text-lg font-bold">{opportunity?.title||"Application preparation tracker"}</h3><p className="mt-1 text-sm text-slate-600">{opportunity?.organisation||"Official provider not available"}{opportunity?.pathway?" · "+pathLabel(opportunity.pathway):""}</p><p className="mt-1 text-xs text-slate-500">Closing date on saved record: {opportunity?.closing_date||"Not recorded here; recheck official source."}</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">{tracker.status.replaceAll("_"," ")}</span></div>
+        <div className="grid gap-3 rounded-xl bg-slate-50 p-4 md:grid-cols-3">
+          <label className="grid gap-1 text-xs font-semibold">Progress status<select value={edit.status} onChange={e=>setTrackerEdits(cur=>({...cur,[tracker.id]:{...edit,status:e.target.value}}))} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal">{TRACKER_STATUSES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+          <label className="grid gap-1 text-xs font-semibold md:col-span-2">Evidence reference (required for candidate-reported submission)<input value={edit.evidence} onChange={e=>setTrackerEdits(cur=>({...cur,[tracker.id]:{...edit,evidence:e.target.value}}))} maxLength={500} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal" placeholder="Your receipt/reference or evidence location"/></label>
+          <label className="grid gap-1 text-xs font-semibold md:col-span-3">Candidate notes<textarea value={edit.note} onChange={e=>setTrackerEdits(cur=>({...cur,[tracker.id]:{...edit,note:e.target.value}}))} rows={2} maxLength={1200} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal"/></label>
+          <div className="md:col-span-3"><button type="button" onClick={()=>void saveTracker(tracker.id)} disabled={busy} className="rounded-lg bg-slate-950 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">Save tracker progress</button>{edit.status==="SUBMITTED_CANDIDATE_REPORTED"&&<p className="mt-2 text-xs text-amber-800">This records only your report. It does not confirm provider receipt.</p>}</div>
+        </div>
+        <div><h4 className="font-bold">Pathway-specific checklist ({checklist.length})</h4><div className="mt-3 space-y-3">{checklist.map(item=>{const ie=itemEdits[item.id]||{status:item.status,note:item.candidate_note||"",evidence:item.evidence_reference||""};return <div key={item.id} className="rounded-xl border border-slate-200 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-semibold">{item.title}</p><span className="text-xs text-slate-500">{item.item_type}{item.required_by_candidate?" · required":" · optional"}</span></div>
+          <div className="mt-3 grid gap-3 md:grid-cols-3"><label className="grid gap-1 text-xs font-semibold">Item status<select value={ie.status} onChange={e=>setItemEdits(cur=>({...cur,[item.id]:{...ie,status:e.target.value}}))} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal">{ITEM_STATUSES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><label className="grid gap-1 text-xs font-semibold md:col-span-2">Evidence reference (needed when ready)<input value={ie.evidence} onChange={e=>setItemEdits(cur=>({...cur,[item.id]:{...ie,evidence:e.target.value}}))} maxLength={1000} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal"/></label><label className="grid gap-1 text-xs font-semibold md:col-span-3">Your notes<textarea value={ie.note} onChange={e=>setItemEdits(cur=>({...cur,[item.id]:{...ie,note:e.target.value}}))} maxLength={1200} rows={2} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal"/></label></div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">{item.official_source_url&&/^https:\/\//i.test(item.official_source_url)&&<a href={item.official_source_url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold underline">Official source ↗</a>}<button type="button" onClick={()=>void saveItem(item.id)} disabled={busy} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-50">Save checklist item</button></div>
+        </div>;})}</div></div>
+        <form onSubmit={addItem} className="grid gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-[1fr_auto_auto]"><input type="hidden" value={newItemTracker} readOnly/><label className="grid gap-1 text-xs font-semibold">Add a checklist item<input value={newItemTitle} onChange={e=>{setNewItemTitle(e.target.value);setNewItemTracker(tracker.id);}} onFocus={()=>setNewItemTracker(tracker.id)} required minLength={2} maxLength={160} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal" placeholder="e.g. Confirm the programme closing date"/></label><label className="grid gap-1 text-xs font-semibold">Item type<select value={newItemType} onChange={e=>setNewItemType(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal"><option value="TASK">Task</option><option value="DOCUMENT">Document</option></select></label><button type="submit" disabled={busy||newItemTracker!==tracker.id||newItemTitle.trim().length<2} className="self-end rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-40">Add item</button></form>
+      </article>;})}
+    </section>
+    <p className="text-xs leading-5 text-slate-500">Kingsmen does not submit to providers from this tracker. Candidate-reported statuses remain separate from provider-confirmed receipts and decisions. CAO must remain one parent application with choices as child records; choice editing is not exposed on this tracker yet.</p>
+  </main>;
 }
