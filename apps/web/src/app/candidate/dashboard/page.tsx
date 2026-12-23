@@ -9,6 +9,18 @@ const pathways = [
 
 const workspaceLinks = [
   {
+    href: "/candidate/profile",
+    title: "Reusable candidate profile",
+    description: "Save and reuse your contact and location details across pathways.",
+    action: "Manage profile"
+  },
+  {
+    href: "/candidate/applications",
+    title: "Application drafts",
+    description: "Create, save and return to application drafts inside Kingsmen.",
+    action: "Open drafts"
+  },
+  {
     href: "/candidate/workbench",
     title: "Application workbench",
     description: "Review pathway readiness and manage your application journey.",
