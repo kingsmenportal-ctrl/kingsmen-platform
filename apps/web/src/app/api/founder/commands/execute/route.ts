@@ -1,26 +1,17 @@
-export async function POST(request: Request) {
-  const body = await request.json();
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store, max-age=0",
+  Pragma: "no-cache"
+} as const;
 
-  if (!body?.commandId || !body?.commandName || !body?.evidenceId || !body?.auditId) {
-    return Response.json(
-      {
-        ok: false,
-        productionReady: false,
-        error: "Command execution requires commandId, commandName, evidenceId, and auditId"
-      },
-      { status: 400 }
-    );
-  }
-
+export async function POST() {
   return Response.json({
-    ok: true,
+    ok: false,
     productionReady: false,
-    boundary: "N08 founder command execution route shell",
-    commandId: body.commandId,
-    commandName: body.commandName,
+    status: "NOT_IMPLEMENTED",
+    code: "FOUNDER_EXECUTION_NOT_IMPLEMENTED",
     executed: false,
     dryRunFirst: true,
-    highRiskRequiresFounderApproval: true,
-    serviceRoleVisibleToBrowser: false
-  });
+    serviceRoleVisibleToBrowser: false,
+    error: "No authenticated, audited founder command executor is connected to this route. No command was executed."
+  }, { status: 501, headers: NO_STORE_HEADERS });
 }
