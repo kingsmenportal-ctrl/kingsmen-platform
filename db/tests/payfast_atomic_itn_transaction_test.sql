@@ -25,6 +25,7 @@ declare
   v_bad_signature jsonb;
   v_bad_amount jsonb;
   v_non_complete jsonb;
+  v_second_payment jsonb;
   v_bad_fee jsonb;
   v_bad_net jsonb;
   v_receipt_count integer;
@@ -112,6 +113,32 @@ begin
        or v_second->>'duplicate' is distinct from 'true'
        or v_second->>'settlement_status' is distinct from 'already_settled' then
       raise exception 'PAYFAST_ATOMIC_ITN_ACCEPTED_DUPLICATE_ASSERTION_FAILED first=% second=%', v_first, v_second;
+    end if;
+
+
+    -- A second, distinct provider payment ID for an already-paid intent is rejected.
+    v_payload := jsonb_build_object(
+      'merchant_id', 'TEST-MERCHANT',
+      'm_payment_id', v_merchant_refs[1],
+      'pf_payment_id', v_provider_ids[1] || '-ALT',
+      'payment_status', 'COMPLETE',
+      'amount_gross', '49.99',
+      'amount_fee', '-1.00',
+      'amount_net', '48.99'
+    );
+    v_second_payment := public.process_payfast_sandbox_itn_atomic(
+      v_merchant_refs[1], v_provider_ids[1] || '-ALT', 'COMPLETE', '49.99', '-1.00', '48.99',
+      v_payload, repeat('z',32), repeat('z',32), true, true, true, true, true, 'test-canonical-hash'
+    );
+    if v_second_payment->>'accepted' is distinct from 'false'
+       or v_second_payment->>'rejection_reason' is distinct from 'payment_intent_already_paid' then
+      raise exception 'PAYFAST_ATOMIC_ITN_SECOND_PROVIDER_PAYMENT_REJECTED_ASSERTION_FAILED result=%', v_second_payment;
+    end if;
+    if exists (
+      select 1 from public.finance_payments
+      where provider='PAYFAST' and provider_payment_id = v_provider_ids[1] || '-ALT'
+    ) then
+      raise exception 'PAYFAST_ATOMIC_ITN_SECOND_PROVIDER_PAYMENT_SETTLED';
     end if;
 
     select count(*) into v_receipt_count
@@ -243,7 +270,7 @@ begin
     raise exception using errcode='ZX003', message='ROLLBACK_PAYFAST_ATOMIC_ITN_FIXTURES';
   exception
     when sqlstate 'ZX003' then
-      raise notice 'PAYFAST_ATOMIC_ITN_TEST_PASSED: one accepted receipt/payment/ledger event on first ITN, exact duplicate idempotent, invalid signature/amount/non-COMPLETE/malformed fee and net rejected without settlement; all fixtures rolled back.';
+      raise notice 'PAYFAST_ATOMIC_ITN_TEST_PASSED: one accepted receipt/payment/ledger event on first ITN, exact duplicate idempotent, invalid signature/amount/non-COMPLETE/malformed fee/net and a second provider payment ID for a paid intent rejected without double settlement; all fixtures rolled back.';
   end;
 end
 $payfast_atomic_itn_test$;
