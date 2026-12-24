@@ -1,5 +1,3 @@
-import type { NextRequest } from "next/server";
-
 const MAX_REQUEST_BYTES = 16 * 1024;
 const REQUEST_TIMEOUT_MS = 12_000;
 const NO_STORE_HEADERS = {
