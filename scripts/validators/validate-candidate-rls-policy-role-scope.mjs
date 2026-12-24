@@ -28,23 +28,28 @@ const serviceRolePolicies = [
 function assertPolicyRole(item, role) {
   const table = item[0];
   const policy = item[1];
-  const re = new RegExp(
-    "alter\\\\s+policy\\\\s+" + policy + "\\\\s+on\\\\s+public\\\\." + table + "\\\\s+to\\\\s+" + role + "\\\\s*;",
-    "i"
+  const expected = "alter policy " + policy + "\n  on public." + table + " to " + role + ";";
+  assert.ok(
+    migration.toLowerCase().includes(expected.toLowerCase()),
+    table + "." + policy + " must use TO " + role
   );
-  assert.match(migration, re, table + "." + policy + " must use TO " + role);
 }
 
 for (const policy of authenticatedPolicies) assertPolicyRole(policy, "authenticated");
 for (const policy of serviceRolePolicies) assertPolicyRole(policy, "service_role");
 
-assert.match(
-  migration,
-  /route_programmes_public_verified_read[\\s\\S]{0,200}roles\\s*@>\\s*array\\['anon','authenticated'\\]/i,
+assert.ok(
+  migration.includes("roles @> array['anon','authenticated']::name[]"),
   "Migration must preserve the deliberate public verified-route policy."
 );
-assert.match(migration, /not c\\.relrowsecurity/i, "Migration must fail if any public table has RLS disabled.");
-assert.match(migration, /RLS policy role scope postcondition failed/i, "Migration must include fail-closed SQL postconditions.");
+assert.ok(
+  migration.includes("and not c.relrowsecurity"),
+  "Migration must fail if any public table has RLS disabled."
+);
+assert.ok(
+  migration.includes("RLS policy role scope postcondition failed"),
+  "Migration must include fail-closed SQL postconditions."
+);
 
 console.log(JSON.stringify({
   schema: "kingsmen.rls-policy-role-scope.v1",
