@@ -151,6 +151,22 @@ begin
       raise exception 'PAYFAST_ATOMIC_ITN_INVALID_DUPLICATE_REJECTED_ASSERTION_FAILED result=%', v_invalid_replay;
     end if;
 
+    -- The low-level settlement RPC independently rejects an alternate provider payment ID.
+    begin
+      perform public.payfast_settle_sandbox_payment(
+        v_merchant_refs[1], v_provider_ids[1] || '-LOWLEVEL-ALT',
+        4999, -100, 4899,
+        'pay_' || replace(gen_random_uuid()::text, '-', ''),
+        'pay_ev_' || replace(gen_random_uuid()::text, '-', ''),
+        'itn_' || replace(gen_random_uuid()::text, '-', ''),
+        v_candidate_refs[1]
+      );
+      raise exception 'PAYFAST_ATOMIC_ITN_LOW_LEVEL_SECOND_PAYMENT_ALLOWED';
+    exception
+      when sqlstate '23514' then
+        null;
+    end;
+
     -- A second, distinct provider payment ID for an already-paid intent is rejected.
     v_payload := jsonb_build_object(
       'merchant_id', 'TEST-MERCHANT',
