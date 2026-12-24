@@ -25,6 +25,8 @@ declare
   v_bad_signature jsonb;
   v_bad_amount jsonb;
   v_non_complete jsonb;
+  v_bad_fee jsonb;
+  v_bad_net jsonb;
   v_receipt_count integer;
   v_payment_count integer;
   v_ledger_count integer;
@@ -33,7 +35,7 @@ declare
   v_intent_status text;
 begin
   begin
-    for i in 1..4 loop
+    for i in 1..6 loop
       v_suffix := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12));
       v_candidate_ref := 'KM-ATOMIC-ITN-CANDIDATE-' || v_suffix;
       v_order_ref := 'KM-ATOMIC-ITN-ORDER-' || v_suffix;
@@ -192,9 +194,48 @@ begin
       raise exception 'PAYFAST_ATOMIC_ITN_NON_COMPLETE_ASSERTION_FAILED result=%', v_non_complete;
     end if;
 
+
+    -- A malformed fee must be rejected without trying to cast nonnumeric text.
+    v_payload := jsonb_build_object(
+      'merchant_id', 'TEST-MERCHANT',
+      'm_payment_id', v_merchant_refs[5],
+      'pf_payment_id', v_provider_ids[5],
+      'payment_status', 'COMPLETE',
+      'amount_gross', '49.99',
+      'amount_fee', 'not-a-number',
+      'amount_net', '48.99'
+    );
+    v_bad_fee := public.process_payfast_sandbox_itn_atomic(
+      v_merchant_refs[5], v_provider_ids[5], 'COMPLETE', '49.99', 'not-a-number', '48.99',
+      v_payload, repeat('f',32), repeat('f',32), true, true, true, true, true, 'test-canonical-hash'
+    );
+    if v_bad_fee->>'accepted' is distinct from 'false'
+       or v_bad_fee->>'rejection_reason' is distinct from 'amount_mismatch' then
+      raise exception 'PAYFAST_ATOMIC_ITN_BAD_FEE_ASSERTION_FAILED result=%', v_bad_fee;
+    end if;
+
+    -- A malformed net must be rejected without trying to cast nonnumeric text.
+    v_payload := jsonb_build_object(
+      'merchant_id', 'TEST-MERCHANT',
+      'm_payment_id', v_merchant_refs[6],
+      'pf_payment_id', v_provider_ids[6],
+      'payment_status', 'COMPLETE',
+      'amount_gross', '49.99',
+      'amount_fee', '-1.00',
+      'amount_net', 'not-a-number'
+    );
+    v_bad_net := public.process_payfast_sandbox_itn_atomic(
+      v_merchant_refs[6], v_provider_ids[6], 'COMPLETE', '49.99', '-1.00', 'not-a-number',
+      v_payload, repeat('g',32), repeat('g',32), true, true, true, true, true, 'test-canonical-hash'
+    );
+    if v_bad_net->>'accepted' is distinct from 'false'
+       or v_bad_net->>'rejection_reason' is distinct from 'amount_mismatch' then
+      raise exception 'PAYFAST_ATOMIC_ITN_BAD_NET_ASSERTION_FAILED result=%', v_bad_net;
+    end if;
+
     if exists (
       select 1 from public.finance_payments
-      where provider='PAYFAST' and provider_payment_id = any(array[v_provider_ids[2],v_provider_ids[3],v_provider_ids[4]])
+      where provider='PAYFAST' and provider_payment_id = any(array[v_provider_ids[2],v_provider_ids[3],v_provider_ids[4],v_provider_ids[5],v_provider_ids[6]])
     ) then
       raise exception 'PAYFAST_ATOMIC_ITN_INVALID_CASE_SETTLED_PAYMENT';
     end if;
@@ -202,7 +243,7 @@ begin
     raise exception using errcode='ZX003', message='ROLLBACK_PAYFAST_ATOMIC_ITN_FIXTURES';
   exception
     when sqlstate 'ZX003' then
-      raise notice 'PAYFAST_ATOMIC_ITN_TEST_PASSED: one accepted receipt/payment/ledger event on first ITN, exact duplicate idempotent, invalid signature/amount/non-COMPLETE rejected without settlement; all fixtures rolled back.';
+      raise notice 'PAYFAST_ATOMIC_ITN_TEST_PASSED: one accepted receipt/payment/ledger event on first ITN, exact duplicate idempotent, invalid signature/amount/non-COMPLETE/malformed fee and net rejected without settlement; all fixtures rolled back.';
   end;
 end
 $payfast_atomic_itn_test$;
