@@ -26,6 +26,7 @@ declare
   v_bad_amount jsonb;
   v_non_complete jsonb;
   v_second_payment jsonb;
+  v_invalid_replay jsonb;
   v_bad_fee jsonb;
   v_bad_net jsonb;
   v_receipt_count integer;
@@ -87,6 +88,29 @@ begin
       v_provider_ids := array_append(v_provider_ids, v_provider_payment_id);
     end loop;
 
+
+    -- PII beyond the payment-only allowlist must be rejected by the database boundary.
+    begin
+      perform public.process_payfast_sandbox_itn_atomic(
+        v_merchant_refs[2], v_provider_ids[2], 'COMPLETE', '49.99', '-1.00', '48.99',
+        jsonb_build_object(
+          'm_payment_id', v_merchant_refs[2],
+          'pf_payment_id', v_provider_ids[2],
+          'payment_status', 'COMPLETE',
+          'amount_gross', '49.99',
+          'amount_fee', '-1.00',
+          'amount_net', '48.99',
+          'merchant_id', 'TEST-MERCHANT',
+          'email_address', 'synthetic@example.invalid'
+        ),
+        repeat('p',32), repeat('p',32), true, true, true, true, true, 'test-canonical-hash'
+      );
+      raise exception 'PAYFAST_ATOMIC_ITN_PII_FIELD_NOT_REJECTED';
+    exception
+      when sqlstate '22023' then
+        null;
+    end;
+
     v_payload := jsonb_build_object(
       'merchant_id', 'TEST-MERCHANT',
       'm_payment_id', v_merchant_refs[1],
@@ -115,6 +139,17 @@ begin
       raise exception 'PAYFAST_ATOMIC_ITN_ACCEPTED_DUPLICATE_ASSERTION_FAILED first=% second=%', v_first, v_second;
     end if;
 
+
+
+    -- A repeated accepted payload with any failed validation flag is not re-accepted.
+    v_invalid_replay := public.process_payfast_sandbox_itn_atomic(
+      v_merchant_refs[1], v_provider_ids[1], 'COMPLETE', '49.99', '-1.00', '48.99',
+      v_payload, repeat('a',32), repeat('a',32), false, false, false, true, true, 'test-canonical-hash'
+    );
+    if v_invalid_replay->>'accepted' is distinct from 'false'
+       or v_invalid_replay->>'rejection_reason' is distinct from 'idempotency_replay_mismatch' then
+      raise exception 'PAYFAST_ATOMIC_ITN_INVALID_DUPLICATE_REJECTED_ASSERTION_FAILED result=%', v_invalid_replay;
+    end if;
 
     -- A second, distinct provider payment ID for an already-paid intent is rejected.
     v_payload := jsonb_build_object(
@@ -270,7 +305,7 @@ begin
     raise exception using errcode='ZX003', message='ROLLBACK_PAYFAST_ATOMIC_ITN_FIXTURES';
   exception
     when sqlstate 'ZX003' then
-      raise notice 'PAYFAST_ATOMIC_ITN_TEST_PASSED: one accepted receipt/payment/ledger event on first ITN, exact duplicate idempotent, invalid signature/amount/non-COMPLETE/malformed fee/net and a second provider payment ID for a paid intent rejected without double settlement; all fixtures rolled back.';
+      raise notice 'PAYFAST_ATOMIC_ITN_TEST_PASSED: one accepted receipt/payment/ledger event on first ITN, exact duplicate idempotent, invalid signature/amount/non-COMPLETE/malformed fee/net, non-validated replay, PII payload and second provider payment ID rejected; all fixtures rolled back.';
   end;
 end
 $payfast_atomic_itn_test$;
