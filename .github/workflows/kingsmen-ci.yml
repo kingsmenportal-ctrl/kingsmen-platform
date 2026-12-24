@@ -47,6 +47,15 @@ jobs:
 
       - name: Build web application
         run: npm run build --prefix apps/web
+
+      - name: Preserve resolved web lockfile as build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-package-lock-${{ github.sha }}
+          path: apps/web/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
+
   validate:
     name: validate
     needs: [build-test]
