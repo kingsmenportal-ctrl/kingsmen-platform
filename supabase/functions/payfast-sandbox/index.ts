@@ -86,11 +86,17 @@ async function authenticatedUser(request: Request) {
   return await response.json();
 }
 
+const ITN_PERSISTED_FIELDS = [
+  "m_payment_id", "pf_payment_id", "payment_status",
+  "amount_gross", "amount_fee", "amount_net", "merchant_id"
+] as const;
+
 function sanitize(fields: Record<string, string>) {
-  const safe = { ...fields };
-  delete safe.merchant_key;
-  delete safe.passphrase;
-  delete safe.signature;
+  const safe: Record<string, string> = {};
+  for (const key of ITN_PERSISTED_FIELDS) {
+    const value = fields[key];
+    if (typeof value === "string" && value.length > 0) safe[key] = value;
+  }
   return safe;
 }
 
