@@ -172,7 +172,7 @@ export async function proxyPrivateDocumentAction(
     payload = uploadPayload(parsed);
     const upload = payload as JsonObject;
     if (typeof upload.filename !== "string" || typeof upload.mimeType !== "string" ||
-        !Number.isSafeInteger(upload.sizeBytes)) {
+        typeof upload.sizeBytes !== "number" || !Number.isSafeInteger(upload.sizeBytes)) {
       return fail(400, "DOCUMENT_FIELDS_REQUIRED", "Provide filename, MIME type, size, and document type.");
     }
   } else {
