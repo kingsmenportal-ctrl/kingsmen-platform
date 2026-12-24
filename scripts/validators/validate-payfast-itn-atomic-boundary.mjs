@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const edge = await readFile(new URL("../../supabase/functions/payfast-sandbox/index.ts", import.meta.url), "utf8");
+const helper = await readFile(new URL("../../supabase/functions/payfast-sandbox/itn-policy.mjs", import.meta.url), "utf8");
+const migration = await readFile(new URL("../../db/migrations/0115_payfast_atomic_itn_acceptance_2026_12_24.sql", import.meta.url), "utf8");
+const contractTest = await readFile(new URL("../../db/tests/payfast_atomic_itn_transaction_test.sql", import.meta.url), "utf8");
+
+const checks = [
+  ["resolves PayFast source hostnames at request time", edge.includes('Deno.resolveDns(hostname, "A")') && helper.includes("PAYFAST_SOURCE_HOSTS")],
+  ["does not rely on a hard-coded PayFast source IP allowlist", !edge.includes("PAYFAST_SOURCE_IPV4_RANGES") && !edge.includes("PAYFAST_SOURCE_IPV4_EXACT")],
+  ["does not accept forwarded IP headers as source evidence", edge.includes('request.headers.get("cf-connecting-ip")') && !edge.includes('request.headers.get("x-forwarded-for")')],
+  ["uses PHP-compatible URL encoding for signature canonicalisation", helper.includes("replace(/%20/g, \"+\")") && helper.includes("replace(/[!'()*~]/g")],
+  ["rejects invalid amounts before accepting an ITN", helper.includes("parseMoneyCents") && edge.includes("parseMoneyCents(fields.amount_gross)")],
+  ["sends receipt and settlement through one atomic database RPC", edge.includes('rest("rpc/process_payfast_sandbox_itn_atomic"')],
+  ["does not write ITN receipts directly from the Edge Function", !edge.includes('rest("payfast_itn_receipts?') && !edge.includes('rest("payfast_signature_audit?')],
+  ["does not invoke the old settlement RPC outside the transaction", !edge.includes('rest("rpc/payfast_settle_sandbox_payment"')],
+  ["atomic SQL stores the receipt then calls the settlement RPC in the same function", migration.includes("insert into public.payfast_itn_receipts") && migration.includes("public.payfast_settle_sandbox_payment")],
+  ["accepted provider payment IDs and idempotency keys retain unique indexes", migration.includes("uq_payfast_itn_receipts_accepted_provider_payment_id") && migration.includes("uq_payfast_itn_receipts_accepted_idempotency_key")],
+  ["atomic RPC is executable by service_role only", migration.includes("from public, anon, authenticated") && migration.includes("to service_role")],
+  ["transaction contract test covers duplicate, signature, amount and non-COMPLETE cases", contractTest.includes("PAYFAST_ATOMIC_ITN_ACCEPTED_DUPLICATE_ASSERTION_FAILED") && contractTest.includes("PAYFAST_ATOMIC_ITN_BAD_SIGNATURE_ASSERTION_FAILED") && contractTest.includes("PAYFAST_ATOMIC_ITN_BAD_AMOUNT_ASSERTION_FAILED") && contractTest.includes("PAYFAST_ATOMIC_ITN_NON_COMPLETE_ASSERTION_FAILED")],
+];
+const failed = checks.filter(([, passed]) => !passed);
+console.log(JSON.stringify({
+  schema: "kingsmen.payfast-itn-atomic-boundary.v1",
+  status: failed.length ? "FAILED" : "PASSED",
+  passed: failed.length === 0,
+  checks: checks.map(([name, passed]) => ({ name, passed })),
+  failures: failed.map(([name]) => name),
+  livePayFastITNInvokedByThisValidator: false,
+  liveDatabaseQueriedByThisValidator: false
+}, null, 2));
+if (failed.length) process.exit(1);
