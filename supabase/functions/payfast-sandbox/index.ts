@@ -286,18 +286,42 @@ async function receiveItn(request: Request) {
   const merchantReference = fields.m_payment_id ?? "";
   const providerPaymentId = fields.pf_payment_id ?? "";
   const paymentStatus = fields.payment_status ?? "";
+  const acknowledgeInvalid = () => new Response("INVALID", {
+    status: 200,
+    headers: { "content-type": "text/plain", "cache-control": "no-store" }
+  });
+
+  // A malformed request must not turn this public webhook into an arbitrary DB-write route.
+  if (!merchantReference || !providerPaymentId || !paymentStatus ||
+      !fields.amount_gross || !fields.merchant_id || !fields.signature) {
+    console.warn("PayFast ITN rejected before persistence: required fields absent");
+    return acknowledgeInvalid();
+  }
+
   const passphrase = Deno.env.get("PAYFAST_PASSPHRASE") ?? "";
   const canonicalString = canonical(fields, passphrase);
   const expectedSignature = CryptoJS.MD5(canonicalString).toString(CryptoJS.enc.Hex);
   const signatureValid = Boolean(fields.signature) &&
     equalSafe(fields.signature.toLowerCase(), expectedSignature.toLowerCase());
 
-  // Do not perform DNS or remote validation for an unsigned notification.
-  const sourceIp = signatureValid ? await trustedPayFastSourceIp(request) : null;
+  if (!signatureValid) {
+    console.warn("PayFast ITN rejected before persistence: invalid signature");
+    return acknowledgeInvalid();
+  }
+
+  const sourceIp = await trustedPayFastSourceIp(request);
   const ipValid = sourceIp !== null;
+  if (!ipValid) {
+    console.warn("PayFast ITN rejected before persistence: source IP not allowlisted");
+    return acknowledgeInvalid();
+  }
+
+  const grossCents = parseMoneyCents(fields.amount_gross);
+  const amountSyntaxValid = grossCents !== null;
+  const merchantValid = fields.merchant_id === Deno.env.get("PAYFAST_MERCHANT_ID");
 
   let providerValid = false;
-  if (signatureValid && ipValid) {
+  if (merchantValid) {
     try {
       const response = await fetch("https://sandbox.payfast.co.za/eng/query/validate", {
         method: "POST",
@@ -311,10 +335,6 @@ async function receiveItn(request: Request) {
       providerValid = false;
     }
   }
-
-  const grossCents = parseMoneyCents(fields.amount_gross);
-  const amountSyntaxValid = grossCents !== null;
-  const merchantValid = fields.merchant_id === Deno.env.get("PAYFAST_MERCHANT_ID");
   const safePayload = sanitize(fields);
   const canonicalStringHash = CryptoJS.SHA256(canonicalString).toString(CryptoJS.enc.Hex);
 
