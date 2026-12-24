@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 const edge = await readFile(new URL("../../supabase/functions/payfast-sandbox/index.ts", import.meta.url), "utf8");
 const helper = await readFile(new URL("../../supabase/functions/payfast-sandbox/itn-policy.mjs", import.meta.url), "utf8");
 const migration = await readFile(new URL("../../db/migrations/0115_payfast_atomic_itn_acceptance_2026_12_24.sql", import.meta.url), "utf8");
+const numericGuardMigration = await readFile(new URL("../../db/migrations/0116_payfast_atomic_itn_numeric_cast_guard_2026_12_24.sql", import.meta.url), "utf8");
 const contractTest = await readFile(new URL("../../db/tests/payfast_atomic_itn_transaction_test.sql", import.meta.url), "utf8");
 
 const checks = [
@@ -18,7 +19,8 @@ const checks = [
   ["atomic SQL stores the receipt then calls the settlement RPC in the same function", migration.includes("insert into public.payfast_itn_receipts") && migration.includes("public.payfast_settle_sandbox_payment")],
   ["accepted provider payment IDs and idempotency keys retain unique indexes", migration.includes("uq_payfast_itn_receipts_accepted_provider_payment_id") && migration.includes("uq_payfast_itn_receipts_accepted_idempotency_key")],
   ["atomic RPC is executable by service_role only", migration.includes("from public, anon, authenticated") && migration.includes("to service_role")],
-  ["transaction contract test covers duplicate, signature, amount and non-COMPLETE cases", contractTest.includes("PAYFAST_ATOMIC_ITN_ACCEPTED_DUPLICATE_ASSERTION_FAILED") && contractTest.includes("PAYFAST_ATOMIC_ITN_BAD_SIGNATURE_ASSERTION_FAILED") && contractTest.includes("PAYFAST_ATOMIC_ITN_BAD_AMOUNT_ASSERTION_FAILED") && contractTest.includes("PAYFAST_ATOMIC_ITN_NON_COMPLETE_ASSERTION_FAILED")],
+  ["transaction contract test covers duplicate, signature, amount, non-COMPLETE, malformed fee and malformed net cases", contractTest.includes("PAYFAST_ATOMIC_ITN_ACCEPTED_DUPLICATE_ASSERTION_FAILED") && contractTest.includes("PAYFAST_ATOMIC_ITN_BAD_SIGNATURE_ASSERTION_FAILED") && contractTest.includes("PAYFAST_ATOMIC_ITN_BAD_AMOUNT_ASSERTION_FAILED") && contractTest.includes("PAYFAST_ATOMIC_ITN_NON_COMPLETE_ASSERTION_FAILED") && contractTest.includes("PAYFAST_ATOMIC_ITN_BAD_FEE_ASSERTION_FAILED") && contractTest.includes("PAYFAST_ATOMIC_ITN_BAD_NET_ASSERTION_FAILED")],
+  ["malformed fee and net text are never used in an AND-guarded numeric cast", numericGuardMigration.includes("elsif p_amount_fee ~") && numericGuardMigration.includes("if (p_amount_fee::numeric * 100) between") && numericGuardMigration.includes("elsif p_amount_net ~") && numericGuardMigration.includes("if (p_amount_net::numeric * 100) between")],
 ];
 const failed = checks.filter(([, passed]) => !passed);
 console.log(JSON.stringify({
