@@ -293,11 +293,11 @@ async function receiveItn(request: Request) {
   let providerValid = false;
   if (signatureValid && ipValid) {
     try {
-      const validationBody = new URLSearchParams(fields);
       const response = await fetch("https://sandbox.payfast.co.za/eng/query/validate", {
         method: "POST",
         headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: validationBody.toString(),
+        // Forward the original, bounded form body without changing parameter encoding/order.
+        body: textBody,
         signal: AbortSignal.timeout(8000),
       });
       providerValid = response.ok && (await response.text()).trim() === "VALID";
