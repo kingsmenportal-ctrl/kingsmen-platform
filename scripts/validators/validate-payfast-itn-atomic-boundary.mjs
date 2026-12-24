@@ -17,6 +17,7 @@ const checks = [
   ["rejects invalid amounts before accepting an ITN", helper.includes("parseMoneyCents") && edge.includes("parseMoneyCents(fields.amount_gross)")],
   ["sends receipt and settlement through one atomic database RPC", edge.includes('rest("rpc/process_payfast_sandbox_itn_atomic"')],
   ["posts the original ITN form bytes to PayFast validation", edge.includes("body: textBody") && !edge.includes("body: validationBody.toString()")],
+  ["rejects malformed, invalid-signature and untrusted-IP ITNs before DB writes", edge.indexOf("required fields absent") < edge.indexOf('rest("rpc/process_payfast_sandbox_itn_atomic"') && edge.indexOf("if (!signatureValid)") < edge.indexOf('rest("rpc/process_payfast_sandbox_itn_atomic"') && edge.indexOf("if (!ipValid)") < edge.indexOf('rest("rpc/process_payfast_sandbox_itn_atomic"')],
   ["does not write ITN receipts directly from the Edge Function", !edge.includes('rest("payfast_itn_receipts?') && !edge.includes('rest("payfast_signature_audit?')],
   ["does not invoke the old settlement RPC outside the transaction", !edge.includes('rest("rpc/payfast_settle_sandbox_payment"')],
   ["atomic SQL stores the receipt then calls the settlement RPC in the same function", migration.includes("insert into public.payfast_itn_receipts") && migration.includes("public.payfast_settle_sandbox_payment")],
