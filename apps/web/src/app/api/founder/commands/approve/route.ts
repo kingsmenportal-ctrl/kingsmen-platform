@@ -1,26 +1,16 @@
-export async function POST(request: Request) {
-  const body = await request.json();
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store, max-age=0",
+  Pragma: "no-cache"
+} as const;
 
-  if (!body?.approvalId || !body?.commandId || !body?.evidenceId || !body?.auditId) {
-    return Response.json(
-      {
-        ok: false,
-        productionReady: false,
-        error: "Approval requires approvalId, commandId, evidenceId, and auditId"
-      },
-      { status: 400 }
-    );
-  }
-
+export async function POST() {
   return Response.json({
-    ok: true,
+    ok: false,
     productionReady: false,
-    boundary: "N08 founder command approval route shell",
-    approvalId: body.approvalId,
-    commandId: body.commandId,
-    founderApprovalRecorded: true,
-    evidenceId: body.evidenceId,
-    auditId: body.auditId,
-    serviceRoleVisibleToBrowser: false
-  });
+    status: "NOT_IMPLEMENTED",
+    code: "FOUNDER_APPROVAL_NOT_IMPLEMENTED",
+    founderApprovalRecorded: false,
+    serviceRoleVisibleToBrowser: false,
+    error: "No authenticated, durable founder-approval workflow is connected to this route. No approval was recorded."
+  }, { status: 501, headers: NO_STORE_HEADERS });
 }
