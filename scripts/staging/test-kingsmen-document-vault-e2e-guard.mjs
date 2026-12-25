@@ -63,6 +63,6 @@ console.log(JSON.stringify({
   schema: 'kingsmen.document-vault-e2e-guard-tests.v1',
   status: 'PASSED',
   passed: true,
-  assertions: 14,
+  assertions: 11,
   scenarios: ['PENDING_ACCOUNTS fails before configuration/network work', 'machine-readable blocked report', 'no credential or signed URL disclosure', 'whitespace variants of candidate IDs are rejected before Vault configuration', 'duplicate session tokens are rejected']
 }, null, 2));
