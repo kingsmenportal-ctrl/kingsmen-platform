@@ -346,8 +346,7 @@ begin
     end if;
     if exists (
       select 1 from public.payment_evidence_ledger
-      where source_ref like 'itn\\_%' escape '\\'
-        and candidate_ref = any(v_candidate_refs[2:6])
+      where candidate_ref = any(v_candidate_refs[2:6])
         and event_name = 'PAYFAST_SANDBOX_PAYMENT_VERIFIED'
     ) then
       raise exception 'PAYFAST_ATOMIC_ITN_REJECTED_PATH_LEDGER_LEAK';
