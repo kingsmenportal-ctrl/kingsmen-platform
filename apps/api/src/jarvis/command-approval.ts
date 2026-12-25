@@ -195,8 +195,8 @@ export async function runJarvisCommandApprovalTransaction(
 
     const executor = executeSafeJarvisIntent(command.command_type, input.decision);
     await client.query(
-      "update public.command_log set execution_result = $2::jsonb, executed_at = case when $3::boolean then now() else null end where command_id = $1 and status = 'APPROVED' and approved_by = $4",
-      [input.commandId, JSON.stringify(executor), executor.executed, input.actorId]
+      "update public.command_log set execution_result = $2::jsonb, executed_at = case when $3::boolean then now() else null end where command_id = $1 and status = $4 and approved_by = $5",
+      [input.commandId, JSON.stringify(executor), executor.executed, nextStatus, input.actorId]
     );
 
     await client.query(
