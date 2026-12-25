@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import {
+  executeSafeJarvisIntent,
   handleJarvisCommandApproval,
   runJarvisCommandApprovalTransaction
 } from "../../apps/api/dist/jarvis/command-approval.js";
@@ -43,8 +44,9 @@ function makeState(commandId, status, commandType = "system.health.requested") {
 }
 
 class FakeApprovalClient {
-  constructor(state) {
+  constructor(state, failAuditInsert = false) {
     this.state = state;
+    this.failAuditInsert = failAuditInsert;
     this.snapshot = null;
   }
 
@@ -113,6 +115,7 @@ class FakeApprovalClient {
       return { rows: [], rowCount: 0 };
     }
     if (normalized.startsWith("insert into public.command_audit")) {
+      if (this.failAuditInsert) throw new Error("simulated_audit_insert_failure");
       if (this.state.auditRows.some((row) => row.command_id === values[0])) {
         throw new Error("duplicate command audit");
       }
@@ -131,15 +134,15 @@ class FakeApprovalClient {
   }
 }
 
-function makeStore(state) {
-  const client = new FakeApprovalClient(state);
+function makeStore(state, safeExecutor = executeSafeJarvisIntent, failAuditInsert = false) {
+  const client = new FakeApprovalClient(state, failAuditInsert);
   let calls = 0;
   return {
     client,
     get calls() { return calls; },
     async decideJarvisCommand(input) {
       calls += 1;
-      return runJarvisCommandApprovalTransaction(client, input);
+      return runJarvisCommandApprovalTransaction(client, input, safeExecutor);
     }
   };
 }
@@ -210,7 +213,11 @@ await scenario("existing non-pending command returns 400 and leaves audit empty"
 
 await scenario("founder approval commits status, approved_by, intent executor and exactly one audit row", async () => {
   const state = makeState("cmd-founders-approval", "APPROVAL_REQUIRED", "system.health.requested");
-  const store = makeStore(state);
+  let executorInvocations = 0;
+  const store = makeStore(state, (commandType, decision) => {
+    executorInvocations += 1;
+    return executeSafeJarvisIntent(commandType, decision);
+  });
   const result = await handleJarvisCommandApproval({
     authorization: token("founder", "founder-001"), jwtSecret: secret,
     expectedIssuer: "https://kingsmen.test/auth/v1", commandId: "cmd-founders-approval"
@@ -231,6 +238,7 @@ await scenario("founder approval commits status, approved_by, intent executor an
   assert.equal(state.auditRows[0].decision, "APPROVED");
   assert.equal(state.auditRows[0].details.executor.executed, true);
   assert.equal(result.body.auditRowsCreated, 1);
+  assert.equal(executorInvocations, 1, "executor should be invoked after the command status update");
   const statusUpdate = state.queryLog.findIndex((q) => q.sql.startsWith("update public.command_log set status"));
   const executionUpdate = state.queryLog.findIndex((q) => q.sql.startsWith("update public.command_log set execution_result"));
   const auditInsert = state.queryLog.findIndex((q) => q.sql.startsWith("insert into public.command_audit"));
@@ -242,7 +250,11 @@ await scenario("founder approval commits status, approved_by, intent executor an
 
 await scenario("denial records one audit row and never invokes the executor", async () => {
   const state = makeState("cmd-denied", "APPROVAL_REQUIRED", "system.health.requested");
-  const store = makeStore(state);
+  let executorInvocations = 0;
+  const store = makeStore(state, (commandType, decision) => {
+    executorInvocations += 1;
+    return executeSafeJarvisIntent(commandType, decision);
+  });
   const result = await handleJarvisCommandApproval({
     authorization: token("founder", "founder-001"), jwtSecret: secret,
     commandId: "cmd-denied", decision: "deny"
@@ -256,6 +268,22 @@ await scenario("denial records one audit row and never invokes the executor", as
   assert.equal(state.auditRows[0].decision, "DENIED");
   assert.equal(state.commandRows.get("cmd-denied").execution_result.invoked, false);
   assert.equal(state.commandRows.get("cmd-denied").executed_at, null);
+  assert.equal(executorInvocations, 0, "executor must not be called for denial");
+});
+
+
+await scenario("audit failure rolls back decision, approval request and audit together", async () => {
+  const state = makeState("cmd-atomic-rollback", "APPROVAL_REQUIRED", "system.health.requested");
+  const store = makeStore(state, executeSafeJarvisIntent, true);
+  await assert.rejects(() => handleJarvisCommandApproval({
+    authorization: token("founder", "founder-001"), jwtSecret: secret,
+    commandId: "cmd-atomic-rollback"
+  }, store), /simulated_audit_insert_failure/);
+  assert.equal(state.commandRows.get("cmd-atomic-rollback").status, "APPROVAL_REQUIRED");
+  assert.equal(state.commandRows.get("cmd-atomic-rollback").approved_by, null);
+  assert.equal(state.approvalRows.get("cmd-atomic-rollback").status, "PENDING");
+  assert.equal(state.auditRows.length, 0);
+  assert.ok(state.queryLog.some((q) => q.sql === "rollback"));
 });
 
 await scenario("unallowlisted action remains approved but is not marked executed", async () => {
