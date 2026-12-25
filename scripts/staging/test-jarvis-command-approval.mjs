@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
 import {
   executeSafeJarvisIntent,
   handleJarvisCommandApproval,
@@ -301,11 +303,61 @@ await scenario("unallowlisted action remains approved but is not marked executed
   assert.equal(state.auditRows.length, 1);
 });
 
+
+await scenario("HTTP route is mounted and returns 401/403 without touching a database", async () => {
+  const oldNodeEnv = process.env.NODE_ENV;
+  const oldVaultMode = process.env.KINGSMEN_TRUTH_VAULT_MODE;
+  const oldApprovalSecret = process.env.KINGSMEN_JARVIS_APPROVAL_JWT_SECRET;
+  const oldIssuer = process.env.KINGSMEN_JARVIS_APPROVAL_JWT_ISSUER;
+
+  process.env.NODE_ENV = "test";
+  process.env.KINGSMEN_TRUTH_VAULT_MODE = "memory";
+  process.env.KINGSMEN_JARVIS_APPROVAL_JWT_SECRET = secret;
+  process.env.KINGSMEN_JARVIS_APPROVAL_JWT_ISSUER = "https://kingsmen.test/auth/v1";
+
+  let server;
+  try {
+    const requireFromTest = createRequire(import.meta.url);
+    const { createKingsmenApiServer } = requireFromTest(resolve(process.cwd(), "apps/api/dist/server.js"));
+    server = createKingsmenApiServer();
+    await new Promise((resolveReady, reject) => {
+      server.once("error", reject);
+      server.listen(0, "127.0.0.1", resolveReady);
+    });
+    const address = server.address();
+    assert.ok(address && typeof address === "object");
+    const target = `http://127.0.0.1:${address.port}/api/commands/cmd-http/approve`;
+    const post = (authorization) => fetch(target, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(authorization ? { authorization } : {})
+      },
+      body: JSON.stringify({})
+    });
+
+    const unauthenticated = await post(undefined);
+    assert.equal(unauthenticated.status, 401, "mounted route must reject a missing bearer token");
+    const nonFounder = await post(token("candidate", "candidate-001"));
+    assert.equal(nonFounder.status, 403, "mounted route must reject non-founder roles");
+    const founderWithoutDurableStore = await post(token("founder", "founder-001"));
+    assert.equal(founderWithoutDurableStore.status, 503, "founder decision must fail closed without durable storage");
+    const body = await founderWithoutDurableStore.json();
+    assert.equal(body.code, "DURABLE_APPROVAL_STORE_REQUIRED");
+  } finally {
+    if (server?.listening) await new Promise((resolveClose) => server.close(resolveClose));
+    if (oldNodeEnv === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = oldNodeEnv;
+    if (oldVaultMode === undefined) delete process.env.KINGSMEN_TRUTH_VAULT_MODE; else process.env.KINGSMEN_TRUTH_VAULT_MODE = oldVaultMode;
+    if (oldApprovalSecret === undefined) delete process.env.KINGSMEN_JARVIS_APPROVAL_JWT_SECRET; else process.env.KINGSMEN_JARVIS_APPROVAL_JWT_SECRET = oldApprovalSecret;
+    if (oldIssuer === undefined) delete process.env.KINGSMEN_JARVIS_APPROVAL_JWT_ISSUER; else process.env.KINGSMEN_JARVIS_APPROVAL_JWT_ISSUER = oldIssuer;
+  }
+});
+
 console.log(JSON.stringify({
   schema: "kingsmen.jarvis-command-approval-tests.v1",
   status: "PASSED",
   passed: true,
   testCount: results.length,
-  assertions: "founder/non-founder authorization, invalid JWT, missing/non-pending command, approved status + actor + exactly-one audit, intent-only executor ordering, denial fail-closed behavior, allow-list enforcement",
+  assertions: "founder/non-founder authorization, invalid JWT, missing/non-pending command, approved status + actor + exactly-one audit, intent-only executor ordering, denial fail-closed behavior, allow-list enforcement, transaction rollback, HTTP route authorization and durable-store fail-closed behavior",
   results
 }, null, 2));
