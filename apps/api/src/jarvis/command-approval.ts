@@ -155,7 +155,8 @@ export function executeSafeJarvisIntent(commandType: string, decision: JarvisApp
 
 export async function runJarvisCommandApprovalTransaction(
   client: JarvisApprovalTransactionClient,
-  input: { readonly commandId: string; readonly actorId: string; readonly decision: JarvisApprovalDecision }
+  input: { readonly commandId: string; readonly actorId: string; readonly decision: JarvisApprovalDecision },
+  safeExecutor: (commandType: string, decision: JarvisApprovalDecision) => JarvisApprovalExecutorResult = executeSafeJarvisIntent
 ): Promise<JarvisApprovalStoreResult> {
   await client.query("begin");
   try {
@@ -194,7 +195,15 @@ export async function runJarvisCommandApprovalTransaction(
       [input.commandId, nextApprovalStatus, input.actorId]
     );
 
-    const executor = executeSafeJarvisIntent(command.command_type, input.decision);
+    const executor: JarvisApprovalExecutorResult = input.decision === "approve"
+      ? safeExecutor(command.command_type, input.decision)
+      : {
+        invoked: false,
+        executed: false,
+        executionMode: "not_run",
+        sideEffectsPerformed: false,
+        reason: "decision_denied"
+      };
     await client.query(
       "update public.command_log set execution_result = $2::jsonb, executed_at = case when $3::boolean then now() else null end where command_id = $1 and status = $4 and approved_by = $5",
       [input.commandId, JSON.stringify(executor), executor.executed, nextStatus, input.actorId]
