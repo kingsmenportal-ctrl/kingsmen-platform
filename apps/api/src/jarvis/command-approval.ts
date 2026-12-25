@@ -179,6 +179,7 @@ export async function runJarvisCommandApprovalTransaction(
     }
 
     const nextStatus = input.decision === "approve" ? "APPROVED" : "DENIED";
+    const nextApprovalStatus = input.decision === "approve" ? "APPROVED" : "REJECTED";
     const updated = await client.query<{ command_id: string }>(
       "update public.command_log set status = $2, approved_by = $3, approved_at = now() where command_id = $1 and status = 'APPROVAL_REQUIRED' returning command_id",
       [input.commandId, nextStatus, input.actorId]
@@ -189,8 +190,8 @@ export async function runJarvisCommandApprovalTransaction(
     }
 
     await client.query(
-      "update public.approval_requests set decision_status = $2, decided_by = $3, decided_at = now() where command_id = $1 and decision_status = 'PENDING'",
-      [input.commandId, nextStatus, input.actorId]
+      "update public.approval_requests set status = $2, decided_by = $3, decided_at = now() where command_id = $1 and status = 'PENDING'",
+      [input.commandId, nextApprovalStatus, input.actorId]
     );
 
     const executor = executeSafeJarvisIntent(command.command_type, input.decision);
