@@ -40,8 +40,9 @@ for (const fn of functions) {
   assert.ok(audit.includes('`' + functionName + '('),
     `audit must document ${functionName}`);
 }
-assert.ok(migration.includes('TABLE_GRANT') && migration.includes('FUNCTION_GRANT') && migration.includes('FUNCTION_PATH'),
-  'migration must save exact pre-change table/function ACLs and search paths');
+assert.ok(migration.includes('TABLE_GRANT') && migration.includes('FUNCTION_GRANT') && migration.includes('FUNCTION_PATH') &&
+  migration.includes(`when setting = 'search_path=""' then '__EMPTY__'`),
+  'migration must save exact pre-change ACLs and distinguish explicitly empty search_path');
 assert.ok(migration.includes('revoke all privileges on table') && migration.includes('from public, anon, authenticated'),
   'migration must revoke inherited PUBLIC and explicit anon/auth grants');
 assert.ok(migration.includes('grant select, insert, update on table public.candidate_master_application_targets to authenticated'),
@@ -53,8 +54,10 @@ assert.ok(migration.includes('enable row level security') && migration.includes(
 assert.ok(rollback.includes('Rollback blocked: 0121 ACL/search_path snapshot is missing') &&
   rollback.includes('TABLE_GRANT') && rollback.includes('FUNCTION_GRANT') &&
   rollback.includes('ALTER FUNCTION %s SET search_path TO') &&
+  rollback.includes("elsif item.search_path_value = '__EMPTY__'") &&
+  rollback.includes('ALTER FUNCTION %s SET search_path = %L') &&
   rollback.includes('drop table private.kingsmen_security_hardening_snapshot_0121'),
-  'rollback must require and restore snapshot ACLs/paths then remove snapshot');
+  'rollback must require and restore ACLs, unset and explicitly empty paths, then remove snapshot table');
 assert.ok(audit.includes('no grant, RLS policy, function, or production change was applied for this audit') &&
   (audit.includes('A reads A') || audit.includes('A sees only A') || audit.includes('A cannot read B')) &&
   audit.includes('Vault') && audit.includes('HOLD'),
