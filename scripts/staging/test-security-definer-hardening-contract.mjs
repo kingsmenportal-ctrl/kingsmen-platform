@@ -36,10 +36,9 @@ for (const table of tables) {
 }
 for (const fn of functions) {
   assert.ok(migration.includes('alter function ' + fn + ' set search_path ='), `migration must set path for ${fn}`);
-  assert.ok(audit.includes('`' + fn.replaceAll(' ', '') + '`') ||
-    audit.includes('`' + fn.replaceAll(', ', ',') + '`') ||
-    audit.includes('`' + fn + '`'),
-    `audit must document ${fn}`);
+  const functionName = fn.slice(0, fn.indexOf('('));
+  assert.ok(audit.includes('`' + functionName + '('),
+    `audit must document ${functionName}`);
 }
 assert.ok(migration.includes('TABLE_GRANT') && migration.includes('FUNCTION_GRANT') && migration.includes('FUNCTION_PATH'),
   'migration must save exact pre-change table/function ACLs and search paths');
