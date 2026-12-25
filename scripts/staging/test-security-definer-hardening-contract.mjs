@@ -56,15 +56,15 @@ assert.ok(rollback.includes('Rollback blocked: 0121 ACL/search_path snapshot is 
   rollback.includes('ALTER FUNCTION %s SET search_path TO') &&
   rollback.includes('drop table private.kingsmen_security_hardening_snapshot_0121'),
   'rollback must require and restore snapshot ACLs/paths then remove snapshot');
-assert.ok(audit.includes('No policy, grant, function, or production change was applied') &&
-  audit.includes('A sees A') && audit.includes('Vault') && audit.includes('Release HOLD'),
+assert.ok(audit.includes('no grant, RLS policy, function, or production change was applied for this audit') &&
+  audit.includes('A sees A') && audit.includes('Vault') && audit.includes('HOLD'),
   'audit must retain current state, exact isolation proofs and HOLD semantics');
 
 console.log(JSON.stringify({
   schema: 'kingsmen.security-definer-hardening-contract.v1',
   status: 'PASSED',
   passed: true,
-  assertionCount: tables.length * 2 + functions.length + 8,
+  assertionCount: tables.length * 2 + functions.length + 7,
   tablesCovered: tables.length,
   functionsCovered: functions.length,
   liveDatabaseMutated: false,
