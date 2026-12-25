@@ -30,10 +30,39 @@ assert.equal(report.passed, false);
 assert.equal(report.productionReady, false);
 assert.equal(report.credentialsOrTokensReported, false);
 assert.equal(report.signedUrlsReported, false);
+const duplicateEnv = {
+  ...env,
+  CANDIDATE_ACCOUNTS_READY: 'true',
+  KINGSMEN_E2E_CANDIDATE_A_ID: 'candidate-duplicate',
+  KINGSMEN_E2E_CANDIDATE_B_ID: ' candidate-duplicate ',
+  KINGSMEN_E2E_CANDIDATE_A_TOKEN: 'synthetic-token-a',
+  KINGSMEN_E2E_CANDIDATE_B_TOKEN: 'synthetic-token-b'
+};
+const duplicate = spawnSync(process.execPath, [runner], { env: duplicateEnv, encoding: 'utf8', timeout: 5000 });
+assert.equal(duplicate.status, 2, 'normalised duplicate candidate IDs must be blocked');
+const duplicateOutput = String(duplicate.stderr || '') + String(duplicate.stdout || '');
+let duplicateReport;
+try { duplicateReport = JSON.parse(duplicateOutput.trim().split('\\n').at(-1)); } catch {
+  assert.fail('duplicate ID guard must emit machine-readable JSON evidence');
+}
+assert.equal(duplicateReport.status, 'PENDING_ACCOUNTS');
+
+const duplicateTokenEnv = {
+  ...env,
+  CANDIDATE_ACCOUNTS_READY: 'true',
+  KINGSMEN_E2E_CANDIDATE_A_ID: 'candidate-a',
+  KINGSMEN_E2E_CANDIDATE_B_ID: 'candidate-b',
+  KINGSMEN_E2E_CANDIDATE_A_TOKEN: 'same-token',
+  KINGSMEN_E2E_CANDIDATE_B_TOKEN: 'same-token'
+};
+const duplicateToken = spawnSync(process.execPath, [runner], { env: duplicateTokenEnv, encoding: 'utf8', timeout: 5000 });
+assert.equal(duplicateToken.status, 2, 'the same candidate session token cannot be used for both identities');
+assert.ok((String(duplicateToken.stderr || '') + String(duplicateToken.stdout || '')).includes('PENDING_ACCOUNTS'));
+
 console.log(JSON.stringify({
   schema: 'kingsmen.document-vault-e2e-guard-tests.v1',
   status: 'PASSED',
   passed: true,
-  assertions: 9,
-  scenarios: ['PENDING_ACCOUNTS fails before configuration/network work', 'machine-readable blocked report', 'no credential or signed URL disclosure']
+  assertions: 14,
+  scenarios: ['PENDING_ACCOUNTS fails before configuration/network work', 'machine-readable blocked report', 'no credential or signed URL disclosure', 'whitespace variants of candidate IDs are rejected before Vault configuration', 'duplicate session tokens are rejected']
 }, null, 2));

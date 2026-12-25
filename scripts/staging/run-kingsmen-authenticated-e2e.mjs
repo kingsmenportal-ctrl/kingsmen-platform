@@ -54,14 +54,17 @@ const prepared = plan.cases.map((test) => {
   return { test, method, target };
 });
 const candidateCases = prepared.filter(({ test }) => test.role === 'candidate_a' || test.role === 'candidate_b');
+const candidateAId = (process.env.KINGSMEN_E2E_CANDIDATE_A_ID ?? '').trim();
+const candidateBId = (process.env.KINGSMEN_E2E_CANDIDATE_B_ID ?? '').trim();
+const candidateAToken = process.env.KINGSMEN_E2E_CANDIDATE_A_TOKEN ?? '';
+const candidateBToken = process.env.KINGSMEN_E2E_CANDIDATE_B_TOKEN ?? '';
 const candidateAccountsConfigured = process.env.CANDIDATE_ACCOUNTS_READY === 'true' &&
-  typeof process.env.KINGSMEN_E2E_CANDIDATE_A_ID === 'string' &&
-  process.env.KINGSMEN_E2E_CANDIDATE_A_ID.trim().length > 0 &&
-  typeof process.env.KINGSMEN_E2E_CANDIDATE_B_ID === 'string' &&
-  process.env.KINGSMEN_E2E_CANDIDATE_B_ID.trim().length > 0 &&
-  process.env.KINGSMEN_E2E_CANDIDATE_A_ID !== process.env.KINGSMEN_E2E_CANDIDATE_B_ID &&
-  Boolean(process.env.KINGSMEN_E2E_CANDIDATE_A_TOKEN) &&
-  Boolean(process.env.KINGSMEN_E2E_CANDIDATE_B_TOKEN);
+  candidateAId.length > 0 &&
+  candidateBId.length > 0 &&
+  candidateAId !== candidateBId &&
+  candidateAToken.length > 0 &&
+  candidateBToken.length > 0 &&
+  candidateAToken !== candidateBToken;
 if (candidateCases.length > 0 && !candidateAccountsConfigured) {
   fail('PENDING_ACCOUNTS', 'Candidate A/B tests are blocked: set CANDIDATE_ACCOUNTS_READY=true and configure two distinct authorised staging candidate IDs and tokens through secure environment settings. No requests were sent.');
 }
@@ -132,7 +135,8 @@ const report = {
   mutationCasesAllowed: process.env.KINGSMEN_E2E_ALLOW_MUTATIONS === 'true',
   candidateAccountsConfigured: candidateCases.length === 0 ? null : candidateAccountsConfigured,
   candidateAccountIdsDistinct: candidateCases.length === 0 ? null :
-    process.env.KINGSMEN_E2E_CANDIDATE_A_ID !== process.env.KINGSMEN_E2E_CANDIDATE_B_ID,
+    candidateAId !== candidateBId,
+  candidateSessionTokensDistinct: candidateCases.length === 0 ? null : candidateAToken !== candidateBToken,
   results
 };
 const out = process.env.KINGSMEN_E2E_REPORT || 'reports/staging/authenticated-e2e-latest.json';

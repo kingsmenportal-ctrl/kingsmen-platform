@@ -86,9 +86,40 @@ try {
   const configuredReport = JSON.parse(configuredAccounts.report);
   assert.equal(configuredReport.candidateAccountsConfigured, true);
   assert.equal(configuredReport.candidateAccountIdsDistinct, true);
+  assert.equal(configuredReport.candidateSessionTokensDistinct, true);
   assert.deepEqual(configuredReport.results.map((entry) => [entry.role, entry.expectedStatus, entry.actualStatus]), [
     ['candidate_a', 200, 200], ['candidate_b', 200, 200]
   ]);
+
+  const beforeDuplicateAccounts = requests;
+  const duplicateAccounts = await run([
+    { id: 'candidate-a-duplicate-id', role: 'candidate_a', path: '/candidate-a/resource', expectedStatus: 403 },
+    { id: 'candidate-b-duplicate-id', role: 'candidate_b', path: '/candidate-b/resource', expectedStatus: 403 }
+  ], {
+    CANDIDATE_ACCOUNTS_READY: 'true',
+    KINGSMEN_E2E_CANDIDATE_A_ID: 'candidate-same-fixture',
+    KINGSMEN_E2E_CANDIDATE_B_ID: ' candidate-same-fixture ',
+    KINGSMEN_E2E_CANDIDATE_A_TOKEN: 'synthetic-token-a',
+    KINGSMEN_E2E_CANDIDATE_B_TOKEN: 'synthetic-token-b'
+  });
+  assert.equal(duplicateAccounts.status, 2, 'whitespace variants of the same candidate ID must not pass the account guard');
+  assert.ok(duplicateAccounts.stderr.includes('PENDING_ACCOUNTS'), 'normalised duplicate IDs must fail with PENDING_ACCOUNTS');
+  assert.equal(requests, beforeDuplicateAccounts, 'duplicate normalised IDs must block before any HTTP request');
+
+  const beforeDuplicateTokens = requests;
+  const duplicateTokens = await run([
+    { id: 'candidate-a-duplicate-session', role: 'candidate_a', path: '/candidate-a/resource', expectedStatus: 403 },
+    { id: 'candidate-b-duplicate-session', role: 'candidate_b', path: '/candidate-b/resource', expectedStatus: 403 }
+  ], {
+    CANDIDATE_ACCOUNTS_READY: 'true',
+    KINGSMEN_E2E_CANDIDATE_A_ID: 'candidate-a-fixture',
+    KINGSMEN_E2E_CANDIDATE_B_ID: 'candidate-b-fixture',
+    KINGSMEN_E2E_CANDIDATE_A_TOKEN: 'same-synthetic-token',
+    KINGSMEN_E2E_CANDIDATE_B_TOKEN: 'same-synthetic-token'
+  });
+  assert.equal(duplicateTokens.status, 2, 'the same session token must not be used for both candidates');
+  assert.ok(duplicateTokens.stderr.includes('PENDING_ACCOUNTS'), 'duplicate sessions must fail with PENDING_ACCOUNTS');
+  assert.equal(requests, beforeDuplicateTokens, 'duplicate sessions must block before any HTTP request');
 
   const beforeInvalid = requests;
   const invalid = await run([
@@ -115,8 +146,8 @@ try {
     schema: 'kingsmen.staging-e2e-unit-tests.v1',
     status: 'PASSED',
     passed: true,
-    assertions: 22,
-    scenarios: ['HTTP status + JSON assertion', 'response-body redaction', 'whole-plan preflight', 'PENDING_ACCOUNTS blocks network', 'explicit local A/B fixture enables role requests and JSON evidence', 'mutation opt-in', 'reviewer session requirement', 'bounded timeout']
+    assertions: 30,
+    scenarios: ['HTTP status + JSON assertion', 'response-body redaction', 'whole-plan preflight', 'PENDING_ACCOUNTS blocks network', 'normalised duplicate IDs fail before network', 'duplicate candidate sessions fail before network', 'explicit local A/B fixture enables role requests and JSON evidence', 'mutation opt-in', 'reviewer session requirement', 'bounded timeout']
   }, null, 2));
 } catch (error) {
   console.error(error);

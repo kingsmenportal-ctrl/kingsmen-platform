@@ -33,13 +33,13 @@ function emitBlocked(code, message) {
   process.exit(2);
 }
 
-const candidateAId = process.env.KINGSMEN_E2E_CANDIDATE_A_ID;
-const candidateBId = process.env.KINGSMEN_E2E_CANDIDATE_B_ID;
-const tokenA = process.env.KINGSMEN_E2E_CANDIDATE_A_TOKEN;
-const tokenB = process.env.KINGSMEN_E2E_CANDIDATE_B_TOKEN;
+const candidateAId = (process.env.KINGSMEN_E2E_CANDIDATE_A_ID ?? '').trim();
+const candidateBId = (process.env.KINGSMEN_E2E_CANDIDATE_B_ID ?? '').trim();
+const tokenA = process.env.KINGSMEN_E2E_CANDIDATE_A_TOKEN ?? '';
+const tokenB = process.env.KINGSMEN_E2E_CANDIDATE_B_TOKEN ?? '';
 if (process.env.CANDIDATE_ACCOUNTS_READY !== 'true' ||
-    !candidateAId?.trim() || !candidateBId?.trim() ||
-    candidateAId === candidateBId || !tokenA || !tokenB) {
+    !candidateAId || !candidateBId ||
+    candidateAId === candidateBId || !tokenA || !tokenB || tokenA === tokenB) {
   emitBlocked('PENDING_ACCOUNTS', 'Document Vault E2E is blocked until two distinct authorised staging candidate identities and secure session tokens are configured. No network request was sent.');
 }
 
@@ -129,6 +129,8 @@ async function writeReport(status, extra = {}) {
     passed: status === 'DOCUMENT_VAULT_E2E_PASSED',
     targetOrigin: stagingOrigin.origin,
     supabaseProjectHost: supabaseOrigin.hostname,
+    candidateAccountsDistinct: candidateAId !== candidateBId,
+    candidateSessionTokensDistinct: tokenA !== tokenB,
     fixtureSha256Expected: expectedSha256,
     fixtureSha256Actual: extra.fixtureSha256Actual ?? null,
     checks,
