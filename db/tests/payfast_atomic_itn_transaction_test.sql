@@ -318,10 +318,45 @@ begin
       raise exception 'PAYFAST_ATOMIC_ITN_INVALID_CASE_SETTLED_PAYMENT';
     end if;
 
+    -- Rejected cases may retain rejection receipts, but must never partially fulfill an order,
+    -- invoice, intent, payment, or accepted-evidence ledger entry.
+    if exists (
+      select 1 from public.finance_orders
+      where order_ref = any(v_order_refs[2:6]) and order_status <> 'PENDING_PAYMENT'
+    ) then
+      raise exception 'PAYFAST_ATOMIC_ITN_REJECTED_PATH_ORDER_FULFILMENT_LEAK';
+    end if;
+    if exists (
+      select 1 from public.finance_invoices
+      where invoice_ref = any(v_invoice_refs[2:6]) and invoice_status <> 'OPEN'
+    ) then
+      raise exception 'PAYFAST_ATOMIC_ITN_REJECTED_PATH_INVOICE_FULFILMENT_LEAK';
+    end if;
+    if exists (
+      select 1 from public.payfast_payment_intents
+      where intent_ref = any(v_intent_refs[2:6]) and intent_status <> 'CREATED'
+    ) then
+      raise exception 'PAYFAST_ATOMIC_ITN_REJECTED_PATH_INTENT_FULFILMENT_LEAK';
+    end if;
+    if exists (
+      select 1 from public.payfast_itn_receipts
+      where provider_payment_id = any(v_provider_ids[2:6]) and accepted is true
+    ) then
+      raise exception 'PAYFAST_ATOMIC_ITN_REJECTED_PATH_ACCEPTED_RECEIPT_LEAK';
+    end if;
+    if exists (
+      select 1 from public.payment_evidence_ledger
+      where source_ref like 'itn\\_%' escape '\\'
+        and candidate_ref = any(v_candidate_refs[2:6])
+        and event_name = 'PAYFAST_SANDBOX_PAYMENT_VERIFIED'
+    ) then
+      raise exception 'PAYFAST_ATOMIC_ITN_REJECTED_PATH_LEDGER_LEAK';
+    end if;
+
     raise exception using errcode='ZX003', message='ROLLBACK_PAYFAST_ATOMIC_ITN_FIXTURES';
   exception
     when sqlstate 'ZX003' then
-      raise notice 'PAYFAST_ATOMIC_ITN_TEST_PASSED: one accepted receipt/payment/ledger event on first ITN, exact duplicate idempotent, invalid signature/amount/non-COMPLETE/malformed fee/net, non-validated replay, PII payload and second provider payment ID rejected; all fixtures rolled back.';
+      raise notice 'PAYFAST_ATOMIC_ITN_TEST_PASSED: first ITN settled once; duplicate idempotent; invalid signature/amount/non-COMPLETE/malformed fee/net, mismatched replay, PII and second provider payment ID rejected; invalid paths left order/invoice/intent unpaid, created no accepted receipt/settlement ledger, and fixtures were rolled back.';
   end;
 end
 $payfast_atomic_itn_test$;
