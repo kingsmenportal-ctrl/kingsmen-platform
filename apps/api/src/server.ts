@@ -526,7 +526,7 @@ export function createKingsmenApiServer() {
         return;
       }
 
-      const approvalCommandId = getPathParam(/^\\/api\\/commands\\/([^/]+)\\/approve$/, pathname);
+      const approvalCommandId = getPathParam(/^\/api\/commands\/([^/]+)\/approve$/, pathname);
       if (method === "POST" && approvalCommandId) {
         await handleJarvisCommandApprovalRoute(request, response, approvalCommandId);
         return;
