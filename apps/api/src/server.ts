@@ -21,6 +21,7 @@ import {
   type JarvisRuntimeServerStore
 } from "./jarvis/jarvis-runtime-server-adapter";
 import type { ApiJarvisRuntimeResult } from "./jarvis/jarvis-runtime-api";
+import { handleJarvisCommandApproval as processJarvisCommandApproval } from "./jarvis/command-approval";
 
 const MAX_BODY_BYTES = 1_000_000;
 const SERVICE_NAME = "kingsmen-api";
@@ -375,6 +376,47 @@ async function handleWorkflowResult(request: IncomingMessage, response: ServerRe
   sendJson(response, 202, responseBody, result.correlationId);
 }
 
+async function handleJarvisCommandApprovalRoute(
+  request: IncomingMessage,
+  response: ServerResponse,
+  commandId: string
+): Promise<void> {
+  let body: unknown;
+  try {
+    body = await readJson(request);
+  } catch {
+    sendError(response, 400, "INVALID_JSON_BODY", "Approval request body must be valid JSON.");
+    return;
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    sendError(response, 400, "INVALID_APPROVAL_BODY", "Approval request body must be a JSON object.");
+    return;
+  }
+
+  const result = await processJarvisCommandApproval({
+    authorization: request.headers.authorization,
+    jwtSecret: process.env.KINGSMEN_JARVIS_APPROVAL_JWT_SECRET,
+    expectedIssuer: process.env.KINGSMEN_JARVIS_APPROVAL_JWT_ISSUER,
+    commandId,
+    decision: (body as JsonObject).decision
+  }, {
+    decideJarvisCommand: async (input) => {
+      if (!truthVault.enabled) throw new Error("TRUTH_VAULT_DISABLED");
+      return truthVault.decideJarvisCommand(input);
+    }
+  }).catch((error: unknown) => {
+    if (error instanceof Error && error.message === "TRUTH_VAULT_DISABLED") {
+      return {
+        statusCode: 503,
+        body: { ok: false, code: "DURABLE_APPROVAL_STORE_REQUIRED" }
+      };
+    }
+    throw error;
+  });
+
+  sendJson(response, result.statusCode, result.body);
+}
+
 async function handleHealth(response: ServerResponse): Promise<void> {
   const truthVaultHealth = await truthVault.healthCheck();
   sendJson(response, 200, {
@@ -394,6 +436,7 @@ async function handleHealth(response: ServerResponse): Promise<void> {
       "GET /health",
       "GET /api/system/health",
       "POST /api/commands",
+      "POST /api/commands/:commandId/approve",
       "POST /api/jarvis/runtime-control",
       "POST /api/workflow/result",
       "POST /api/workflow-results",
@@ -480,6 +523,12 @@ export function createKingsmenApiServer() {
 
       if (method === "POST" && pathname === "/api/jarvis/runtime-control") {
         await handleJarvisRuntimeControl(request, response);
+        return;
+      }
+
+      const approvalCommandId = getPathParam(/^\\/api\\/commands\\/([^/]+)\\/approve$/, pathname);
+      if (method === "POST" && approvalCommandId) {
+        await handleJarvisCommandApprovalRoute(request, response, approvalCommandId);
         return;
       }
 
