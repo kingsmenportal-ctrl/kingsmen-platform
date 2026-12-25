@@ -61,6 +61,35 @@ try {
   assert.equal(goodReport.passedCases, 2);
   assert.ok(!good.report.includes('must-not-be-written-to-report'), 'response body must not enter report');
 
+  const beforePendingAccounts = requests;
+  const pendingAccounts = await run([
+    { id: 'candidate-a-cross-account', role: 'candidate_a', path: '/candidate-a/resource', expectedStatus: 403 },
+    { id: 'candidate-b-cross-account', role: 'candidate_b', path: '/candidate-b/resource', expectedStatus: 403 }
+  ]);
+  assert.equal(pendingAccounts.status, 2, 'candidate A/B tests must block when staging accounts are not configured');
+  assert.ok(pendingAccounts.stderr.includes('PENDING_ACCOUNTS'), 'guard should emit an explicit machine-readable PENDING_ACCOUNTS code');
+  assert.equal(requests, beforePendingAccounts, 'missing A/B configuration must block before any HTTP request');
+
+  const beforeConfiguredAccounts = requests;
+  const configuredAccounts = await run([
+    { id: 'candidate-a-cross-account', role: 'candidate_a', path: '/candidate-a/resource', expectedStatus: 200 },
+    { id: 'candidate-b-cross-account', role: 'candidate_b', path: '/candidate-b/resource', expectedStatus: 200 }
+  ], {
+    CANDIDATE_ACCOUNTS_READY: 'true',
+    KINGSMEN_E2E_CANDIDATE_A_ID: 'candidate-a-fixture',
+    KINGSMEN_E2E_CANDIDATE_B_ID: 'candidate-b-fixture',
+    KINGSMEN_E2E_CANDIDATE_A_TOKEN: 'synthetic-token-a',
+    KINGSMEN_E2E_CANDIDATE_B_TOKEN: 'synthetic-token-b'
+  });
+  assert.equal(configuredAccounts.status, 0, `explicitly configured local A/B fixture plan should pass: ${configuredAccounts.stderr} ${configuredAccounts.stdout}`);
+  assert.equal(requests, beforeConfiguredAccounts + 2, 'configured local fixture requests should run only after the guard passes');
+  const configuredReport = JSON.parse(configuredAccounts.report);
+  assert.equal(configuredReport.candidateAccountsConfigured, true);
+  assert.equal(configuredReport.candidateAccountIdsDistinct, true);
+  assert.deepEqual(configuredReport.results.map((entry) => [entry.role, entry.expectedStatus, entry.actualStatus]), [
+    ['candidate_a', 200, 200], ['candidate_b', 200, 200]
+  ]);
+
   const beforeInvalid = requests;
   const invalid = await run([
     { id: 'valid-first', role: 'anonymous', path: '/assert', expectedStatus: 200 },
@@ -86,8 +115,8 @@ try {
     schema: 'kingsmen.staging-e2e-unit-tests.v1',
     status: 'PASSED',
     passed: true,
-    assertions: 14,
-    scenarios: ['HTTP status + JSON assertion', 'response-body redaction', 'whole-plan preflight', 'mutation opt-in', 'reviewer session requirement', 'bounded timeout']
+    assertions: 22,
+    scenarios: ['HTTP status + JSON assertion', 'response-body redaction', 'whole-plan preflight', 'PENDING_ACCOUNTS blocks network', 'explicit local A/B fixture enables role requests and JSON evidence', 'mutation opt-in', 'reviewer session requirement', 'bounded timeout']
   }, null, 2));
 } catch (error) {
   console.error(error);
