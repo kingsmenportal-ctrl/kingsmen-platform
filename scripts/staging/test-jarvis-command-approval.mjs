@@ -327,19 +327,19 @@ await scenario("HTTP route is mounted and returns 401/403 without touching a dat
     const address = server.address();
     assert.ok(address && typeof address === "object");
     const target = `http://127.0.0.1:${address.port}/api/commands/cmd-http/approve`;
-    const post = (authorization) => fetch(target, {
+    const post = (authorization, body = JSON.stringify({})) => fetch(target, {
       method: "POST",
       headers: {
         "content-type": "application/json",
         ...(authorization ? { authorization } : {})
       },
-      body: JSON.stringify({})
+      body
     });
 
-    const unauthenticated = await post(undefined);
-    assert.equal(unauthenticated.status, 401, "mounted route must reject a missing bearer token");
-    const nonFounder = await post(token("candidate", "candidate-001"));
-    assert.equal(nonFounder.status, 403, "mounted route must reject non-founder roles");
+    const unauthenticated = await post(undefined, "{malformed-json");
+    assert.equal(unauthenticated.status, 401, "authentication must run before parsing malformed request bodies");
+    const nonFounder = await post(token("candidate", "candidate-001"), "{malformed-json");
+    assert.equal(nonFounder.status, 403, "founder role must be enforced before parsing malformed request bodies");
     const founderWithoutDurableStore = await post(token("founder", "founder-001"));
     assert.equal(founderWithoutDurableStore.status, 503, "founder decision must fail closed without durable storage");
     const body = await founderWithoutDurableStore.json();
