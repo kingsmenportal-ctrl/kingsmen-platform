@@ -8,6 +8,7 @@ import type { WorkflowResultEnvelope } from "../workflows/workflow-result";
 import { buildEvidenceRecord, type EvidenceLedgerInput } from "../evidence/evidence-ledger";
 import { createWorkerHeartbeat } from "../heartbeat/worker-heartbeat";
 import { createClaim } from "../idempotency/idempotency";
+import { runJarvisCommandApprovalTransaction, type JarvisApprovalDecision, type JarvisApprovalStoreResult } from "../jarvis/command-approval";
 
 type JsonObject = Record<string, unknown>;
 
@@ -16,8 +17,14 @@ type PgQueryResult<T = Record<string, unknown>> = {
   rowCount: number | null;
 };
 
+type PgClient = {
+  query<T = Record<string, unknown>>(sql: string, values?: readonly unknown[]): Promise<PgQueryResult<T>>;
+  release(): void;
+};
+
 type PgPool = {
   query<T = Record<string, unknown>>(sql: string, values?: readonly unknown[]): Promise<PgQueryResult<T>>;
+  connect(): Promise<PgClient>;
   end(): Promise<void>;
 };
 
@@ -110,6 +117,20 @@ export class TruthVaultRepository {
 
     await this.pool.query("select 1");
     return { ok: true, storageMode: this.storageMode, message: "PostgreSQL Truth Vault connection is healthy." };
+  }
+
+  async decideJarvisCommand(input: {
+    commandId: string;
+    actorId: string;
+    decision: JarvisApprovalDecision;
+  }): Promise<JarvisApprovalStoreResult> {
+    this.assertEnabled();
+    const client = await this.pool!.connect();
+    try {
+      return await runJarvisCommandApprovalTransaction(client, input);
+    } finally {
+      client.release();
+    }
   }
 
   async recordCommand(input: {
