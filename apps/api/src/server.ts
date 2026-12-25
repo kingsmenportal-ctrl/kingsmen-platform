@@ -21,7 +21,7 @@ import {
   type JarvisRuntimeServerStore
 } from "./jarvis/jarvis-runtime-server-adapter";
 import type { ApiJarvisRuntimeResult } from "./jarvis/jarvis-runtime-api";
-import { handleJarvisCommandApproval as processJarvisCommandApproval } from "./jarvis/command-approval";
+import { handleJarvisCommandApproval as processJarvisCommandApproval, verifyJarvisApprovalBearerToken } from "./jarvis/command-approval";
 
 const MAX_BODY_BYTES = 1_000_000;
 const SERVICE_NAME = "kingsmen-api";
@@ -381,6 +381,25 @@ async function handleJarvisCommandApprovalRoute(
   response: ServerResponse,
   commandId: string
 ): Promise<void> {
+  const approvalSecret = process.env.KINGSMEN_JARVIS_APPROVAL_JWT_SECRET;
+  if (!approvalSecret || approvalSecret.length < 32) {
+    sendJson(response, 503, { ok: false, code: "APPROVAL_AUTH_NOT_CONFIGURED" });
+    return;
+  }
+  const approvalIdentity = verifyJarvisApprovalBearerToken(
+    request.headers.authorization,
+    approvalSecret,
+    process.env.KINGSMEN_JARVIS_APPROVAL_JWT_ISSUER
+  );
+  if (!approvalIdentity) {
+    sendJson(response, 401, { ok: false, code: "UNAUTHENTICATED" });
+    return;
+  }
+  if (approvalIdentity.role !== "founder") {
+    sendJson(response, 403, { ok: false, code: "FOUNDER_ROLE_REQUIRED" });
+    return;
+  }
+
   let body: unknown;
   try {
     body = await readJson(request);
