@@ -36,7 +36,7 @@ function makeState(commandId, status, commandType = "system.health.requested") {
       executed_at: null,
       execution_result: null
     }]]),
-    approvalRows: new Map([[commandId, { decision_status: "PENDING", decided_by: null, decided_at: null }]]),
+    approvalRows: new Map([[commandId, { status: "PENDING", decided_by: null, decided_at: null }]]),
     auditRows: [],
     queryLog: []
   };
@@ -96,12 +96,12 @@ class FakeApprovalClient {
     }
     if (normalized.startsWith("update public.approval_requests")) {
       const row = this.state.approvalRows.get(values[0]);
-      if (row?.decision_status === "PENDING") {
-        row.decision_status = values[1];
+      if (row?.status === "PENDING") {
+        row.status = values[1];
         row.decided_by = values[2];
         row.decided_at = "2026-12-25T00:00:00.000Z";
       }
-      return { rows: [], rowCount: row?.decision_status === values[1] ? 1 : 0 };
+      return { rows: [], rowCount: row?.status === values[1] ? 1 : 0 };
     }
     if (normalized.startsWith("update public.command_log set execution_result")) {
       const row = this.state.commandRows.get(values[0]);
@@ -225,7 +225,7 @@ await scenario("founder approval commits status, approved_by, intent executor an
   assert.equal(row.execution_result.executed, true);
   assert.equal(row.execution_result.executionMode, "intent_only");
   assert.equal(row.execution_result.sideEffectsPerformed, false);
-  assert.equal(state.approvalRows.get("cmd-founders-approval").decision_status, "APPROVED");
+  assert.equal(state.approvalRows.get("cmd-founders-approval").status, "APPROVED");
   assert.equal(state.auditRows.length, 1);
   assert.equal(state.auditRows[0].actor_id, "founder-001");
   assert.equal(state.auditRows[0].decision, "APPROVED");
@@ -250,6 +250,7 @@ await scenario("denial records one audit row and never invokes the executor", as
   assert.equal(result.statusCode, 200);
   assert.equal(result.body.status, "denied");
   assert.equal(state.commandRows.get("cmd-denied").status, "DENIED");
+  assert.equal(state.approvalRows.get("cmd-denied").status, "REJECTED");
   assert.equal(state.commandRows.get("cmd-denied").approved_by, "founder-001");
   assert.equal(state.auditRows.length, 1);
   assert.equal(state.auditRows[0].decision, "DENIED");
