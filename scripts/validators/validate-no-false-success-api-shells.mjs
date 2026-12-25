@@ -3,7 +3,6 @@ import { readFile } from "node:fs/promises";
 
 const root = new URL("../../", import.meta.url);
 const read = async (path) => readFile(new URL(path, root), "utf8");
-
 const upload = await read("apps/web/src/app/api/candidate/documents/upload-url/route.ts");
 const finalize = await read("apps/web/src/app/api/candidate/documents/finalize/route.ts");
 const readUrl = await read("apps/web/src/app/api/candidate/documents/read-url/route.ts");
@@ -24,9 +23,12 @@ const checks = [
   [!proxy.includes("SUPABASE_SERVICE_ROLE_KEY"), "document proxy does not read a service-role key"],
   [proxy.includes("productionReady: false") && proxy.includes("serviceRoleVisibleToBrowser: false") && proxy.includes("rawPublicUrlAllowed: false"), "document proxy preserves explicit launch and private-storage labels"],
   [!upload.includes("SIGNER_RUNTIME_REQUIRED") && !readUrl.includes("SIGNER_RUNTIME_REQUIRED"), "document routes do not emit placeholder signed URLs"],
-  [approve.includes("status: 501") && approve.includes("founderApprovalRecorded: false") && !approve.includes("founderApprovalRecorded: true"), "founder approval endpoint fails closed without durable approval workflow"],
-  [execute.includes("status: 501") && execute.includes("executed: false") && !execute.includes("executed: true"), "founder execution endpoint fails closed without audited executor"],
+  [approve.includes("export async function POST(request: Request)") && approve.includes("KINGSMEN_API_BASE_URL"), "founder approval route is a real server-side API proxy"],
+  [approve.includes("authorization,") && approve.includes('redirect: "error"') && approve.includes('cache: "no-store"'), "founder approval preserves bearer authentication and disables redirects/caching"],
+  [approve.includes("/api/commands/") && approve.includes("/approve") && approve.includes("INVALID_COMMAND_ID"), "founder approval validates command ID and targets the durable API route"],
+  [approve.includes("APPROVAL_API_NOT_CONFIGURED") && approve.includes("serviceRoleVisibleToBrowser: false"), "approval fails closed if server-side API is not configured"],
+  [execute.includes("status: 409") && execute.includes("EXECUTION_REQUIRES_APPROVAL") && execute.includes("executed: false"), "execution route prevents bypassing the atomic approval workflow"],
+  [!execute.includes("fetch(") && !execute.includes("sideEffectsPerformed: true"), "no standalone execution side effects can be triggered through the web route"]
 ];
-
 for (const [passed, description] of checks) assert.ok(passed, description);
-console.log(`PASS no false-success candidate-document/founder-command API shells (${checks.length} assertions)`);
+console.log("PASS no false-success candidate-document/founder-command API shells (" + checks.length + " assertions)");
