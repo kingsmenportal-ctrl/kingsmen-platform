@@ -69,7 +69,10 @@ insert into private.kingsmen_security_hardening_snapshot_0121
   (snapshot_key, object_kind, object_identity, search_path_value)
 select '0121', 'FUNCTION_PATH', p.oid::regprocedure::text,
        coalesce((
-         select substring(setting from length('search_path=') + 1)
+         select case
+           when setting = 'search_path=""' then '__EMPTY__'
+           else substring(setting from length('search_path=') + 1)
+         end
          from unnest(coalesce(p.proconfig, array[]::text[])) as setting
          where setting like 'search_path=%'
          limit 1
