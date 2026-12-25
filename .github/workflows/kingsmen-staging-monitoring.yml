@@ -1,0 +1,33 @@
+name: Kingsmen Staging Monitoring
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke-and-boundary-checks:
+    name: smoke-and-security-boundary
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Checkout monitoring script
+        uses: actions/checkout@v4
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check live portal and Supabase endpoints
+        env:
+          KINGSMEN_PORTAL_URL: ${{ vars.KINGSMEN_PORTAL_URL }}
+          KINGSMEN_SUPABASE_URL: ${{ vars.KINGSMEN_SUPABASE_URL }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: node scripts/monitoring/check-kingsmen-staging.mjs
+      - name: Keep monitor evidence even when a check fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kingsmen-staging-monitor-${{ github.run_id }}
+          path: reports/monitoring/kingsmen-staging-latest.json
+          if-no-files-found: warn
+          retention-days: 14

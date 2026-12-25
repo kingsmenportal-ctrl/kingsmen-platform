@@ -53,6 +53,21 @@ const prepared = plan.cases.map((test) => {
   if (target.origin !== origin.origin || target.username || target.password) fail('BLOCKED_CROSS_ORIGIN_CASE', 'Case path must remain on staging origin.');
   return { test, method, target };
 });
+const candidateCases = prepared.filter(({ test }) => test.role === 'candidate_a' || test.role === 'candidate_b');
+const candidateAId = (process.env.KINGSMEN_E2E_CANDIDATE_A_ID ?? '').trim();
+const candidateBId = (process.env.KINGSMEN_E2E_CANDIDATE_B_ID ?? '').trim();
+const candidateAToken = process.env.KINGSMEN_E2E_CANDIDATE_A_TOKEN ?? '';
+const candidateBToken = process.env.KINGSMEN_E2E_CANDIDATE_B_TOKEN ?? '';
+const candidateAccountsConfigured = process.env.CANDIDATE_ACCOUNTS_READY === 'true' &&
+  candidateAId.length > 0 &&
+  candidateBId.length > 0 &&
+  candidateAId !== candidateBId &&
+  candidateAToken.length > 0 &&
+  candidateBToken.length > 0 &&
+  candidateAToken !== candidateBToken;
+if (candidateCases.length > 0 && !candidateAccountsConfigured) {
+  fail('PENDING_ACCOUNTS', 'Candidate A/B tests are blocked: set CANDIDATE_ACCOUNTS_READY=true and configure two distinct authorised staging candidate IDs and tokens through secure environment settings. No requests were sent.');
+}
 const timeoutMs = Number(process.env.KINGSMEN_E2E_TIMEOUT_MS || 15000);
 if (!Number.isInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > 120000) {
   fail('BLOCKED_INVALID_TIMEOUT', 'KINGSMEN_E2E_TIMEOUT_MS must be an integer between 100 and 120000.');
@@ -97,7 +112,17 @@ for (const { test, method, target } of prepared) {
       passed = false; reason = 'json_assertion_failed';
     }
   }
-  results.push({ id: test.id, passed, status: response.status, durationMs, reason });
+  results.push({
+    id: test.id,
+    role: test.role,
+    method,
+    expectedStatus: test.expectedStatus,
+    actualStatus: response.status,
+    status: response.status,
+    passed,
+    durationMs,
+    reason
+  });
 }
 const failed = results.filter(x => !x.passed).length;
 const report = {
@@ -108,6 +133,10 @@ const report = {
   planSha256: createHash('sha256').update(JSON.stringify(plan)).digest('hex'),
   caseCount: results.length, passedCases: results.length - failed, failedCases: failed,
   mutationCasesAllowed: process.env.KINGSMEN_E2E_ALLOW_MUTATIONS === 'true',
+  candidateAccountsConfigured: candidateCases.length === 0 ? null : candidateAccountsConfigured,
+  candidateAccountIdsDistinct: candidateCases.length === 0 ? null :
+    candidateAId !== candidateBId,
+  candidateSessionTokensDistinct: candidateCases.length === 0 ? null : candidateAToken !== candidateBToken,
   results
 };
 const out = process.env.KINGSMEN_E2E_REPORT || 'reports/staging/authenticated-e2e-latest.json';

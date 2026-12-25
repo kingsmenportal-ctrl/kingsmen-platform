@@ -1,23 +1,43 @@
-export default function CandidateOutcomesPage() {
-  return (
-    <main>
-      <h1>Kingsmen Outcomes</h1>
-      <p>Outcomes are shown only with proof. Kingsmen does not guarantee acceptance, funding, placement, employment, or success.</p>
-
-      <section aria-label="Success Transition">
-        <article>
-          <h2>Outcome Tracking</h2>
-          <p>Your proof-backed outcomes and next steps will appear here.</p>
-        </article>
-        <article>
-          <h2>Feedback</h2>
-          <p>Your feedback helps improve Kingsmen safely. You are not an experiment.</p>
-        </article>
-        <article>
-          <h2>Success Loop</h2>
-          <p>Success can lead to registration support, funding support, accommodation support, onboarding, alumni, referral, or upskill pathways.</p>
-        </article>
-      </section>
-    </main>
-  );
+"use client";
+import {useCallback,useEffect,useState} from "react";
+type Evidence={evidence_ref:string;evidence_type:string;source_label?:string;captured_at?:string;verification_status:string;verified_at?:string|null;verification_note?:string|null};
+type History={event_ref:string;event_type:string;from_status?:string|null;to_status?:string|null;reason_code?:string|null;evidence_ref?:string|null;created_at:string};
+type Outcome={outcome_ref:string;outcome_type:string;outcome_status:string;provider_name?:string|null;evidence_ref?:string|null;provider_reference?:string|null;confirmed_at?:string|null;summary?:string|null;next_step?:string|null};
+type Application={id:string;application_ref:string;pathway_type:string;status:string;readiness_status:string;provider_reference?:string|null;submitted_at?:string|null;last_status_reason?:string|null;created_at:string;updated_at:string;opportunity?:{title?:string;provider_name?:string;source_url?:string}|null;provider_receipt_verified:boolean;provider_status_evidence_verified:boolean;outcome_verified:boolean;outcomes?:Outcome[];evidence:Evidence[];history:History[]};
+type OutcomesResponse={ready?:boolean;error?:string;code?:string;applications?:Application[];policy?:Record<string,boolean>};
+function token():string|null{try{const raw=localStorage.getItem("sb-euhubhhnumtibbyufghm-auth-token"),v=raw?JSON.parse(raw):null;return typeof v?.access_token==="string"?v.access_token:null;}catch{return null;}}
+function label(value:string){return ({HIGHER_EDUCATION:"Higher Education",TVET:"TVET",SETA_LEARNERSHIP:"SETA programmes & learnerships",INTERNSHIP:"Internships",APPRENTICESHIP:"Apprenticeships",EMPLOYMENT:"Employment"} as Record<string,string>)[value]||value.replaceAll("_"," ");}
+function proofLabel(value:string){return ({PROVIDER_SUBMISSION_RECEIPT:"Provider submission receipt",PROVIDER_REFERENCE:"Provider reference",PROVIDER_STATUS_NOTICE:"Provider status notice",PROVIDER_OUTCOME_NOTICE:"Provider outcome notice"} as Record<string,string>)[value]||value.replaceAll("_"," ");}
+export default function CandidateOutcomesPage(){
+ const [applications,setApplications]=useState<Application[]>([]);
+ const [loading,setLoading]=useState(true);
+ const [error,setError]=useState("");
+ const [notice,setNotice]=useState("");
+ const load=useCallback(async()=>{
+  setLoading(true);setError("");setNotice("");
+  try{const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,t=token();if(!url||!key)throw new Error("The Kingsmen outcome service is not configured.");if(!t)throw new Error("Sign in to view your application history and verified outcomes.");const r=await fetch(url.replace(/\/+$/,"")+"/functions/v1/candidate-application-outcomes",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({action:"load"}),cache:"no-store"});const b:OutcomesResponse=await r.json().catch(()=>({}));if(!r.ok||b.ready!==true)throw new Error([b.error||"Application outcome records could not be loaded ("+r.status+").",b.code?"["+b.code+"]":""].filter(Boolean).join(" "));setApplications(Array.isArray(b.applications)?b.applications:[]);setNotice("Loaded application records from the Kingsmen evidence service. Outcome and provider-receipt states remain evidence-gated.");}
+  catch(e){setError(e instanceof Error?e.message:"Could not load outcome records.");}
+  finally{setLoading(false);}
+ },[]);
+ useEffect(()=>{void load();},[load]);
+ const receiptCount=applications.filter(a=>a.provider_receipt_verified).length;
+ const outcomeCount=applications.filter(a=>a.outcome_verified).length;
+ return <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
+  <header className="rounded-3xl bg-slate-950 p-6 text-white sm:p-8"><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Kingsmen · Evidence and outcomes</p><h1 className="mt-2 text-3xl font-black">Application history and outcomes</h1><p className="mt-3 max-w-3xl text-sm leading-6 text-slate-200">See the difference between preparation, your own reported submission, provider-confirmed receipt and provider-issued outcome. Kingsmen will not infer an outcome from a click, return page or candidate statement.</p><button type="button" onClick={()=>void load()} disabled={loading} className="mt-5 rounded-xl bg-amber-300 px-5 py-3 text-sm font-bold text-slate-950 disabled:opacity-50">{loading?"Refreshing evidence…":"Refresh evidence"}</button></header>
+  {error&&<p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}{notice&&!error&&<p role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800">{notice}</p>}
+  <section className="grid gap-3 sm:grid-cols-3"><article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-600">Tracked applications</p><p className="mt-1 text-3xl font-black">{loading?"—":applications.length}</p></article><article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-600">Provider receipts verified</p><p className="mt-1 text-3xl font-black">{loading?"—":receiptCount}</p></article><article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-600">Provider outcomes verified</p><p className="mt-1 text-3xl font-black">{loading?"—":outcomeCount}</p></article></section>
+  {!loading&&applications.length===0&&!error&&<section className="rounded-2xl border border-slate-200 bg-white p-6"><h2 className="font-bold">No application outcome records yet</h2><p className="mt-2 text-sm leading-6 text-slate-600">Prepare an application from an approved verified opportunity. The application and its event history will appear here once the authoritative Kingsmen services create records for your verified candidate identity.</p><a href="/candidate/opportunity-matches" className="mt-4 inline-flex rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white">Find verified opportunities</a></section>}
+  <section className="space-y-4">{applications.map(app=><article key={app.id} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+   <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label(app.pathway_type)} · {app.application_ref}</p><h2 className="mt-1 text-xl font-bold">{app.opportunity?.title||"Application record"}</h2><p className="mt-1 text-sm text-slate-600">{app.opportunity?.provider_name||"Provider not included in this record"}</p></div><div className="flex flex-wrap gap-2"><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">{app.status.replaceAll("_"," ")}</span><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold">Readiness: {app.readiness_status.replaceAll("_"," ")}</span></div></div>
+   <div className="grid gap-3 sm:grid-cols-3"><div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-600">Provider receipt</p><p className="mt-1 text-sm font-bold">{app.provider_receipt_verified?"Verified by evidence":"Not verified"}</p></div><div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-600">Provider status</p><p className="mt-1 text-sm font-bold">{app.provider_status_evidence_verified?"Evidence verified":"Not independently verified"}</p></div><div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-600">Provider outcome</p><p className="mt-1 text-sm font-bold">{app.outcome_verified?"Outcome verified":"No verified outcome"}</p></div></div>
+   {app.provider_reference&&<p className="text-sm text-slate-700">Provider reference: <strong>{app.provider_reference}</strong></p>}
+   {app.submitted_at&&<p className="text-xs text-slate-500">Submission timestamp recorded: {new Date(app.submitted_at).toLocaleString()} · receipt remains {app.provider_receipt_verified?"verified":"unverified"} independently.</p>}
+   {app.last_status_reason&&<p className="text-sm text-slate-700">Latest recorded reason: {app.last_status_reason}</p>}
+   <div><h3 className="font-bold">Provider outcomes ({app.outcomes?.length||0})</h3>{!app.outcomes?.length?<p className="mt-2 text-sm text-slate-500">No provider outcome record is available in the current response. An empty list is not a rejection or an acceptance.</p>:<div className="mt-2 space-y-2">{app.outcomes.map(outcome=><div key={outcome.outcome_ref} className="rounded-xl border border-slate-200 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold">{proofLabel(outcome.outcome_type)}</p><span className="text-xs font-bold uppercase">{outcome.outcome_status.replaceAll("_"," ")}</span></div>{outcome.provider_name&&<p className="mt-1 text-sm text-slate-600">{outcome.provider_name}</p>}{outcome.summary&&<p className="mt-2 text-sm leading-6 text-slate-700">{outcome.summary}</p>}{outcome.next_step&&<p className="mt-2 text-sm leading-6 text-slate-700"><strong>Next step:</strong> {outcome.next_step}</p>}<p className="mt-2 text-xs text-slate-500">Evidence reference: {outcome.evidence_ref||"Not provided"}{outcome.confirmed_at?" · confirmed "+new Date(outcome.confirmed_at).toLocaleString():""}</p></div>)}</div>}</div>
+   <div><h3 className="font-bold">Evidence ({app.evidence?.length||0})</h3>{!app.evidence?.length?<p className="mt-2 text-sm text-slate-500">No provider evidence linked yet.</p>:<div className="mt-2 space-y-2">{app.evidence.map(e=><div key={e.evidence_ref} className="rounded-xl border border-slate-200 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold">{proofLabel(e.evidence_type)}</p><span className="text-xs font-bold uppercase">{e.verification_status.replaceAll("_"," ")}</span></div>{e.source_label&&<p className="mt-1 text-sm text-slate-600">{e.source_label}</p>}<p className="mt-1 text-xs text-slate-500">Reference {e.evidence_ref}{e.captured_at?" · captured "+new Date(e.captured_at).toLocaleString():""}</p>{e.verification_status==="VERIFIED"&&e.verification_note&&<p className="mt-2 text-sm text-slate-700">{e.verification_note}</p>}</div>)}</div>}</div>
+   <div><h3 className="font-bold">Application timeline ({app.history?.length||0})</h3>{!app.history?.length?<p className="mt-2 text-sm text-slate-500">No additional event entries recorded yet.</p>:<ol className="mt-3 space-y-2 border-l-2 border-slate-200 pl-4">{app.history.map((event,index)=><li key={event.event_ref||index} className="relative"><p className="text-sm font-semibold">{event.event_type.replaceAll("_"," ")}</p><p className="mt-1 text-xs text-slate-500">{new Date(event.created_at).toLocaleString()}{event.from_status||event.to_status?" · "+(event.from_status||"start")+" → "+(event.to_status||"recorded"):""}</p>{event.reason_code&&<p className="mt-1 text-xs text-slate-600">Reason: {event.reason_code}</p>}</li>)}</ol>}</div>
+   <div className="flex flex-wrap gap-3"><a href="/candidate/applications" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold">Open preparation tracker</a><a href="/candidate/documents" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold">Open Document Vault</a></div>
+  </article>)}</section>
+  <p className="text-xs leading-5 text-slate-500">Outcome flags are supplied by the authoritative evidence service. An unverified or absent status is not treated as rejection, acceptance or any other provider decision.</p>
+ </main>;
 }

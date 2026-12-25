@@ -33,17 +33,48 @@ jobs:
       - name: Install root dependencies
         run: npm ci
 
-      - name: Run focused repository tests
-        run: npm test
-
+      # Root npm test invokes api:build before the standalone build step below.
+      # Install the API package's TypeScript/@types/node dependencies first so
+      # npm test is deterministic after the clean root npm ci.
       - name: Install API dependencies
         run: npm install --prefix apps/api --no-audit --no-fund
+
+      - name: Run focused repository tests
+        run: npm test
 
       - name: Build API
         run: npm run api:build
 
+      - name: Test Jarvis founder approval API
+        run: node scripts/staging/test-jarvis-command-approval.mjs
+
       - name: Install web dependencies
         run: npm install --prefix apps/web --no-audit --no-fund
 
+      - name: Verify patched web dependency baseline
+        run: node scripts/validators/validate-web-security-dependency-baseline.mjs
+
       - name: Build web application
         run: npm run build --prefix apps/web
+
+      - name: Preserve resolved web lockfile as build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-package-lock-${{ github.sha }}
+          path: apps/web/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
+
+  validate:
+    name: validate
+    needs: [build-test]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require successful tests and production builds
+        env:
+          BUILD_TEST_RESULT: ${{ needs.build-test.result }}
+        run: |
+          echo "test-and-build result: ${BUILD_TEST_RESULT}"
+          test "${BUILD_TEST_RESULT}" = "success"

@@ -9,6 +9,54 @@ const pathways = [
 
 const workspaceLinks = [
   {
+    href: "/candidate/profile",
+    title: "Reusable candidate profile",
+    description: "Save and reuse your contact and location details across pathways.",
+    action: "Manage profile"
+  },
+  {
+    href: "/candidate/applications",
+    title: "Application drafts",
+    description: "Create, save and return to application drafts inside Kingsmen.",
+    action: "Open drafts"
+  },
+  {
+    href: "/candidate/institutions",
+    title: "Institution Finder",
+    description: "Explore the starter institution catalogue and official regulator registers; verify each current programme before applying.",
+    action: "Find institutions"
+  },
+  {
+    href: "/candidate/finance",
+    title: "Plans and payments",
+    description: "Review Kingsmen service plans and, when configured, start secure PayFast sandbox checkout.",
+    action: "View plans"
+  },
+  {
+    href: "/candidate/outcomes",
+    title: "Application evidence and outcomes",
+    description: "Review application timelines, verified provider receipts and evidence-backed outcomes.",
+    action: "View evidence"
+  },
+  {
+    href: "/candidate/identity-review",
+    title: "Identity verification review",
+    description: "Request manual account-link review, submit private evidence and track the reviewer decision.",
+    action: "Review identity status"
+  },
+  {
+    href: "/candidate/messages",
+    title: "Message centre",
+    description: "Review communication guidance and tracked updates.",
+    action: "Open messages"
+  },
+  {
+    href: "/candidate/support",
+    title: "Support centre",
+    description: "Find help for portal blockers, deadline risk and manual assistance.",
+    action: "Get support"
+  },
+  {
     href: "/candidate/workbench",
     title: "Application workbench",
     description: "Review pathway readiness and manage your application journey.",
