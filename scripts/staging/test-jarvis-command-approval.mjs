@@ -274,6 +274,21 @@ await scenario("denial records one audit row and never invokes the executor", as
 });
 
 
+await scenario("missing pending approval request rolls back command status", async () => {
+  const state = makeState("cmd-missing-approval-row", "APPROVAL_REQUIRED", "system.health.requested");
+  state.approvalRows.delete("cmd-missing-approval-row");
+  const store = makeStore(state);
+  const result = await handleJarvisCommandApproval({
+    authorization: token("founder", "founder-001"), jwtSecret: secret,
+    commandId: "cmd-missing-approval-row"
+  }, store);
+  assert.equal(result.statusCode, 400);
+  assert.equal(state.commandRows.get("cmd-missing-approval-row").status, "APPROVAL_REQUIRED");
+  assert.equal(state.commandRows.get("cmd-missing-approval-row").approved_by, null);
+  assert.equal(state.auditRows.length, 0);
+  assert.ok(state.queryLog.some((q) => q.sql === "rollback"));
+});
+
 await scenario("audit failure rolls back decision, approval request and audit together", async () => {
   const state = makeState("cmd-atomic-rollback", "APPROVAL_REQUIRED", "system.health.requested");
   const store = makeStore(state, executeSafeJarvisIntent, true);
@@ -358,6 +373,6 @@ console.log(JSON.stringify({
   status: "PASSED",
   passed: true,
   testCount: results.length,
-  assertions: "founder/non-founder authorization, invalid JWT, missing/non-pending command, approved status + actor + exactly-one audit, intent-only executor ordering, denial fail-closed behavior, allow-list enforcement, transaction rollback, HTTP route authorization and durable-store fail-closed behavior",
+  assertions: "founder/non-founder authorization, invalid JWT, missing/non-pending command, pending approval request invariant, approved status + actor + exactly-one audit, intent-only executor ordering, denial fail-closed behavior, allow-list enforcement, transaction rollback, HTTP route authorization and durable-store fail-closed behavior",
   results
 }, null, 2));
