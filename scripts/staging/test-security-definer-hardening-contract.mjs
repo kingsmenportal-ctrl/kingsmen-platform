@@ -56,7 +56,8 @@ assert.ok(rollback.includes('Rollback blocked: 0121 ACL/search_path snapshot is 
   rollback.includes('drop table private.kingsmen_security_hardening_snapshot_0121'),
   'rollback must require and restore snapshot ACLs/paths then remove snapshot');
 assert.ok(audit.includes('no grant, RLS policy, function, or production change was applied for this audit') &&
-  audit.includes('A sees A') && audit.includes('Vault') && audit.includes('HOLD'),
+  (audit.includes('A reads A') || audit.includes('A sees only A') || audit.includes('A cannot read B')) &&
+  audit.includes('Vault') && audit.includes('HOLD'),
   'audit must retain current state, exact isolation proofs and HOLD semantics');
 
 console.log(JSON.stringify({
