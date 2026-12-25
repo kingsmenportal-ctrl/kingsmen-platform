@@ -66,6 +66,8 @@ begin
 
     if item.search_path_value = '__RESET__' then
       execute format('ALTER FUNCTION %s RESET search_path', item.object_identity);
+    elsif item.search_path_value = '__EMPTY__' then
+      execute format('ALTER FUNCTION %s SET search_path = %L', item.object_identity, '');
     else
       execute format('ALTER FUNCTION %s SET search_path TO %L',
         item.object_identity, item.search_path_value);
