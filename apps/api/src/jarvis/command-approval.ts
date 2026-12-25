@@ -190,10 +190,16 @@ export async function runJarvisCommandApprovalTransaction(
       return { kind: "not_pending" };
     }
 
-    await client.query(
-      "update public.approval_requests set status = $2, decided_by = $3, decided_at = now() where command_id = $1 and status = 'PENDING'",
+    const approvalRequestUpdate = await client.query(
+      "update public.approval_requests set status = $2, decided_by = $3, decided_at = now() where command_id = $1 and status = 'PENDING' returning command_id",
       [input.commandId, nextApprovalStatus, input.actorId]
     );
+    if ((approvalRequestUpdate.rowCount ?? approvalRequestUpdate.rows.length) !== 1) {
+      // A command without its matching pending approval request is inconsistent.
+      // Roll back the command status change rather than accepting a partial decision.
+      await client.query("rollback");
+      return { kind: "not_pending" };
+    }
 
     const executor: JarvisApprovalExecutorResult = input.decision === "approve"
       ? safeExecutor(command.command_type, input.decision)
