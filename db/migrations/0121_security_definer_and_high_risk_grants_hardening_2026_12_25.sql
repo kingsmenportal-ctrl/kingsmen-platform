@@ -121,7 +121,7 @@ revoke all privileges on table public.candidates, public.candidate_profiles, pub
   public.candidate_master_application_targets, public.approval_requests, public.audit_events,
   public.command_log, public.evidence_ledger, public.workflow_runs,
   public.candidate_private_documents, public.candidate_private_document_events
-from anon, authenticated;
+from public, anon, authenticated;
 grant select on table public.candidates, public.applications, public.approval_requests,
   public.audit_events, public.command_log, public.evidence_ledger, public.workflow_runs,
   public.candidate_private_documents, public.candidate_private_document_events
@@ -151,7 +151,7 @@ revoke all privileges on table
   public.payfast_payment_intents,
   public.payfast_itn_receipts,
   public.payment_evidence_ledger
-from anon, authenticated;
+from public, anon, authenticated;
 
 -- Keep all helper/RPC functions executable only by authenticated callers and backend service.
 -- Their internal checks remain mandatory; this only removes implicit PUBLIC/anon access.
