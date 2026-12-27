@@ -105,3 +105,13 @@ The source-only implementation has advanced beyond the initial assessment. Curre
 Before any live deployment/settings changes, obtain explicit approval to: (a) configure the existing Netlify staging environment with the two public Supabase build values, backend base URL and server-only ingress token; (b) configure the API host with the matching ingress token plus private PostgreSQL Truth Vault settings; (c) update Supabase Auth Site URL/redirect allowlist; and (d) provision two dedicated staging Auth accounts and a founder `app_metadata` role through an authorised admin workflow. Secrets must be entered in their respective secret managers/dashboards, never pasted into chat or committed.
 
 **Release remains HOLD.** This implementation is committed source, not live runtime proof.
+
+
+## Exact-head CI and hosting topology check — 27 December 2026
+
+- Current PR #376 head: `dd8b74de2221e7b94a848dcddeaeb97d26416c1b`.
+- **Kingsmen CI: success** on the current head (run 52130198971); root validators, API build, API ingress behavior test, and Next.js production build all passed. **Jarvis Live Runtime: success** on current head (run 52130198926).
+- Netlify read-only project state still has no current published deploy or deployment-list entry for `kingsmen-portal-staging`. Source is not deployed.
+- Render read-only inventory lists only `kingsmen-portal-preview` (`srv-dcijjfbl550s739612ug`); its root directory is `apps/web`, branch is `feat/candidate-workbench-first-functional-pass`, and URL is `https://kingsmen-portal-preview.onrender.com`. This is not an `apps/api` service. Do not repurpose that preview as the Truth Vault API or silently change its root directory.
+- Therefore a separate backend hosting target is a live blocker. Recommended next staging service, subject to Commander approval: Render web service `kingsmen-api-staging`, repository `kingsmenportal-ctrl/kingsmen-platform`, branch `feat/candidate-persistence-core`, root directory `apps/api`, build command `npm install && npm run build`, start command `npm start`, health path `/health`. It must be configured with the private Postgres URL/SSL, `KINGSMEN_TRUTH_VAULT_MODE=postgres`, `KINGSMEN_API_INGRESS_TOKEN`, and only the other reviewed server-side secrets it actually needs. The web host receives `KINGSMEN_BACKEND_BASE_URL` and the same secret under `KINGSMEN_BACKEND_API_TOKEN`.
+- Do not create the Render service, add secrets, configure Netlify, change Supabase Auth URLs, provision users/roles, or deploy without explicit Commander approval. The live resources have not been changed by this read-only check.
