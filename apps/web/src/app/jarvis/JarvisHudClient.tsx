@@ -26,6 +26,7 @@ type JarvisStatus = {
   cards: JarvisCard[];
   commands: JarvisCommand[];
   doctrine: string[];
+  error?: string;
 };
 
 type JarvisResult = {
@@ -186,8 +187,10 @@ export default function JarvisHudClient({ surface }: { surface: string }) {
         headers: accessToken ? { Authorization: "Bearer " + accessToken } : {}
       });
       const payload = (await response.json()) as JarvisStatus;
+      if (!response.ok) throw new Error(payload.error || "Jarvis status requires an authorised founder session.");
       setStatus(payload);
     } catch (error) {
+      setStatus(null);
       setStatusError(error instanceof Error ? error.message : "Jarvis status failed.");
     }
   }
@@ -208,6 +211,7 @@ export default function JarvisHudClient({ surface }: { surface: string }) {
       });
 
       const payload = (await response.json()) as JarvisResult;
+      if (!response.ok) throw new Error((payload as JarvisResult & { message?: string }).message || "Jarvis command requires an authorised founder session.");
       setResult(payload);
       await loadStatus();
     } catch (error) {
