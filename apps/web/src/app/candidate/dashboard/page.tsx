@@ -214,7 +214,7 @@ export default function CandidateDashboardPage() {
           <h2 className="text-xl font-bold text-slate-950">Recorded upcoming deadlines</h2>
           <p className="mt-1 text-sm text-slate-600">Only dated items already present in the returned application data are shown here.</p>
           {deadlines.length === 0 ? <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-600">No future deadlines are currently recorded in your application workspace. Confirm dates directly with the official provider before relying on them.</p> :
-            <ul className="mt-4 space-y-3">{deadlines.map((item, i) => <li key={item.title + item.timestamp} className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 p-4"><span className="text-sm font-semibold text-slate-900">{item.title}</span><time dateTime={new Date(item.timestamp).toISOString()} className="shrink-0 text-sm text-slate-600">{item.date}</time></li>)}</ul>}
+            <ul className="mt-4 space-y-3">{deadlines.map(item => <li key={item.title + item.timestamp} className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 p-4"><span className="text-sm font-semibold text-slate-900">{item.title}</span><time dateTime={new Date(item.timestamp).toISOString()} className="shrink-0 text-sm text-slate-600">{item.date}</time></li>)}</ul>}
         </article>
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <h2 className="text-xl font-bold text-slate-950">Service availability</h2>
