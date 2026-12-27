@@ -81,7 +81,7 @@ export default function CandidateDocumentsPage() {
       const init=await call("create_upload",{document_type_code:documentType,filename:file.name,mime_type:file.type,size_bytes:file.size,evidence_purpose:"CANDIDATE_DOCUMENT"});
       const docId=init.document?.id||init.documentId;
       if(!docId||!init.signedUploadUrl)throw new Error("Kingsmen did not return a secure upload capability.");
-      const {key}=config();
+      const {key}=await config();
       const uploaded=await fetch(init.signedUploadUrl,{method:"POST",headers:{"Content-Type":file.type,"x-upsert":"false",...(key?{apikey:key}:{})},body:file});
       if(!uploaded.ok){
         const detail=await uploaded.json().catch(()=>({}));
