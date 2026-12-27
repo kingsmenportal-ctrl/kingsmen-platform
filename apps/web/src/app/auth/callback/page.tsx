@@ -6,7 +6,6 @@ import { completeSupabaseAuthCallback, SupabaseAuthError } from "@/lib/supabase-
 export default function AuthCallbackPage() {
   const [status, setStatus] = useState<"working" | "ready" | "error">("working");
   const [message, setMessage] = useState("Verifying your secure Supabase authentication link…");
-  const [recovery, setRecovery] = useState(false);
 
   useEffect(() => {
     let active = true;
