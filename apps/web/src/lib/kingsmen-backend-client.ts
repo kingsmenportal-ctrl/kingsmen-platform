@@ -51,6 +51,7 @@ export interface KingsmenBackendJsonResult<TData = unknown> {
 }
 
 const BACKEND_BASE_URL_ENV = "KINGSMEN_BACKEND_BASE_URL";
+const BACKEND_API_TOKEN_ENV = "KINGSMEN_BACKEND_API_TOKEN";
 const BACKEND_TIMEOUT_MS_ENV = "KINGSMEN_BACKEND_TIMEOUT_MS";
 const DEFAULT_TIMEOUT_MS = 15000;
 
@@ -141,6 +142,17 @@ export async function kingsmenBackendJson<TData = unknown>(
     };
   }
 
+  const ingressToken = process.env[BACKEND_API_TOKEN_ENV];
+  if (!ingressToken || ingressToken.length < 32 || ingressToken.trim() !== ingressToken) {
+    return {
+      ok: false,
+      status: 0,
+      data: null,
+      error: `${BACKEND_API_TOKEN_ENV} is not configured with a valid server-side service credential. The API request was not sent.`,
+      boundary
+    };
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), boundary.timeoutMs);
 
@@ -149,7 +161,8 @@ export async function kingsmenBackendJson<TData = unknown>(
       ...init,
       headers: {
         "content-type": "application/json",
-        ...(init.headers ?? {})
+        ...(init.headers ?? {}),
+        "x-kingsmen-api-token": ingressToken
       },
       signal: controller.signal
     });
