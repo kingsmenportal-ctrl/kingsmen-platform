@@ -1,12 +1,12 @@
 "use client";
 import {useCallback,useEffect,useState,type ChangeEvent,type FormEvent} from "react";
+import { getSupabaseAccessToken } from "@/lib/supabase-auth";
 
 const MAX_BYTES=8*1024*1024;
 const TYPES=["application/pdf","image/jpeg","image/png"];
 type Evidence={id:string;original_filename:string;mime_type:string;size_bytes:number;review_status:string;reviewer_note?:string|null;uploaded_at?:string|null;reviewed_at?:string|null};
 type RequestItem={id:string;candidate_reference?:string|null;request_status:string;claimant_message?:string|null;candidate_response?:string|null;reviewer_note?:string|null;created_at:string;updated_at?:string|null;reviewed_at?:string|null;evidence:Evidence[]};
 type Reply={error?:string;message?:string;request_id?:string;status?:string;requests?:RequestItem[]};
-function token():string|null{try{const raw=localStorage.getItem("sb-euhubhhnumtibbyufghm-auth-token"),v=raw?JSON.parse(raw):null;return typeof v?.access_token==="string"?v.access_token:null;}catch{return null;}}
 function stateLabel(value:string){return value.replaceAll("_"," ").toLowerCase().replace(/^\w/,c=>c.toUpperCase());}
 export default function CandidateIdentityReviewPage(){
  const [requests,setRequests]=useState<RequestItem[]>([]);
@@ -20,7 +20,7 @@ export default function CandidateIdentityReviewPage(){
  const [notice,setNotice]=useState("");
  const [fileRequest,setFileRequest]=useState<string|null>(null);
  async function call(path:string,method:"GET"|"POST",payload?:Record<string,unknown>){
-  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,t=token();
+  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,t=await getSupabaseAccessToken();
   if(!url||!key)throw new Error("Kingsmen identity-review services are not configured for this deployment.");
   if(!t)throw new Error("Sign in before requesting or reviewing your own identity status.");
   const response=await fetch(url.replace(/\/+$/,"")+"/functions/v1/"+path,{method,headers:{apikey:key,Authorization:"Bearer "+t,...(method==="POST"?{"Content-Type":"application/json"}:{})},...(method==="POST"?{body:JSON.stringify(payload||{})}:{}),cache:"no-store"});
@@ -51,7 +51,7 @@ export default function CandidateIdentityReviewPage(){
   try{
    if(file.size<1||file.size>MAX_BYTES)throw new Error("Choose a non-empty PDF, JPEG or PNG file no larger than 8 MiB.");
    if(!TYPES.includes(file.type))throw new Error("Only PDF, JPEG and PNG evidence files are accepted.");
-   const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,t=token();
+   const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,t=await getSupabaseAccessToken();
    if(!url||!key||!t)throw new Error("Sign in before uploading evidence.");
    const form=new FormData();form.append("request_id",requestId);form.append("file",file,file.name);
    const response=await fetch(url.replace(/\/+$/,"")+"/functions/v1/candidate-identity-review-evidence-upload",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+t},body:form,cache:"no-store"});
