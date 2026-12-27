@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { getSupabaseAccessToken } from "@/lib/supabase-auth";
 type RunResult = {
   status: string;
   run_ref?: string;
@@ -14,14 +15,6 @@ type RunResult = {
   reason?: string;
 };
 
-function getAccessToken(): string | null {
-  try {
-    const stored = window.localStorage.getItem("sb-euhubhhnumtibbyufghm-auth-token");
-    if (!stored) return null;
-    const parsed = JSON.parse(stored);
-    return typeof parsed.access_token === "string" ? parsed.access_token : null;
-  } catch { return null; }
-}
 
 export default function N15IngestionOperatorPage() {
   const [result, setResult] = useState<RunResult | null>(null);
@@ -35,7 +28,7 @@ export default function N15IngestionOperatorPage() {
     try {
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-      const token = getAccessToken();
+      const token = await getSupabaseAccessToken();
       if (!url || !anonKey) throw new Error("N15 is not configured for this web deployment.");
       if (!token) throw new Error("Sign in with an authorised Kingsmen reviewer account first.");
       const response = await fetch(`${url.replace(/\/$/, "")}/functions/v1/n15-source-ingestion`, {
