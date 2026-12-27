@@ -6,7 +6,7 @@ This is the first deployable Kingsmen backend API runtime. It turns the existing
 
 **Built:** deployable API package and HTTP server.
 
-**Updated:** the API now supports PostgreSQL/Supabase Truth Vault persistence when explicitly enabled.
+**Updated:** PostgreSQL/Supabase Truth Vault persistence is available when explicitly enabled. Internal command, workflow-result and candidate read-model routes require server-to-server ingress authentication; public health remains read-only.
 
 The runtime has two visible storage modes:
 
@@ -31,7 +31,8 @@ Default runtime:
 ```txt
 PORT=8080
 KINGSMEN_API_HOST=0.0.0.0
-KINGSMEN_API_CORS_ORIGIN=*
+KINGSMEN_API_CORS_ORIGIN=https://kingsmen-portal-staging.netlify.app
+KINGSMEN_API_INGRESS_TOKEN=<at-least-32-character-random-server-side-token>
 KINGSMEN_TRUTH_VAULT_MODE=memory
 ```
 
@@ -62,6 +63,7 @@ KINGSMEN_DATABASE_SSL=true
 ```bash
 curl -s -X POST http://localhost:8080/api/commands \
   -H "content-type: application/json" \
+  -H "x-kingsmen-api-token: $KINGSMEN_API_INGRESS_TOKEN" \
   -d '{
     "commandId": "cmd_demo_001",
     "commandType": "candidate.intake.received",
@@ -78,7 +80,8 @@ curl -s -X POST http://localhost:8080/api/commands \
 Then read the candidate model:
 
 ```bash
-curl -s http://localhost:8080/api/candidates/KM-DEMO-001/status
+curl -s http://localhost:8080/api/candidates/KM-DEMO-001/status \
+  -H "x-kingsmen-api-token: $KINGSMEN_API_INGRESS_TOKEN"
 ```
 
 ## Workflow result example
@@ -86,6 +89,7 @@ curl -s http://localhost:8080/api/candidates/KM-DEMO-001/status
 ```bash
 curl -s -X POST http://localhost:8080/api/workflow/result \
   -H "content-type: application/json" \
+  -H "x-kingsmen-api-token: $KINGSMEN_API_INGRESS_TOKEN" \
   -d '{
     "workflowRunId": "wf_demo_001",
     "workflow": "W01",
@@ -105,10 +109,11 @@ curl -s -X POST http://localhost:8080/api/workflow/result \
 Then read the application model:
 
 ```bash
-curl -s http://localhost:8080/api/applications/APP-DEMO-001/workbench
+curl -s http://localhost:8080/api/applications/APP-DEMO-001/workbench \
+  -H "x-kingsmen-api-token: $KINGSMEN_API_INGRESS_TOKEN"
 ```
 
-## Safety boundaries preserved
+## Internal API authentication\n\nConfigure a high-entropy `KINGSMEN_API_INGRESS_TOKEN` on the API host and the same value as server-only `KINGSMEN_BACKEND_API_TOKEN` on the Next.js host. The web runtime sends it as `x-kingsmen-api-token`. Create it in the secret manager; do not commit it, put it in a `NEXT_PUBLIC_*` variable, expose it to client components or paste it into chat. Protected routes return 503 if server ingress auth is not configured and 401 if the token is missing or invalid. This credential authenticates a trusted service, not a candidate or a founder role. The founder approval route retains its separate short-lived role-checked JWT.\n\n## Safety boundaries preserved
 
 - No local PowerShell shell-out.
 - No `psql.exe` dependency.
