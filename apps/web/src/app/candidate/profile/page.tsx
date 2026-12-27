@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { getSupabaseAccessToken } from "@/lib/supabase-auth";
 
 const PATHWAYS = [
   ["higher_education", "Higher Education"],
@@ -26,10 +27,6 @@ type ProfileResponse = {
   persistence?: string; message?: string; error?: string; code?: string;
 };
 const EMPTY: Profile = { displayName:"", phone:"", province:"", highestQualification:"", studyInterests:"", employmentInterests:"", preferredLocation:"" };
-function getToken(): string | null {
-  try { const raw=localStorage.getItem("sb-euhubhhnumtibbyufghm-auth-token"); const parsed=raw?JSON.parse(raw):null; return typeof parsed?.access_token==="string" ? parsed.access_token : null; }
-  catch { return null; }
-}
 export default function CandidateProfilePage() {
   const [profile,setProfile]=useState<Profile>(EMPTY);
   const [pathwayPreferences,setPathwayPreferences]=useState<string[]>([]);
@@ -48,7 +45,7 @@ export default function CandidateProfilePage() {
   const request = useCallback(async (action:string, extra:Record<string,unknown>={}) => {
     const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
     const anonKey=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    const token=getToken();
+    const token=await getSupabaseAccessToken();
     if(!url||!anonKey)throw new Error("The Kingsmen profile service is not configured for this deployment.");
     if(!token)throw new Error("Sign in to access your Kingsmen profile.");
     const response=await fetch(url.replace(/\/+$/,"")+"/functions/v1/candidate-master-profile",{
