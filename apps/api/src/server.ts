@@ -1,4 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { authorizeServiceIngress } from "./security/service-ingress-auth";
 import { URL } from "node:url";
 
 import {
@@ -197,6 +198,16 @@ function sendError(response: ServerResponse, statusCode: number, code: string, m
     correlationId: correlationId ?? null,
     generatedAtIso: nowIso()
   }, correlationId);
+}
+
+function requireServiceIngressAuth(request: IncomingMessage, response: ServerResponse): boolean {
+  const decision = authorizeServiceIngress(
+    request.headers["x-kingsmen-api-token"] as string | undefined,
+    process.env.KINGSMEN_API_INGRESS_TOKEN
+  );
+  if (decision.allowed) return true;
+  sendError(response, decision.statusCode, decision.code, decision.message);
+  return false;
 }
 
 function readBody(request: IncomingMessage): Promise<string> {
@@ -527,7 +538,7 @@ export function createKingsmenApiServer() {
 
       response.setHeader("access-control-allow-origin", process.env.KINGSMEN_API_CORS_ORIGIN ?? "*");
       response.setHeader("access-control-allow-methods", "GET,POST,OPTIONS");
-      response.setHeader("access-control-allow-headers", "content-type,x-correlation-id,x-idempotency-key,authorization");
+      response.setHeader("access-control-allow-headers", "content-type,x-correlation-id,x-idempotency-key,authorization,x-kingsmen-api-token");
 
       if (method === "OPTIONS") {
         response.statusCode = 204;
@@ -552,23 +563,27 @@ export function createKingsmenApiServer() {
       }
 
       if (method === "POST" && pathname === "/api/commands") {
+        if (!requireServiceIngressAuth(request, response)) return;
         await handleCommand(request, response);
         return;
       }
 
       if (method === "POST" && (pathname === "/api/workflow/result" || pathname === "/api/workflow-results")) {
+        if (!requireServiceIngressAuth(request, response)) return;
         await handleWorkflowResult(request, response);
         return;
       }
 
       const candidateId = getPathParam(/^\/api\/candidates\/([^/]+)\/status$/, pathname);
       if (method === "GET" && candidateId) {
+        if (!requireServiceIngressAuth(request, response)) return;
         await handleCandidateStatus(response, candidateId);
         return;
       }
 
       const applicationId = getPathParam(/^\/api\/applications\/([^/]+)\/workbench$/, pathname);
       if (method === "GET" && applicationId) {
+        if (!requireServiceIngressAuth(request, response)) return;
         await handleApplicationWorkbench(response, applicationId);
         return;
       }
