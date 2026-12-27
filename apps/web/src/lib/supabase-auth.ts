@@ -354,3 +354,16 @@ export async function completeSupabaseAuthCallback(): Promise<{
     window.history.replaceState({}, document.title, window.location.pathname);
   }
 }
+
+
+/** Update the password for the authenticated recovery session. */
+export async function updateSupabasePassword(password: string): Promise<void> {
+  if (password.length < 10) throw new SupabaseAuthError("Choose a password with at least 10 characters.");
+  const accessToken = await getSupabaseAccessToken();
+  if (!accessToken) throw new SupabaseAuthError("Your recovery session is missing or expired. Request a new password-reset email.");
+  await requestAuth("user", {
+    method: "PUT",
+    headers: { Authorization: "Bearer " + accessToken },
+    body: JSON.stringify({ password })
+  });
+}
