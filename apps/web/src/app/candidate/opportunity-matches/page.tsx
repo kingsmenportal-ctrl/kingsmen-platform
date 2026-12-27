@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 
+import { getSupabaseAccessToken } from "@/lib/supabase-auth";
 const PATHWAYS = [
   ["HIGHER_EDUCATION", "Higher education"],
   ["TVET", "TVET"],
@@ -47,14 +48,6 @@ type PublicOpportunity = {
 type PublicFeed = { status: string; count?: number; opportunities?: PublicOpportunity[]; message?: string; empty_reason?: string };
 
 
-function getAccessToken(): string | null {
-  try {
-    const stored = window.localStorage.getItem("sb-euhubhhnumtibbyufghm-auth-token");
-    if (!stored) return null;
-    const parsed = JSON.parse(stored);
-    return typeof parsed.access_token === "string" ? parsed.access_token : null;
-  } catch { return null; }
-}
 
 export default function CandidateOpportunityMatchesPage() {
   const [feed, setFeed] = useState<Feed | null>(null);
@@ -75,7 +68,7 @@ export default function CandidateOpportunityMatchesPage() {
     try {
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-      const token = getAccessToken();
+      const token = await getSupabaseAccessToken();
       if (!url || !anonKey) throw new Error("Candidate matching is not configured for this deployment.");
       if (!token) throw new Error("Please sign in first. Your authenticated session was not found in this browser.");
       const response = await fetch(`${url.replace(/\/$/, "")}/functions/v1/n15-candidate-opportunities`, {
@@ -106,7 +99,7 @@ export default function CandidateOpportunityMatchesPage() {
     try {
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-      const token = getAccessToken();
+      const token = await getSupabaseAccessToken();
       if (!url || !anonKey) throw new Error("Kingsmen's public opportunity service is not configured for this deployment.");
       if (!token) throw new Error("Sign in to browse current verified openings. Public catalogue data is available only to authenticated portal users.");
       const response = await fetch(`${url.replace(/\/$/, "")}/functions/v1/n15-public-opportunity-catalog`, {
@@ -133,7 +126,7 @@ export default function CandidateOpportunityMatchesPage() {
     try {
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-      const token = getAccessToken();
+      const token = await getSupabaseAccessToken();
       if (!url || !anonKey) throw new Error("Saving is not configured for this deployment.");
       if (!token) throw new Error("Sign in before saving an opportunity.");
       const response = await fetch(url.replace(/\/+$/, "") + "/functions/v1/candidate-save-verified-opportunity", {
