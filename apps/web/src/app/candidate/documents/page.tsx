@@ -45,7 +45,7 @@ export default function CandidateDocumentsPage() {
   const load=useCallback(async()=>{
     setLoading(true);setError("");
     try{
-      const {url,key,access}=config();
+      const {url,key,access}=await config();
       if(!url||!key)throw new Error("The private Document Vault is not configured for this deployment.");
       if(!access)throw new Error("Sign in to access your private documents.");
       const response=await fetch(url.replace(/\/+$/,"")+"/functions/v1/candidate-private-documents",{
