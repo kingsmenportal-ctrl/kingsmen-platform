@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { getSupabaseAccessToken } from "@/lib/supabase-auth";
 
 const TRACKER_STATUSES = [
   ["SAVED","Saved"],["PREPARING","Preparing"],["READY_TO_APPLY","Ready to apply"],
@@ -48,10 +49,7 @@ function toCaoEdit(choice?: CaoChoice): CaoEdit {
 }
 type Edit = {status:string;note:string;evidence:string};
 type ItemEdit = {status:string;note:string;evidence:string};
-function token():string|null {
-  try{const raw=localStorage.getItem("sb-euhubhhnumtibbyufghm-auth-token");const v=raw?JSON.parse(raw):null;return typeof v?.access_token==="string"?v.access_token:null;}
-  catch{return null;}
-}
+
 function pathLabel(value:string){return ({HIGHER_EDUCATION:"Higher Education",TVET:"TVET",SETA:"SETA programmes & learnerships",SETA_LEARNERSHIP:"SETA programmes & learnerships",INTERNSHIP:"Internships",APPRENTICESHIP:"Apprenticeships",EMPLOYMENT:"Employment",higher_education:"Higher Education",tvet:"TVET",seta_learnership:"SETA programmes & learnerships",internship:"Internships",apprenticeship:"Apprenticeships",employment:"Employment"} as Record<string,string>)[value]||value.replaceAll("_"," ");}
 export default function CandidateApplicationsPage(){
   const [trackers,setTrackers]=useState<Tracker[]>([]);
@@ -71,7 +69,7 @@ export default function CandidateApplicationsPage(){
   const [notice,setNotice]=useState("");
 
   const call=useCallback(async(action:string,payload:Record<string,unknown>={})=>{
-    const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,t=token();
+    const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,t=await getSupabaseAccessToken();
     if(!url||!key)throw new Error("The Kingsmen application service is not configured for this deployment.");
     if(!t)throw new Error("Sign in to access your application workspace.");
     const r=await fetch(url.replace(/\/+$/,"")+"/functions/v1/candidate-application-preparation",{
@@ -84,7 +82,7 @@ export default function CandidateApplicationsPage(){
   },[]);
 
   const callMaster=useCallback(async(action:string,payload:Record<string,unknown>={})=>{
-    const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,t=token();
+    const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,t=await getSupabaseAccessToken();
     if(!url||!key)throw new Error("The Kingsmen parent-application service is not configured.");
     if(!t)throw new Error("Sign in to prepare a parent application or manage CAO choices.");
     const r=await fetch(url.replace(/\/+$/,"")+"/functions/v1/candidate-master-applications",{
