@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { requireFounderSupabaseSession } from "@/lib/server/founder-session-auth";
 
 import { getKingsmenApiHealth, getKingsmenBackendBoundary } from "@/lib/kingsmen-backend-client";
 
@@ -33,7 +34,11 @@ type BackendHealth = {
   routes?: string[];
 };
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = await requireFounderSupabaseSession(request);
+  if (!auth.ok) {
+    return NextResponse.json({ ok: false, code: auth.code, error: auth.message }, { status: auth.status });
+  }
   const backendBoundary = getKingsmenBackendBoundary();
   const health = await getKingsmenApiHealth<BackendHealth>();
   const backendOk = health.ok && health.data?.ok === true;
