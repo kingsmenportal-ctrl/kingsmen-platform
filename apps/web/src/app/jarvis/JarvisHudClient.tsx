@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./JarvisHud.module.css";
+import { getSupabaseAccessToken } from "@/lib/supabase-auth";
 
 type JarvisCard = {
   key: string;
@@ -179,7 +180,11 @@ export default function JarvisHudClient({ surface }: { surface: string }) {
   async function loadStatus() {
     try {
       setStatusError(null);
-      const response = await fetch("/api/jarvis/status", { cache: "no-store" });
+      const accessToken = await getSupabaseAccessToken();
+      const response = await fetch("/api/jarvis/status", {
+        cache: "no-store",
+        headers: accessToken ? { Authorization: "Bearer " + accessToken } : {}
+      });
       const payload = (await response.json()) as JarvisStatus;
       setStatus(payload);
     } catch (error) {
@@ -195,9 +200,10 @@ export default function JarvisHudClient({ surface }: { surface: string }) {
     setResult(null);
 
     try {
+      const accessToken = await getSupabaseAccessToken();
       const response = await fetch("/api/jarvis/command", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...(accessToken ? { Authorization: "Bearer " + accessToken } : {}) },
         body: JSON.stringify({ commandId: normalized })
       });
 
