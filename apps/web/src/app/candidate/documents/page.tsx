@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { getSupabaseAccessToken } from "@/lib/supabase-auth";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const MIME_TYPES = ["application/pdf", "image/jpeg", "image/png"];
@@ -18,10 +19,7 @@ type DocumentRecord = {
 type DocResponse = { ok?:boolean; ready?:boolean; error?:string; detail?:string; status?:string; code?:string;
   documents?:DocumentRecord[]; document?:DocumentRecord; signedUploadUrl?:string; signedUploadToken?:string;
   signed_download_url?:string; signedReadUrl?:string; message?:string; documentId?:string };
-function token():string|null {
-  try { const raw=localStorage.getItem("sb-euhubhhnumtibbyufghm-auth-token"); const parsed=raw?JSON.parse(raw):null; return typeof parsed?.access_token==="string"?parsed.access_token:null; }
-  catch { return null; }
-}
+
 export default function CandidateDocumentsPage() {
   const [items,setItems]=useState<DocumentRecord[]>([]);
   const [documentType,setDocumentType]=useState("CV");
@@ -31,9 +29,9 @@ export default function CandidateDocumentsPage() {
   const [notice,setNotice]=useState("");
   const [pendingFinalize,setPendingFinalize]=useState<string|null>(null);
 
-  const config=()=>({url:process.env.NEXT_PUBLIC_SUPABASE_URL,key:process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,access:token()});
+  const config=async()=>({url:process.env.NEXT_PUBLIC_SUPABASE_URL,key:process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,access:await getSupabaseAccessToken()});
   const call=useCallback(async(action:string,payload:Record<string,unknown>={})=>{
-    const {url,key,access}=config();
+    const {url,key,access}=await config();
     if(!url||!key)throw new Error("The private Document Vault is not configured for this deployment.");
     if(!access)throw new Error("Sign in to access your private documents.");
     const response=await fetch(url.replace(/\/+$/,"")+"/functions/v1/candidate-private-documents",{
