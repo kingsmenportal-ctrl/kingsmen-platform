@@ -9,6 +9,10 @@ const server = await read("apps/api/src/server.ts");
 const gate = await read("apps/api/src/security/service-ingress-auth.ts");
 const client = await read("apps/web/src/lib/kingsmen-backend-client.ts");
 const boundary = await read("apps/api/src/kernel/api-boundary.ts");
+const founderAuth = await read("apps/web/src/lib/server/founder-session-auth.ts");
+const jarvisCommand = await read("apps/web/src/app/api/jarvis/command/route.ts");
+const jarvisStatus = await read("apps/web/src/app/api/jarvis/status/route.ts");
+const jarvisHud = await read("apps/web/src/app/jarvis/JarvisHudClient.tsx");
 
 assert.ok(server.includes("authorizeServiceIngress"), "API server must use the ingress authorization helper.");
 for (const route of [
@@ -31,6 +35,12 @@ assert.ok(client.includes('process.env[BACKEND_API_TOKEN_ENV]'), "Backend token 
 assert.ok(client.includes('"x-kingsmen-api-token": ingressToken'), "Web client must send the internal token header.");
 assert.ok(!client.includes("NEXT_PUBLIC_KINGSMEN_BACKEND_API_TOKEN"), "Internal API token must not use a NEXT_PUBLIC variable.");
 assert.ok(boundary.includes("internal service"), "API boundary contract must document internal service authentication.");
+assert.ok(founderAuth.includes('/auth/v1/user'), "Founder role must be checked against Supabase Auth, not accepted from request body.");
+assert.ok(founderAuth.includes("app_metadata"), "Founder role must be sourced from server-controlled app_metadata.");
+assert.ok(founderAuth.includes('metadata.role === "founder"'), "Founder session gate must require explicit founder app_metadata.");
+assert.ok(jarvisCommand.includes("requireFounderSupabaseSession"), "Jarvis command proxy must enforce founder authentication.");
+assert.ok(jarvisStatus.includes("requireFounderSupabaseSession"), "Jarvis status proxy must enforce founder authentication.");
+assert.ok(jarvisHud.includes("getSupabaseAccessToken()") && jarvisHud.includes('Authorization: "Bearer " + accessToken'), "Jarvis UI must send the signed-in Supabase session to founder-only routes.");
 
 const deployableDocs = await read("docs/api/KINGSMEN_DEPLOYABLE_API.md");
 const truthDocs = await read("docs/api/KINGSMEN_TRUTH_VAULT_PERSISTENCE.md");
