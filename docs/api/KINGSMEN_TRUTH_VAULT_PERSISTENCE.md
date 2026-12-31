@@ -96,6 +96,7 @@ Expected in PostgreSQL mode:
 ```bash
 curl -s -X POST http://localhost:8080/api/commands \
   -H "content-type: application/json" \
+  -H "x-kingsmen-api-token: $KINGSMEN_API_INGRESS_TOKEN" \
   -d '{
     "commandId": "cmd_truth_vault_001",
     "commandType": "candidate.intake.received",
@@ -116,7 +117,8 @@ curl -s -X POST http://localhost:8080/api/commands \
 Then prove the read model:
 
 ```bash
-curl -s http://localhost:8080/api/candidates/KM-DEMO-001/status
+curl -s http://localhost:8080/api/candidates/KM-DEMO-001/status \
+  -H "x-kingsmen-api-token: $KINGSMEN_API_INGRESS_TOKEN"
 ```
 
 ## Workflow result proof flow
@@ -124,6 +126,7 @@ curl -s http://localhost:8080/api/candidates/KM-DEMO-001/status
 ```bash
 curl -s -X POST http://localhost:8080/api/workflow/result \
   -H "content-type: application/json" \
+  -H "x-kingsmen-api-token: $KINGSMEN_API_INGRESS_TOKEN" \
   -d '{
     "workflowRunId": "wf_truth_vault_001",
     "workflow": "W01",
@@ -144,7 +147,8 @@ curl -s -X POST http://localhost:8080/api/workflow/result \
 Then prove the application workbench:
 
 ```bash
-curl -s http://localhost:8080/api/applications/APP-DEMO-001/workbench
+curl -s http://localhost:8080/api/applications/APP-DEMO-001/workbench \
+  -H "x-kingsmen-api-token: $KINGSMEN_API_INGRESS_TOKEN"
 ```
 
 ## Safety boundaries

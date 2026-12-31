@@ -11,65 +11,63 @@ const workflowPath = '.github/workflows/kingsmen-branch-protection-evidence.yml'
 const workflow = existsSync(workflowPath) ? readFileSync(workflowPath, 'utf8') : '';
 
 const required = [
-  'read_only_branch_protection_verification',
-  '/branches/${branch}/protection',
+  'read_only_repository_ruleset_verification',
+  '/rulesets?includes_parents=true',
+  '/rulesets/',
+  "rulesetName = 'main-branch-protection'",
   'evaluateMainBranchProtection',
   'requiredStatusChecksEnabled',
-  'sourceGuardRequired',
+  'requiredTestAndBuild',
+  'requiredValidate',
   'strictStatusChecksEnabled',
   'pullRequestReviewRequired',
-  'staleReviewsDismissed',
-  'conversationResolutionRequired',
-  'linearHistoryRequired',
-  'adminEnforcementEnabled',
   'forcePushDisabled',
   'branchDeletionDisabled',
+  'bypassActorsDisabled',
   'UNVERIFIED_PERMISSION_DENIED',
-  'BLOCKED_MISSING_READ_TOKEN',
-  'KINGSMEN_BRANCH_PROTECTION_READ_TOKEN',
-  'Administration: read',
-  'BLOCKED_PROTECTION_NOT_FOUND_OR_NOT_VISIBLE',
+  'BLOCKED_MAIN_RULESET_NOT_FOUND',
+  'owner-managed token has the repository Administration: read permission',
   'reviewed: false',
   'redacted: true',
   'sha256',
-  'does not apply or change branch protection'
+  'does not create, modify, bypass, or remove repository protection'
 ];
 
 const policyRequirements = [
+  'rulesetActive',
+  'rulesetTargetsMain',
   'requiredStatusChecksEnabled',
-  'sourceGuardRequired',
+  'requiredTestAndBuild',
+  'requiredValidate',
   'strictStatusChecksEnabled',
   'pullRequestReviewRequired',
-  'staleReviewsDismissed',
-  'conversationResolutionRequired',
-  'linearHistoryRequired',
-  'adminEnforcementEnabled',
   'forcePushDisabled',
   'branchDeletionDisabled',
-  'requiredApprovingReviewCount'
+  'bypassActorsDisabled'
 ];
 const testRequirements = [
-  'complete protection configuration should pass',
-  'strict_status_checks',
-  'stale_review_dismissal',
-  'conversation_resolution',
-  'linear_history',
-  'admin_enforcement',
-  'force_push_block',
-  'deletion_block',
-  'missing protection response must block'
+  'active main ruleset with CI and review gates should pass',
+  'missing_test_and_build',
+  'missing_validate',
+  'non_strict_checks',
+  'missing_review_gate',
+  'force_push_allowed',
+  'branch_deletion_allowed',
+  'bypass_actor_present',
+  'missing ruleset response must block'
 ];
 
 const workflowRequirements = [
-  ['workflow runs on pull requests targeting main', workflow.includes('pull_request:') && workflow.includes('branches: [main]')],
+  ['workflow does not execute on pull-request code', !workflow.includes('pull_request:')],
   ['workflow runs on pushes to main', workflow.includes('push:') && workflow.includes('branches: [main]')],
   ['manual workflow dispatch remains available', workflow.includes('workflow_dispatch:')],
-  ['workflow uses dedicated read-only administration token secret', workflow.includes('KINGSMEN_BRANCH_PROTECTION_READ_TOKEN') && !workflow.includes('administration: read')],
-  ['workflow interpolation expressions are not escaped', !workflow.includes('\\${{')],
-  ['workflow supplies the actual GitHub run id to the artifact name', workflow.includes('name: kingsmen-main-branch-protection-${{ github.run_id }}')],
+  ['workflow does not request unsupported GITHUB_TOKEN administration permission', workflow.includes('permissions:\n  contents: read') && !workflow.includes('administration: read')],
+  ['workflow injects the owner-managed admin-read token', workflow.includes('KINGSMEN_GITHUB_ADMIN_READ_TOKEN: ${{ secrets.KINGSMEN_GITHUB_ADMIN_READ_TOKEN }}')],
+  ['workflow does not expose the built-in token to the capture script', !workflow.includes('GITHUB_TOKEN: ${{ github.token }}')],
+  ['workflow keeps the dedicated token out of pull-request runs', !workflow.includes('pull_request:') && workflow.includes('KINGSMEN_GITHUB_ADMIN_READ_TOKEN')],
   ['workflow invokes the read-only evidence capture script', workflow.includes('run: node scripts/ci/capture-main-branch-protection.mjs')],
-  ['evidence artifact is attempted even when the verifier blocks release', workflow.includes('if: always()')],
-  ['evidence capture script does not issue branch-protection write requests', !['PUT', 'POST', 'PATCH', 'DELETE'].some((method) => source.includes(`method: '${method}'`) || source.includes(`method: "${method}"`))]
+  ['evidence artifact is attempted when verification blocks', workflow.includes('if: always()')],
+  ['capture script does not issue protection write requests', !['PUT', 'POST', 'PATCH', 'DELETE'].some((method) => source.includes(`method: '${method}'`) || source.includes(`method: "${method}"`))]
 ];
 
 const failures = [

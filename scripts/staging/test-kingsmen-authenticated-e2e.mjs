@@ -61,6 +61,66 @@ try {
   assert.equal(goodReport.passedCases, 2);
   assert.ok(!good.report.includes('must-not-be-written-to-report'), 'response body must not enter report');
 
+  const beforePendingAccounts = requests;
+  const pendingAccounts = await run([
+    { id: 'candidate-a-cross-account', role: 'candidate_a', path: '/candidate-a/resource', expectedStatus: 403 },
+    { id: 'candidate-b-cross-account', role: 'candidate_b', path: '/candidate-b/resource', expectedStatus: 403 }
+  ]);
+  assert.equal(pendingAccounts.status, 2, 'candidate A/B tests must block when staging accounts are not configured');
+  assert.ok(pendingAccounts.stderr.includes('PENDING_ACCOUNTS'), 'guard should emit an explicit machine-readable PENDING_ACCOUNTS code');
+  assert.equal(requests, beforePendingAccounts, 'missing A/B configuration must block before any HTTP request');
+
+  const beforeConfiguredAccounts = requests;
+  const configuredAccounts = await run([
+    { id: 'candidate-a-cross-account', role: 'candidate_a', path: '/candidate-a/resource', expectedStatus: 200 },
+    { id: 'candidate-b-cross-account', role: 'candidate_b', path: '/candidate-b/resource', expectedStatus: 200 }
+  ], {
+    CANDIDATE_ACCOUNTS_READY: 'true',
+    KINGSMEN_E2E_CANDIDATE_A_ID: 'candidate-a-fixture',
+    KINGSMEN_E2E_CANDIDATE_B_ID: 'candidate-b-fixture',
+    KINGSMEN_E2E_CANDIDATE_A_TOKEN: 'synthetic-token-a',
+    KINGSMEN_E2E_CANDIDATE_B_TOKEN: 'synthetic-token-b'
+  });
+  assert.equal(configuredAccounts.status, 0, `explicitly configured local A/B fixture plan should pass: ${configuredAccounts.stderr} ${configuredAccounts.stdout}`);
+  assert.equal(requests, beforeConfiguredAccounts + 2, 'configured local fixture requests should run only after the guard passes');
+  const configuredReport = JSON.parse(configuredAccounts.report);
+  assert.equal(configuredReport.candidateAccountsConfigured, true);
+  assert.equal(configuredReport.candidateAccountIdsDistinct, true);
+  assert.equal(configuredReport.candidateSessionTokensDistinct, true);
+  assert.deepEqual(configuredReport.results.map((entry) => [entry.role, entry.expectedStatus, entry.actualStatus]), [
+    ['candidate_a', 200, 200], ['candidate_b', 200, 200]
+  ]);
+
+  const beforeDuplicateAccounts = requests;
+  const duplicateAccounts = await run([
+    { id: 'candidate-a-duplicate-id', role: 'candidate_a', path: '/candidate-a/resource', expectedStatus: 403 },
+    { id: 'candidate-b-duplicate-id', role: 'candidate_b', path: '/candidate-b/resource', expectedStatus: 403 }
+  ], {
+    CANDIDATE_ACCOUNTS_READY: 'true',
+    KINGSMEN_E2E_CANDIDATE_A_ID: 'candidate-same-fixture',
+    KINGSMEN_E2E_CANDIDATE_B_ID: ' candidate-same-fixture ',
+    KINGSMEN_E2E_CANDIDATE_A_TOKEN: 'synthetic-token-a',
+    KINGSMEN_E2E_CANDIDATE_B_TOKEN: 'synthetic-token-b'
+  });
+  assert.equal(duplicateAccounts.status, 2, 'whitespace variants of the same candidate ID must not pass the account guard');
+  assert.ok(duplicateAccounts.stderr.includes('PENDING_ACCOUNTS'), 'normalised duplicate IDs must fail with PENDING_ACCOUNTS');
+  assert.equal(requests, beforeDuplicateAccounts, 'duplicate normalised IDs must block before any HTTP request');
+
+  const beforeDuplicateTokens = requests;
+  const duplicateTokens = await run([
+    { id: 'candidate-a-duplicate-session', role: 'candidate_a', path: '/candidate-a/resource', expectedStatus: 403 },
+    { id: 'candidate-b-duplicate-session', role: 'candidate_b', path: '/candidate-b/resource', expectedStatus: 403 }
+  ], {
+    CANDIDATE_ACCOUNTS_READY: 'true',
+    KINGSMEN_E2E_CANDIDATE_A_ID: 'candidate-a-fixture',
+    KINGSMEN_E2E_CANDIDATE_B_ID: 'candidate-b-fixture',
+    KINGSMEN_E2E_CANDIDATE_A_TOKEN: 'same-synthetic-token',
+    KINGSMEN_E2E_CANDIDATE_B_TOKEN: 'same-synthetic-token'
+  });
+  assert.equal(duplicateTokens.status, 2, 'the same session token must not be used for both candidates');
+  assert.ok(duplicateTokens.stderr.includes('PENDING_ACCOUNTS'), 'duplicate sessions must fail with PENDING_ACCOUNTS');
+  assert.equal(requests, beforeDuplicateTokens, 'duplicate sessions must block before any HTTP request');
+
   const beforeInvalid = requests;
   const invalid = await run([
     { id: 'valid-first', role: 'anonymous', path: '/assert', expectedStatus: 200 },
@@ -86,8 +146,8 @@ try {
     schema: 'kingsmen.staging-e2e-unit-tests.v1',
     status: 'PASSED',
     passed: true,
-    assertions: 14,
-    scenarios: ['HTTP status + JSON assertion', 'response-body redaction', 'whole-plan preflight', 'mutation opt-in', 'reviewer session requirement', 'bounded timeout']
+    assertions: 30,
+    scenarios: ['HTTP status + JSON assertion', 'response-body redaction', 'whole-plan preflight', 'PENDING_ACCOUNTS blocks network', 'normalised duplicate IDs fail before network', 'duplicate candidate sessions fail before network', 'explicit local A/B fixture enables role requests and JSON evidence', 'mutation opt-in', 'reviewer session requirement', 'bounded timeout']
   }, null, 2));
 } catch (error) {
   console.error(error);

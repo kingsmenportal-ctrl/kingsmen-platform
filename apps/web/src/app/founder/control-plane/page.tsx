@@ -1,49 +1,30 @@
-export default function FounderControlPlanePage() {
-  return (
-    <main>
-      <h1>Kingsmen Founder Control Plane</h1>
-      <p>Mobile-first founder console for exceptions, approvals, queue health, provider health, and stop-selling decisions.</p>
-
-      <section aria-label="Action Packets">
-        <h2>Action packets</h2>
-        <p>Each action packet must explain cause, impact, recommended action, rollback, owner, evidence, and audit trail.</p>
-      </section>
-
-      <section aria-label="Queue Health">
-        <h2>Queue health</h2>
-        <p>Oracle Lite queue health shows waiting, active, failed, dead-lettered, oldest waiting age, and stop-selling risk.</p>
-      </section>
-
-      <section aria-label="Stop Selling">
-        <h2>Stop-selling operations</h2>
-        <p>Stop-selling protects candidate safety and founder workload. It limits volume, not Kingsmen capability.</p>
-      </section>
-
-      <section aria-label="Truth Boundary">
-        <h2>Truth boundary</h2>
-        <p>Founder actions that change candidate truth require proof, evidence, and audit records.</p>
-      </section>
-    
-        <a
-          data-kingsmen-proof-centre-entry="true"
-          href="/founder/proof-centre/"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            marginTop: "18px",
-            padding: "12px 16px",
-            borderRadius: "999px",
-            border: "1px solid rgba(214, 178, 94, 0.55)",
-            background: "rgba(214, 178, 94, 0.12)",
-            color: "#f8d77a",
-            fontWeight: 900,
-            textDecoration: "none"
-          }}
-        >
-          Open Build Proof Centre
-        </a>
-
-    </main>
-  );
+"use client";
+import {useCallback,useEffect,useState} from "react";
+type Count={count:number;available:boolean;errorCode?:string|null};
+type Health={
+ schema?:string;observedAt?:string;status?:string;productionReady?:boolean;sourceOfTruth?:string;airtableRole?:string;degradedSignals?:number;
+ queue?:{name:string;waiting:number;active:number;failed:number;deadLettered:number;oldestWaitingAgeMinutes:number|null;available:boolean};
+ operationalQueues?:{candidateSubmissionsWaiting:Count;founderCommandsAwaitingAction:Count;openEscalations:Count;failedOpportunityIngestionRuns:Count};
+ integrationReadiness?:{activeAirtableTargets:Count;activePlatformReviewerGrants:Count;airtableConnectionCanBlockCandidateFlows:boolean};
+ controls?:{oracleLiteQueueSafe:boolean;stopSellingRecommended:boolean;founderReviewRequired:boolean;piiReturned:boolean;candidateRecordsReturned:boolean;productionReady:boolean};
+};
+function token():string|null{try{const raw=localStorage.getItem("sb-euhubhhnumtibbyufghm-auth-token"),v=raw?JSON.parse(raw):null;return typeof v?.access_token==="string"?v.access_token:null;}catch{return null;}}
+function Metric({label,value,detail,warning=false}:{label:string;value:string|number;detail?:string;warning?:boolean}){return <article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-600">{label}</p><p className={"mt-1 text-3xl font-black "+(warning?"text-amber-800":"text-slate-950")}>{value}</p>{detail&&<p className="mt-2 text-xs leading-5 text-slate-500">{detail}</p>}</article>}
+function countText(v?:Count){return v?String(v.count)+(v.available?"":" · unavailable"):"—";}
+export default function FounderControlPlanePage(){
+ const [health,setHealth]=useState<Health|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(""),[refreshed,setRefreshed]=useState(false);
+ const load=useCallback(async()=>{setLoading(true);setError("");setRefreshed(false);try{const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,t=token();if(!url||!key)throw new Error("Founder health service is not configured.");if(!t)throw new Error("Sign in with an authorised founder account.");const r=await fetch(url.replace(/\/+$/,"")+"/functions/v1/n08-founder-control-plane-health",{method:"GET",headers:{apikey:key,Authorization:"Bearer "+t},cache:"no-store"});const body=await r.json().catch(()=>({}));if(!r.ok||body.schema!=="kingsmen.n08-live-founder-health.v1"){const code=body.status||body.reason||body.error||"HEALTH_CHECK_FAILED";if(r.status===403)throw new Error("This account needs an active PLATFORM_ADMIN reviewer grant to access founder operations.");throw new Error("Live founder health could not be loaded ("+code+").");}setHealth(body as Health);setRefreshed(true);}catch(e){setHealth(null);setError(e instanceof Error?e.message:"Founder health could not be loaded.");}finally{setLoading(false);}},[]);
+ useEffect(()=>{void load();},[load]);
+ const q=health?.queue, oq=health?.operationalQueues, ctrl=health?.controls;
+ return <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
+  <header className="rounded-3xl bg-slate-950 p-6 text-white sm:p-8"><p className="text-xs font-bold uppercase tracking-widest text-amber-300">Kingsmen · Founder Control Plane</p><h1 className="mt-2 text-3xl font-black">Live operations and release control</h1><p className="mt-3 max-w-3xl text-sm leading-6 text-slate-200">Read-only operational evidence from the PostgreSQL-backed health service. This console does not pretend to run jobs, change candidate truth, approve payments or deploy releases.</p><div className="mt-5 flex flex-wrap gap-3"><button type="button" onClick={()=>void load()} disabled={loading} className="rounded-xl bg-amber-300 px-5 py-3 text-sm font-bold text-slate-950 disabled:opacity-50">{loading?"Checking live health…":"Refresh live health"}</button><a href="/founder/proof-centre" className="rounded-xl border border-slate-500 px-5 py-3 text-sm font-semibold text-white">Build Proof Centre</a><a href="/founder/providers" className="rounded-xl border border-slate-500 px-5 py-3 text-sm font-semibold text-white">Source and provider operations</a><a href="/founder/identity-review" className="rounded-xl border border-slate-500 px-5 py-3 text-sm font-semibold text-white">Identity review queue</a></div></header>
+  {error&&<p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">{error}</p>}
+  {health&&<section className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-bold">Current evidence status</h2><p className="mt-1 text-sm text-slate-600">Schema: {health.schema} · Source of truth: {health.sourceOfTruth}</p><p className="mt-1 text-xs text-slate-500">Observed {health.observedAt?new Date(health.observedAt).toLocaleString():"time unavailable"}</p></div><span className={"rounded-full px-3 py-1 text-xs font-bold "+(health.status==="OBSERVED"?"bg-slate-100 text-slate-900":"bg-amber-100 text-amber-950")}>{health.status}</span></div><p className="mt-3 text-sm leading-6 text-slate-700">Production-ready: <strong>{String(health.productionReady??false)}</strong>. Health observation is evidence, not release approval.</p></section>}
+  {!health&&!loading&&!error&&<section className="rounded-xl bg-slate-50 p-4 text-sm text-slate-700">No health evidence is currently available.</section>}
+  {health&&q&&<section className="space-y-3"><h2 className="text-xl font-bold">Integration outbox safety</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><Metric label="Waiting" value={q.waiting} detail="Pending mirror events"/><Metric label="Active" value={q.active} detail="Locked / processing events"/><Metric label="Failed" value={q.failed} warning={q.failed>0} detail="Needs retry or investigation"/><Metric label="Dead-lettered" value={q.deadLettered} warning={q.deadLettered>0} detail="Never silently discarded"/><Metric label="Oldest waiting" value={q.oldestWaitingAgeMinutes===null?"Unavailable":q.oldestWaitingAgeMinutes+" min"} warning={(q.oldestWaitingAgeMinutes??0)>120} detail="Age of oldest pending item"/><Metric label="Queue availability" value={q.available?"Available":"Unavailable"} warning={!q.available} detail="All queue and age queries must succeed"/></div></section>}
+  {health&&oq&&<section className="space-y-3"><h2 className="text-xl font-bold">Operational queues</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><Metric label="Candidate submissions waiting" value={countText(oq.candidateSubmissionsWaiting)} warning={Boolean(oq.candidateSubmissionsWaiting?.count)} detail="Requires the authorised job route and founder gates"/><Metric label="Founder commands awaiting action" value={countText(oq.founderCommandsAwaitingAction)} warning={Boolean(oq.founderCommandsAwaitingAction?.count)} detail="Approval and governance states"/><Metric label="Open escalations" value={countText(oq.openEscalations)} warning={Boolean(oq.openEscalations?.count)} detail="Exceptions requiring human ownership"/><Metric label="Failed source ingestion runs" value={countText(oq.failedOpportunityIngestionRuns)} warning={Boolean(oq.failedOpportunityIngestionRuns?.count)} detail="Review source freshness and ingestion history"/></div></section>}
+  {health&&health.integrationReadiness&&<section className="space-y-3"><h2 className="text-xl font-bold">Integration and reviewer prerequisites</h2><div className="grid gap-3 sm:grid-cols-2"><Metric label="Active Airtable targets" value={countText(health.integrationReadiness.activeAirtableTargets)} detail="Airtable is an asynchronous optional mirror, not candidate truth"/><Metric label="Active reviewer grants" value={countText(health.integrationReadiness.activePlatformReviewerGrants)} warning={!health.integrationReadiness.activePlatformReviewerGrants?.count} detail="Role grants gate founder and reviewer actions"/></div></section>}
+  {health&&ctrl&&<section className={"rounded-2xl border p-5 "+((ctrl.stopSellingRecommended||ctrl.founderReviewRequired)?"border-amber-300 bg-amber-50":"border-slate-200 bg-white")}><h2 className="text-lg font-bold">Founder operational guardrails</h2><div className="mt-3 grid gap-3 sm:grid-cols-2"><p className="text-sm">Queue safety: <strong>{String(ctrl.oracleLiteQueueSafe)}</strong></p><p className="text-sm">Stop-selling recommended: <strong>{String(ctrl.stopSellingRecommended)}</strong></p><p className="text-sm">Founder review required: <strong>{String(ctrl.founderReviewRequired)}</strong></p><p className="text-sm">PII returned by health service: <strong>{String(ctrl.piiReturned)}</strong></p></div><p className="mt-3 text-xs leading-5 text-slate-600">These are recommendations from live evidence, not a sale-stop action. A human founder/operator must review and record any operational change through an authorised workflow.</p></section>}
+  <section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-bold">Release evidence and operating links</h2><div className="mt-3 flex flex-wrap gap-3"><a href="/founder/proof-centre" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold">Proof Centre</a><a href="/founder/providers" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold">Source review</a><a href="/founder/build-proof" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold">Build proof</a><a href="/founder/commands" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold">Founder commands</a></div>{refreshed&&<p className="mt-3 text-xs text-slate-500">Latest health read completed successfully; no production-ready claim was made.</p>}</section>
+ </main>;
 }

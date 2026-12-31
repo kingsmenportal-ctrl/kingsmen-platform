@@ -1,0 +1,57 @@
+{
+  "schema": "kingsmen.staging-jarvis-approval-audit-proof.v1",
+  "verification_date": "2026-12-31",
+  "environment": "non-production Supabase staging",
+  "supabase_project_ref": "euhubhhnumtibbyufghm",
+  "repository": "kingsmenportal-ctrl/kingsmen-platform",
+  "branch": "feat/candidate-persistence-core",
+  "source_commit": "d4cb5864e8fdd97f46e4210c13c096d70583f112",
+  "migration": {
+    "repository_path": "db/migrations/0120_jarvis_founder_approval_audit_safe_executor_2026_12_25.sql",
+    "name": "jarvis_founder_approval_audit_safe_executor_2026_12_25",
+    "applied": true,
+    "supabase_migration_version": "20261231200451"
+  },
+  "postconditions": {
+    "command_log": {
+      "table_exists": true,
+      "rows_after": 0,
+      "columns_present": [
+        "approved_by",
+        "approved_at",
+        "executed_at",
+        "execution_result"
+      ],
+      "status_constraint_includes": [
+        "APPROVAL_REQUIRED",
+        "APPROVED",
+        "DENIED"
+      ]
+    },
+    "approval_requests": {
+      "table_exists": true,
+      "rows_after": 0,
+      "columns_present": [
+        "decided_by",
+        "decided_at"
+      ]
+    },
+    "command_audit": {
+      "table_exists": true,
+      "rls_enabled": true,
+      "one_decision_per_command_unique_constraint": true,
+      "rows_after": 0,
+      "anon_select": false,
+      "anon_insert": false,
+      "authenticated_select": false,
+      "authenticated_insert": false,
+      "service_role_insert": true
+    },
+    "command_records_or_audit_rows_created": false
+  },
+  "caveats": [
+    "This proves staging schema readiness only; it does not prove a live backend API is connected to PostgreSQL or that an authenticated founder command has been approved in a deployed runtime.",
+    "The API service, private database URL and ingress credential still need to be configured in the authorised runtime environment.",
+    "This migration was applied to non-production staging only, not production."
+  ]
+}

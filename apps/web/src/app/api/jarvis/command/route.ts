@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireFounderSupabaseSession } from "@/lib/server/founder-session-auth";
 
 import {
   createKingsmenWebCommandEnvelope,
@@ -88,6 +89,10 @@ function normalizeCommandId(value: unknown): string {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireFounderSupabaseSession(request);
+  if (!auth.ok) {
+    return NextResponse.json({ ok: false, code: auth.code, message: auth.message, localShellExecuted: false, localFileWritten: false }, { status: auth.status });
+  }
   const startedAt = new Date();
   const body = await request.json().catch(() => ({}));
   const commandId = normalizeCommandId((body as Record<string, unknown>).commandId);
@@ -122,13 +127,13 @@ export async function POST(request: NextRequest) {
     idempotencyInput: {
       commandId,
       backendAction: command.backendAction,
-      requestedBy: "founder_command_surface",
+      requestedBy: auth.userId,
       clientRequestId: (body as Record<string, unknown>).clientRequestId
     },
     correlationId: request.headers.get("x-correlation-id") ?? undefined,
     actor: {
       type: "founder",
-      id: "founder_command_surface",
+      id: auth.userId,
       displayName: "Kingsmen Founder Command Surface"
     },
     source: "jarvis",
