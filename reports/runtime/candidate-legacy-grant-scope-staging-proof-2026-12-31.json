@@ -1,0 +1,56 @@
+{
+  "schema": "kingsmen.staging-security-proof.v1",
+  "verification_date": "2026-12-31",
+  "environment": "non-production Supabase staging",
+  "supabase_project_ref": "euhubhhnumtibbyufghm",
+  "repository": "kingsmenportal-ctrl/kingsmen-platform",
+  "branch": "feat/candidate-persistence-core",
+  "source_commit": "1f19e47565d054b45fe91b42bfa6ed4bdba5ac2b",
+  "migration": {
+    "repository_path": "db/migrations/0122_candidate_legacy_mutation_policy_role_scope_2026_12_31.sql",
+    "name": "candidate_legacy_mutation_policy_role_scope_2026_12_31",
+    "applied": true,
+    "supabase_migration_version": "20261231200225",
+    "rollback_path": "db/rollback/0122_candidate_legacy_mutation_policy_role_scope_rollback_2026_12_31.sql"
+  },
+  "covered_tables": [
+    "candidate_application_preparation_items",
+    "candidate_application_tracker",
+    "candidate_workspace_readiness",
+    "candidate_workspace_saved_opportunities"
+  ],
+  "mutation_policies_narrowed_to_authenticated": 10,
+  "postconditions": {
+    "anonymous_table_privileges": {
+      "checked_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "tables_checked": 4,
+      "all_denied": true
+    },
+    "public_or_anon_acl_entries_remaining": 0,
+    "authenticated_table_privileges_preserved": {
+      "tables_checked": 4,
+      "select_insert_update_delete": true,
+      "row_access_still_enforced_by_rls": true
+    },
+    "service_role_table_privileges_preserved": {
+      "tables_checked": 4,
+      "select_insert_update_delete": true
+    },
+    "candidate_rows_after_migration": {
+      "candidate_application_preparation_items": 0,
+      "candidate_application_tracker": 0,
+      "candidate_workspace_readiness": 0,
+      "candidate_workspace_saved_opportunities": 0
+    },
+    "candidate_test_data_created": false
+  },
+  "caveats": [
+    "This is a staging schema and permission proof, not an authenticated two-candidate A/B isolation test.",
+    "The migration does not close other Supabase security warnings, including leaked-password protection or the six authenticated-executable SECURITY DEFINER functions."
+  ]
+}
