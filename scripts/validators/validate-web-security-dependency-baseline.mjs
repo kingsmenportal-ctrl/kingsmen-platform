@@ -35,4 +35,4 @@ assert.ok(netlify.includes('package = "@netlify/plugin-nextjs"'), "Netlify must 
 assert.ok(!manifest.dependencies?.["@netlify/plugin-nextjs"] && !manifest.devDependencies?.["@netlify/plugin-nextjs"],
   "Netlify's adapter should be managed by Netlify build configuration, not shipped as an application dependency");
 
-console.log("PASS patched Next.js/React dependency baseline (manifest + CI-resolved lockfile; Netlify adapter runtime version still requires build-log verification)");
+console.log("PASS patched Next.js/React dependency baseline (manifest + committed lockfile; Netlify adapter runtime version still requires build-log verification)");
