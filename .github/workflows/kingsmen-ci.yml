@@ -51,8 +51,8 @@ jobs:
       - name: Test Jarvis founder approval API
         run: node scripts/staging/test-jarvis-command-approval.mjs
 
-      - name: Install web dependencies
-        run: npm install --prefix apps/web --no-audit --no-fund
+      - name: Install web dependencies from committed lockfile
+        run: npm ci --prefix apps/web --no-audit --no-fund
 
       - name: Verify patched web dependency baseline
         run: node scripts/validators/validate-web-security-dependency-baseline.mjs
@@ -60,7 +60,7 @@ jobs:
       - name: Build web application
         run: npm run build --prefix apps/web
 
-      - name: Preserve resolved web lockfile as build evidence
+      - name: Preserve committed web lockfile as build evidence
         uses: actions/upload-artifact@v4
         with:
           name: web-package-lock-${{ github.sha }}
